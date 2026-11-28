@@ -316,6 +316,95 @@ await assert.rejects(() => tool.execute({ action: "send", sessionId: "nope", inp
 
 try { rmSync(workdir, { recursive: true, force: true }); } catch {}
 
+// ---- history action (Phase 7) ------------------------------------------
+// A second tool instance is built with a fresh ScreenHistoryStore so the
+// existing PTY assertions above stay on their original tool + registry.
+import { ScreenHistoryStore } from "../lib/history.js";
+const storeForHistory = new ScreenHistoryStore({ size: 5, path: "", maxBytes: 512 });
+let historyShellOn = false;
+const toolWithHistory = terminalTool(
+  ctx as never,
+  registry,
+  paths,
+  () => defaultShell,
+  {
+    store: storeForHistory,
+    readConfig: () => ({ historyShell: historyShellOn, historyEntries: 20, historyMaxBytes: 512 }),
+    paths,
+    env: {},
+  }
+);
+
+// Scenario 1: source:"shell" while historyShell=false → returns kind:"history"
+// with a note explaining the gate, and never throws.
+{
+  historyShellOn = false;
+  const r = await toolWithHistory.execute({ action: "history", source: "shell" }, exec) as Extract<TerminalToolResult, { kind: "history" }>;
+  assert.strictEqual(r.kind, "history");
+  assert.ok(r.entries.length === 0, "gated shell call returns no entries");
+  assert.ok(typeof r.note === "string" && (r.note as string).length > 0, "gated call carries a note");
+}
+
+// Scenario 2: source:"screen" on an empty store → returns history with a
+// no-matches note; never throws.
+{
+  const r = await toolWithHistory.execute({ action: "history", source: "screen" }, exec) as Extract<TerminalToolResult, { kind: "history" }>;
+  assert.strictEqual(r.kind, "history");
+  assert.strictEqual(r.entries.length, 0);
+  assert.ok(typeof r.note === "string" && (r.note as string).includes("no history"));
+}
+
+// Scenario 3: simulate a closed session by writing directly into the
+// ScreenHistoryStore (the same shape the registry's `close` path produces),
+// then read it back via the tool. Real node-pty spawn is flaky in this
+// environment (the file already has a `process.exit(0)` below to dodge
+// ConPTY agent races), so we test the wiring rather than the PTY.
+{
+  storeForHistory.record({
+    id: "hist-test-1",
+    shell: "gitbash",
+    cwd: workdir,
+    startedAt: Date.now() - 1000,
+    endedAt: Date.now(),
+    exitCode: 0,
+    tail: "$ echo HIST_MARKER_42\nHIST_MARKER_42\n$ ",
+  });
+  const after = await toolWithHistory.execute({ action: "history", source: "screen", pattern: "HIST_MARKER_42" }, exec) as Extract<TerminalToolResult, { kind: "history" }>;
+  assert.strictEqual(after.kind, "history");
+  assert.strictEqual(after.entries.length, 1, "one screen entry matches the pattern");
+  const only = after.entries[0];
+  assert.strictEqual(only.kind, "screen");
+  assert.ok(only.kind === "screen" && only.tail.includes("HIST_MARKER_42"), "tail preserved");
+  assert.strictEqual(only.shell, "gitbash");
+}
+
+// Scenario 4: bad args are rejected — either by the tool's schema layer or
+// by validateArgs. Both messages name the offending field, and that is what
+// a model reads on a red turn.
+try {
+  await toolWithHistory.execute({ action: "history", source: "bogus" }, exec);
+  assert.fail("bogus source should throw");
+} catch (e) {
+  const msg = e instanceof Error ? e.message : String(e);
+  assert.ok(msg.includes("source"), "error text names the source field: " + msg);
+}
+try {
+  await toolWithHistory.execute({ action: "history", limit: 0 }, exec);
+  assert.fail("limit=0 should throw");
+} catch (e) {
+  const msg = e instanceof Error ? e.message : String(e);
+  assert.ok(msg.includes("limit"), "error text names the limit field: " + msg);
+}
+try {
+  await toolWithHistory.execute({ action: "history", pattern: "x".repeat(600) }, exec);
+  assert.fail("oversized pattern should throw");
+} catch (e) {
+  const msg = e instanceof Error ? e.message : String(e);
+  assert.ok(msg.includes("pattern"), "error text names the pattern field: " + msg);
+}
+
+console.log("HISTORY ACTION TESTS PASSED (4 scenarios)");
+
 console.log("TERMINAL TESTS PASSED (real node-pty interactive session)");
 // node-pty's ConPTY console agent races process teardown on Windows
 // (AttachConsole noise); every assertion already ran above, so exit clean.

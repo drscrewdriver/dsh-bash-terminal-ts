@@ -43,6 +43,7 @@ DSH（DeepSeek Harness）插件：一个 `shell` 工具，在 Windows 上统一�
 - 前端设置页的「默认终端」是枚举（UI 自动渲染为下拉），模型每次调用都只按该设置执行，无法自行切换终端。
 - **钉版 POSIX 运行时载荷（第五个一等终端后端，默认关）**：载荷包 `@drscrewdriver/posix-runtime-win32-x64`（命名政策：我们的制品不带 bash/gitbash/msys token；里面是 Git-for-Windows 运行时树）。两层开关：`enablePosixPayload: true`（操作者门，启动时跑摘要校验）+ 设置页里的「POSIX payload」行开关 `shellPayload`（默认关，决定已装载载荷能否进选择器/被选为默认终端）；它有自己的目录行、专属工具描述（bash -lc）、交互终端与 `payload-unconfined` 执法面，**不顶替 Git Bash 槽位**。载荷不随包下载，用 `node scripts/provision-payload.mjs --from <本地 PortableGit SFX>` 自备（反解包 + SHA-256 钉版，自管不取用任何第三方载荷包）；**检测到已装 WSL 发行版时只记一条建议日志**（WSL 里的 bash 通常更好用，拿不准选 `wsl`），不屏蔽载荷行——硬门只有摘要校验一条；校验不过即 fail-closed，绝不裸跑、绝不静默换执行器。详见 `src/payload.ts` 头注释。
 - **终端语义预设模板（`agent-presets/`）**：把「默认终端 + 命令语法 + 终端归属权」显式声明在 Agent Preset 层的可分发模板（PowerShell / Git Bash / MSYS2 / WSL2 / 钉版 POSIX 载荷 / Niubash 六变体，含 Terminal authority 锚），用 `npm run presets:install` 装机——对标那些「安装即改写默认终端语义」的插件：同一份 bash-first 体验，由你在预设层自己选，可审计、可复现。
+- **终端历史回顾（`terminal {action:"history"}`）**：新开动作，惰性读取两类历史源——人类在 PSReadLine / `.bash_history` 里手敲过的命令，与刚关闭的终端会话屏幕尾部。默认 `historyShell:false`（因为 PSReadLine 含明文 token/口令）；`source:"screen"` 无需开关，任何会话 `close` 后自动进入 `ScreenHistoryStore`（内存 LRU 30 项 + 可选落盘）。既六动作行为与返回完全不变。
 
 ## 安装（web profile）
 
@@ -260,6 +261,14 @@ powershell -ExecutionPolicy Bypass -File install.ps1 uninstall
 ## ⚠️ 安全说明
 
 `shell` 工具在受限模式下：PowerShell 会经 `ctx.sandbox.confine` 包装（fail-closed）；Git Bash 与 MSYS2 因 Cygwin/MSYS2 与 Windows ACL 受限令牌不兼容而**不包装**（与 dsh 进程同权限）；WSL 因独立 Linux VM 不包装。它是**额外的多终端入口**，不享受官方 `pwsh` 工具的 ConstrainedLanguage 限制。DSH 的文件操作工具（read/write/edit）仍受文件沙箱约束。仅在你信任的会话中使用；需要受沙箱保护的 PowerShell 时请继续使用官方 `pwsh` 工具。
+
+## 终端历史回顾
+
+- **两个数据源，一个入口**：`source:"shell"` 读人类手敲命令历史（PSReadLine 一行一条 / `.bash_history` 多行会合并 `\` 续行、丢弃 `#<epoch>` 时间戳行）；`source:"screen"` 读插件自己已关闭会话的屏幕尾部（先 strip ANSI、再过凭据脱敏、最后截尾）。`source:"auto"`（默认）先 shell 后 screen 合并。agent 自己跑过什么属于宿主 `ctx.sessionQuery`，本插件不做第二份历史源。
+- **默认关：`historyShell:false`**——因为 PowerShell 的 `ConsoleHost_history.txt` 会把 `--password` / `--token` / `ghp_xxx` 都按原文存盘。开启后仍会先过 `redactCommand` 才回给模型（8 类凭据形态，十六进制串不脱敏以保护 git SHA）。`ScreenHistoryStore` 无需开关，屏幕尾部已在会话关闭前手动洗过一道。
+- **`pattern` 是字面量子串，不是正则**：避免把 ReDoS 面交给模型；上限 512 字。`limit` 默认从 `historyEntries: 20` 读，上限 100。`cwd` 过滤是启发式归组（扫 `cd` / `Set-Location` / `Push-Location` / `cd --`），多段命令中的 `cd` 不拆行。
+- **不注入 system prompt**：历史内容会随 cwd 变化，写进 prompt 会让请求缓存全失效。做成惰性工具，只在模型主动调时读。
+- **Phase 9 真机验收**：需开启 `historyShell` 后实际调一次 `terminal {action:"history", source:"shell", cwd:"<repo>"}` 与一次先开后关的会话，确认 `sources` 列出 PSReadLine 路径与 `readable:true`、`screen` 尾部能看到 marker 命令。本仓库 CI 不验证真盘，仅验证接线与脱敏。
 
 ## 交互终端已知限制（ConPTY）
 
