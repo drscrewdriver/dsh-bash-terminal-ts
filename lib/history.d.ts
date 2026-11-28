@@ -126,6 +126,9 @@ export declare class ScreenHistoryStore {
     private readonly maxBytes;
     private readonly fsAdapter;
     private readonly entries;
+    private persistInFlight;
+    private persistQueued;
+    private disposed;
     constructor(options: ScreenHistoryStoreOptions);
     /** Record a closed session. Redacts + truncates before storing. */
     record(entry: Omit<ScreenHistoryEntry, "tail" | "truncated"> & {
@@ -138,6 +141,7 @@ export declare class ScreenHistoryStore {
     }): ScreenHistoryEntry[];
     load(): Promise<void>;
     persist(): Promise<void>;
+    private doPersist;
     dispose(): void;
     get count(): number;
 }
