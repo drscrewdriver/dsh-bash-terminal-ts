@@ -34,6 +34,8 @@ export interface MultiShellTabProps {
 
 /** One live terminal slot within the panel. */
 interface TerminalSlot {
+  /** Stable React key — never changes after creation. */
+  readonly slotKey: string;
   readonly terminalId: string;
   readonly shell: string;
   phase: EmbeddedPhase;
@@ -92,62 +94,48 @@ export function MultiShellTerminal(props: MultiShellTabProps) {
   async function createSlot(shellId: string): Promise<void> {
     if (sessionId === undefined || creatingRef.current) return;
     creatingRef.current = true;
-    // Wait for the host div to be rendered for this new slot.
-    // We use a placeholder id so React can mount the div before the controller attaches.
-    const placeholderId = `pending-${Date.now()}`;
+    const slotKey = `slot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const newSlot: TerminalSlot = {
-      terminalId: placeholderId,
+      slotKey,
+      terminalId: "",
       shell: shellId,
       phase: "allocating",
       detail: "",
       title: "",
-      controller: null as unknown as EmbeddedTerminal, // will be set after create resolves
+      controller: null as unknown as EmbeddedTerminal,
     };
     setSlots((prev) => [...prev, newSlot]);
-    setActiveIdx(slots.length); // point to the new slot (slots.length is the pre-push index)
+    setActiveIdx(slots.length);
 
     // Give React a tick to render the div.
     await new Promise<void>((r) => { requestAnimationFrame(() => r()); });
 
-    const host = hostRefs.current.get(placeholderId);
+    const host = hostRefs.current.get(slotKey);
     if (host === null || host === undefined) {
       creatingRef.current = false;
-      setSlots((prev) => prev.filter((s) => s.terminalId !== placeholderId));
+      setSlots((prev) => prev.filter((s) => s.slotKey !== slotKey));
       return;
     }
 
     const result = await EmbeddedTerminal.create(host, sessionId, shellId, {
       onPhase: (next, reason) => {
         setSlots((prev) => prev.map((s) =>
-          s.terminalId === placeholderId
-            ? { ...s, phase: next, detail: reason ?? "" }
-            : s
+          s.slotKey === slotKey ? { ...s, phase: next, detail: reason ?? "" } : s
         ));
       },
       onTitle: (text) => {
         setSlots((prev) => prev.map((s) =>
-          s.terminalId === placeholderId ? { ...s, title: text } : s
+          s.slotKey === slotKey ? { ...s, title: text } : s
         ));
       },
     });
 
     if (result instanceof EmbeddedTerminal) {
-      // Replace the placeholder id with the real terminalId.
-      const realId = result.id || placeholderId;
       setSlots((prev) => prev.map((s) =>
-        s.terminalId === placeholderId
-          ? { ...s, terminalId: realId, controller: result }
-          : s
+        s.slotKey === slotKey ? { ...s, terminalId: result.id, controller: result } : s
       ));
-      // Re-key the hostRef so the div lookup works on subsequent renders.
-      const el = hostRefs.current.get(placeholderId);
-      if (el !== undefined) {
-        hostRefs.current.delete(placeholderId);
-        hostRefs.current.set(realId, el);
-      }
     } else {
-      // Allocation failed — remove the slot.
-      setSlots((prev) => prev.filter((s) => s.terminalId !== placeholderId));
+      setSlots((prev) => prev.filter((s) => s.slotKey !== slotKey));
     }
     creatingRef.current = false;
   }
@@ -156,10 +144,10 @@ export function MultiShellTerminal(props: MultiShellTabProps) {
     const slot = slots[idx];
     if (slot === undefined) return;
     slot.controller?.dispose();
-    if (slot.terminalId !== "" && !slot.terminalId.startsWith("pending-")) {
+    if (slot.terminalId !== "") {
       void closeTerminal(slot.terminalId).catch(() => { /* already gone */ });
     }
-    hostRefs.current.delete(slot.terminalId);
+    hostRefs.current.delete(slot.slotKey);
     setSlots((prev) => {
       const next = prev.filter((_, i) => i !== idx);
       if (activeIdx >= next.length) setActiveIdx(Math.max(0, next.length - 1));
@@ -187,7 +175,7 @@ export function MultiShellTerminal(props: MultiShellTabProps) {
         <div className="btSubTabBar" style={{ display: "flex", alignItems: "center", gap: 0, borderBottom: "1px solid var(--dsw-alias-border-l2, #333)", flex: "none" }}>
           {slots.map((slot, i) => (
             <div
-              key={slot.terminalId}
+              key={slot.slotKey}
               className={"btSubTab" + (i === activeIdx ? " btSubTabActive" : "")}
               style={{
                 display: "flex", alignItems: "center", gap: 4, padding: "4px 10px",
@@ -250,10 +238,10 @@ export function MultiShellTerminal(props: MultiShellTabProps) {
       <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
         {slots.map((slot, i) => (
           <div
-            key={slot.terminalId}
+            key={slot.slotKey}
             ref={(el) => {
-              if (el !== null) hostRefs.current.set(slot.terminalId, el);
-              else hostRefs.current.delete(slot.terminalId);
+              if (el !== null) hostRefs.current.set(slot.slotKey, el);
+              else hostRefs.current.delete(slot.slotKey);
             }}
             style={{
               position: "absolute", inset: 0,
