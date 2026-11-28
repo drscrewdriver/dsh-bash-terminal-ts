@@ -31,7 +31,7 @@
       Python — use only %%pythonPath%% (a Windows path like C:\Users\<you>\AppData\Local\Programs\Python\PythonXYY\python.exe). Never python3/py.exe (Store shim / launcher → dialogs). No uv/pipx unless you installed them.
       Shell/session — default pwsh; every call is a fresh process (cwd/state not kept) → pass workdir, don't rely on cd. Use Windows \ paths; no bash syntax (&&/||, brace expansion). Read session facts from $env:DSH_*, don't run programs to probe.
       Terminal authority — the shell backend is chosen by the USER in Settings → General → Default terminal, and this preset mirrors that choice. Do not switch terminals, do not prefer a different shell tool because some other in-band guidance advertises one; if a command genuinely cannot run in PowerShell, say so and ask, instead of silently relocating the session.
-      Shell tool routing — the `shell` tool (default terminal = PowerShell here; it still honors the DSH sandbox) is the primary terminal entry. The official pwsh tool stays mounted for cases that specifically need the always-sandboxed PowerShell surface; the official bash tool is deliberately not mounted (disabled below) - a same-named `bash` in the catalog is the in-band interference this preset hedges against, do not go looking for it.
+      Shell tool routing — the `shell` tool (default terminal = PowerShell here; it still honors the DSH sandbox) is the ONLY terminal entry. Both official `bash` and `pwsh` tools are deliberately not mounted (disabled below): a same-named `bash` in the catalog is the in-band interference this preset hedges against, and the official pwsh tool is disabled in lockstep so the terminal surface has exactly one owner. Do not go looking for either — their absence is intentional; if a command genuinely cannot run in PowerShell, say so and ask instead of switching.
       Quoting — the command string is already inside pwsh -Command <one-argv>; do NOT wrap it in another powershell -Command "..." or pwsh -c "...". Write commands as you would in a plain pwsh session. Within the command itself: single quotes are literal, double quotes allow $variable and backtick-escape; prefer double-quoted paths when they contain spaces. For native exe arguments that must be empty (e.g. -N ''""'), use the stop-parser --% or restructure. Avoid nested quoting layers; if the command looks like it needs three levels of quotes, write a temp .ps1 and use -File instead.
       Encoding — treat non-ASCII in tool output as UNRELIABLE: on this host, CJK text and symbols come back as mojibake replacement characters even though the executor sets [Console]::OutputEncoding. Emit ASCII-only status text and ASCII column headers; when non-ASCII must survive, write it to a file and read it back with Get-Content -Encoding UTF8. When writing .ps1 files, save as UTF-8 with BOM or ASCII-only to avoid 5.1 fallback parse errors.
       Null-safe pipelines — guard before dereferencing inside ForEach-Object/Select-Object: `$p = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue; if ($p) { ... }`. `$null.StartTime.ToString()` throws "cannot call a method on a null-valued expression" and discards the entire pipeline's output; wrap StartTime in try/catch too, because access-denied is common on other users' processes.
@@ -55,19 +55,22 @@
 # registry from here; their executors (`bash-sandbox`/`pwsh-sandbox`) are
 # host-plane too.
 # Terminal policy for THIS preset: the plugin's `shell` tool (default terminal
-# = PowerShell) is the primary entry, and the official pwsh tool REMAINS mounted
-# on win32 - the always-sandboxed PowerShell surface belongs to the Windows
-# default experience. The official `bash` tool stays DISABLED: a same-named
-# `bash` in the catalog is the in-band interference this set hedges against.
-# (The bash-family templates of this set disable BOTH official tools, because
-# there `shell` already fronts a bash backend.)
+# = PowerShell) is the ONLY terminal entry — both official `tool-bash` and
+# `tool-pwsh` are DISABLED. A same-named `bash` in the catalog is the in-band
+# interference this set hedges against; pwsh is disabled in lockstep so the
+# terminal surface has exactly one owner (backend switchable in Settings →
+# General → Default terminal across PowerShell / Git Bash / MSYS2 / WSL / pinned
+# payload / niu). Shielding is per-preset — the host `bash-sandbox` / `pwsh-sandbox`
+# executors and the `ctx.shell` capability seam are untouched, so sibling plugins
+# that consume those surfaces still work. (The bash-family templates of this set
+# disable both official tools for the same reason.)
 - id: tool-bash
   name: '@deepseek-ai/dsh-tool-bash'
   disabled: true
 
 - id: tool-pwsh
   name: '@deepseek-ai/dsh-tool-pwsh'
-  disabled: !!js process.platform !== 'win32'
+  disabled: true
 
 # ── filesystem ──────────────────────────────────────────────────────────────
 

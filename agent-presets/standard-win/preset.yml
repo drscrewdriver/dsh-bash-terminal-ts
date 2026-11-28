@@ -1,2 +1,2 @@
 name: 标准模式 (Windows)
-description: 功能完整的编码 Agent（Windows 环境，默认 PowerShell），支持文件编辑、Shell、文件与网页检索、Skills、计划、目标、子代理和工作流。
+description: 功能完整的编码 Agent（Windows 环境，`shell` 工具默认 PowerShell），支持文件编辑、Shell、文件与网页检索、Skills、计划、目标、子代理和工作流；官方 bash/pwsh 工具均已禁用，`shell` 是唯一终端入口。
