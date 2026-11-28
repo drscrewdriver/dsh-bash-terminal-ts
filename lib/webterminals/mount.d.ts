@@ -1,4 +1,5 @@
 import type { ResolvedPaths } from "../dsh-types.js";
+import type { UiTerminalInfo } from "./protocol.js";
 /** The service-arrival context cordis hands the `inject` callback. */
 interface ArrivalContext {
     webServer?: unknown;
@@ -31,6 +32,12 @@ export interface MountInput {
      */
     persist(svc: unknown, path: readonly string[], value: unknown): Promise<void>;
     platform?: NodeJS.Platform;
+    /**
+     * Optional recorder fired after a browser-terminal close. The plugin's
+     * `ScreenHistoryStore` uses this so the model's `terminal {action:"history",
+     * source:"screen"}` sees bottom-dock sessions too, not only model-tool ones.
+     */
+    onRetire?(info: UiTerminalInfo, snapshot: string): void;
 }
 /** The mount outcome, reported through the routes' `unavailable` field. */
 export interface BrowserTerminalMount {

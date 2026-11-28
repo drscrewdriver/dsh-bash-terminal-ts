@@ -96,6 +96,13 @@ export interface UiRegistryOptions {
   /** Replayed-screen budget per terminal, in bytes. */
   scrollback: number;
   now?(): number;
+  /**
+   * Optional sink fired AFTER `close()` tears a terminal down. The plugin's
+   * `ScreenHistoryStore` uses this to record the tail. Deliberately optional:
+   * test/webterminals.ts runs without a store, and a hook that throws must
+   * never break the close path.
+   */
+  onRetire?(info: UiTerminalInfo, snapshot: string): void;
 }
 
 /** A refusal the browser can name (the shim maps these onto its view state). */
@@ -152,6 +159,7 @@ export class UiTerminalRegistry {
     idleGraceMs: number;
     scrollback: number;
     now(): number;
+    onRetire?: (info: UiTerminalInfo, snapshot: string) => void;
   };
 
   constructor(options: UiRegistryOptions) {
@@ -162,6 +170,7 @@ export class UiTerminalRegistry {
       idleGraceMs: options.idleGraceMs,
       scrollback: options.scrollback,
       now: options.now ?? ((): number => Date.now()),
+      onRetire: options.onRetire,
     };
   }
 
@@ -317,11 +326,18 @@ export class UiTerminalRegistry {
     this.byId.delete(id);
     this.clearTimers(managed);
     managed.sinks.clear();
+    // Snapshot the replayed screen before terminate, so a hook (history store)
+    // still sees the last chunk that reached the ring buffer.
+    const snapshot = managed.ring.join("");
+    const info = infoOf(managed);
     try {
       await managed.handle.terminate();
     } catch {
       // A process that refuses to die is already off the books; reporting a failed
       // cleanup would only make a closed tab look broken when it is gone anyway.
+    }
+    if (this.opts.onRetire !== undefined) {
+      try { this.opts.onRetire(info, snapshot); } catch { /* recorder must never break close() */ }
     }
   }
 

@@ -23,8 +23,10 @@
 // "CreateFileMapping ... Win32 error 5" during startup.
 
 import { lstatSync } from "node:fs";
+import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { mountBrowserTerminals } from "./webterminals/mount.js";
+import { ScreenHistoryStore } from "./history.js";
 import {
   ESCALATION_TARGETS,
   TOOL_ABORTED,
@@ -130,6 +132,19 @@ export interface ConfigValues {
   niuPath: string;
   /** Activation switch for the Niubash row (default true: detected means on). */
   shellNiu: boolean;
+  /**
+   * Human shell history (`terminal {action:"history",source:"shell"}`). Off by
+   * default because PSReadLine stores commands verbatim, which routinely
+   * includes plaintext API keys and passwords; the plugin redacts before
+   * returning, but the switch stays opt-in.
+   */
+  historyShell: boolean;
+  /** Entries returned by a `history` call (bounded 1..100 by validateArgs). */
+  historyEntries: number;
+  /** Tail budget per source file / screen entry, in bytes. */
+  historyMaxBytes: number;
+  /** Where ScreenHistoryStore persists; '' resolves to ~/.dsh/dsh-bash-terminal-ts/history.json. */
+  historyPath: string;
 }
 
 /** Runtime configuration schema. */
@@ -151,7 +166,11 @@ export const Config = z.object({
   shellWsl: z.boolean().default(true).volatile(),
   wslDistro: z.string().default("").volatile(),
   niuPath: z.string().default(""),
-  shellNiu: z.boolean().default(true).volatile()
+  shellNiu: z.boolean().default(true).volatile(),
+  historyShell: z.boolean().default(false).volatile(),
+  historyEntries: z.number().default(20),
+  historyMaxBytes: z.number().default(65536),
+  historyPath: z.string().default("")
 });
 
 // ---- executable resolution ------------------------------------------------
@@ -852,6 +871,57 @@ export function apply(ctx: BashTerminalContext, config: Partial<ConfigValues> = 
     return DEFAULT_SHELL;
   };
 
+  // ---- ScreenHistoryStore ----
+  // Sits above the win32 return so the browser half (which is not Windows-
+  // only) still records tails on non-win hosts where the plugin is mounted.
+  const readNum = <T extends number>(v: T | VolatileRef<T> | undefined, fallback: T): T =>
+    typeof v === "object" && v !== null && typeof (v as VolatileRef<T>).get === "function"
+      ? ((v as VolatileRef<T>).get() ?? fallback)
+      : ((v as T | undefined) ?? fallback);
+  const readBool = (v: boolean | VolatileRef<boolean> | undefined, fallback: boolean): boolean =>
+    typeof v === "object" && v !== null && typeof (v as VolatileRef<boolean>).get === "function"
+      ? ((v as VolatileRef<boolean>).get() ?? fallback)
+      : ((v as boolean | undefined) ?? fallback);
+  const readStr = (v: string | VolatileRef<string> | undefined, fallback: string): string =>
+    typeof v === "object" && v !== null && typeof (v as VolatileRef<string>).get === "function"
+      ? ((v as VolatileRef<string>).get() ?? fallback)
+      : ((v as string | undefined) ?? fallback);
+  const historyReadConfig = () => ({
+    historyShell: readBool(config.historyShell as boolean | undefined, false),
+    historyEntries: Math.max(1, Math.min(100, readNum(config.historyEntries as number | undefined, 20))),
+    historyMaxBytes: Math.max(1024, readNum(config.historyMaxBytes as number | undefined, 65536)),
+  });
+  const historyPath = (): string => {
+    const explicit = readStr(config.historyPath as string | undefined, "").trim();
+    if (explicit.length > 0) return explicit;
+    return join(homedir(), ".dsh", "dsh-bash-terminal-ts", "history.json");
+  };
+  const screenHistory = new ScreenHistoryStore({
+    size: 30,
+    path: historyPath(),
+    maxBytes: historyReadConfig().historyMaxBytes,
+  });
+  void screenHistory.load();
+  ctx.effect(() => () => {
+    void screenHistory.persist();
+    screenHistory.dispose();
+  }, "bash-terminal: screen history store");
+  /** Fire-and-forget recorder used by both registry close paths. */
+  const recordRetire = (rec: { id: string; shell: string; cwd: string; startedAt: number; endedAt: number; exitCode: number | null; snapshot: string }): void => {
+    try {
+      screenHistory.record({
+        id: rec.id,
+        shell: rec.shell,
+        cwd: rec.cwd,
+        startedAt: rec.startedAt,
+        endedAt: rec.endedAt,
+        exitCode: rec.exitCode,
+        tail: rec.snapshot,
+      });
+      void screenHistory.persist();
+    } catch { /* recorder must never break a close */ }
+  };
+
   // The browser terminal (bottom dock / embedded shell). Mounted BEFORE the
   // win32 return below: the model tool is Windows-only, the terminal is not
   // (finding F1). Its routes report their own availability, so a host without
@@ -871,6 +941,17 @@ export function apply(ctx: BashTerminalContext, config: Partial<ConfigValues> = 
       if (path.length === 1 && path[0] === "defaultShell" && typeof value === "string") {
         shellOverride = value;
       }
+    },
+    onRetire: (info, snapshot) => {
+      recordRetire({
+        id: info.id,
+        shell: info.shellId,
+        cwd: info.cwd ?? "",
+        startedAt: 0,
+        endedAt: Date.now(),
+        exitCode: info.exitCode ?? null,
+        snapshot,
+      });
     },
   });
   ctx.effect(() => () => browserTerminals.dispose(), "bash-terminal: browser terminal teardown");
@@ -1013,7 +1094,7 @@ export function apply(ctx: BashTerminalContext, config: Partial<ConfigValues> = 
   });
 
   const toolName = "shell";
-  const terminalRegistry = createTerminalRegistry(ctx);
+  const terminalRegistry = createTerminalRegistry(ctx, (rec) => recordRetire(rec));
   // The interactive terminal obeys the SAME activation gate as the shell tool:
   // the getter throws for a switched-off backend, so a session cannot open on
   // a shell the user just disabled.
@@ -1023,6 +1104,11 @@ export function apply(ctx: BashTerminalContext, config: Partial<ConfigValues> = 
       throw new Error(`dsh-bash-terminal-ts: ${shell} backend is not activated - enable its switch in the plugin settings first.`);
     }
     return shell;
+  }, {
+    store: screenHistory,
+    readConfig: historyReadConfig,
+    paths,
+    env: process.env,
   }));
 
   // The model-facing description must track the user's chosen default

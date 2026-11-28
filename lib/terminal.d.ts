@@ -1,3 +1,4 @@
+import { type ScreenHistoryStore } from "./history.js";
 import type { BashTerminalContext, ResolvedPaths, TerminalHandle, TerminalSpawnSpec } from "./dsh-types.js";
 declare const TERMINAL_SIGNALS: readonly ["SIGINT", "SIGTERM", "SIGKILL", "SIGTSTP", "SIGHUP"];
 export type TerminalSignal = (typeof TERMINAL_SIGNALS)[number];
@@ -82,11 +83,26 @@ export interface TerminalRegistry {
     list(): TerminalSessionInfo[];
 }
 /**
+ * Optional sink the registry calls after a session is torn down, so the
+ * plugin's ScreenHistoryStore can capture the tail before the buffer is
+ * garbage-collected. Kept out of the tool's contract: the tool registry
+ * itself never reads history, only writes through this hook.
+ */
+export type TerminalRetireHook = (record: {
+    id: string;
+    shell: string;
+    cwd: string;
+    startedAt: number;
+    endedAt: number;
+    exitCode: number | null;
+    snapshot: string;
+}) => void;
+/**
  * Terminal-session registry owned by the plugin fiber: opens PTYs through
  * the official seam, forwards output into a capped buffer, and tears every
  * session down on plugin disposal.
  */
-export declare function createTerminalRegistry(ctx: BashTerminalContext): TerminalRegistry;
+export declare function createTerminalRegistry(ctx: BashTerminalContext, onRetire?: TerminalRetireHook): TerminalRegistry;
 /** The terminal tool's arguments after runtime validation (discriminated by action). */
 export type ValidatedTerminalArgs = {
     action: "open";
@@ -111,6 +127,12 @@ export type ValidatedTerminalArgs = {
     sessionId: string;
 } | {
     action: "list";
+} | {
+    action: "history";
+    source?: "auto" | "shell" | "screen";
+    pattern?: string;
+    cwd?: string;
+    limit?: number;
 };
 export declare function validateArgs(args: Record<string, unknown>): asserts args is ValidatedTerminalArgs;
 export interface TerminalOpenResult {
@@ -134,6 +156,45 @@ export interface TerminalListResult {
     kind: "list";
     sessions: TerminalSessionInfo[];
 }
-export type TerminalToolResult = TerminalOpenResult | TerminalSessionResult | TerminalClosedResult | TerminalListResult;
-export declare function terminalTool(ctx: BashTerminalContext, registry: TerminalRegistry, paths: ResolvedPaths, defaultShell: () => string): import("./dsh-types.js").ToolDefinition;
+export interface TerminalHistoryResult {
+    kind: "history";
+    source: "shell" | "screen";
+    entries: Array<{
+        kind: "command";
+        command: string;
+        shell: string;
+    } | {
+        kind: "screen";
+        id: string;
+        shell: string;
+        cwd: string;
+        endedAt: number;
+        exitCode: number | null;
+        tail: string;
+        truncated: boolean;
+    }>;
+    sources: Array<{
+        path: string;
+        shell: string;
+        readable: boolean;
+        bytes?: number;
+        reason?: string;
+    }>;
+    note?: string;
+}
+export type TerminalToolResult = TerminalOpenResult | TerminalSessionResult | TerminalClosedResult | TerminalListResult | TerminalHistoryResult;
+/** Read-side config the `history` action needs to gate + bound its queries. */
+export interface HistoryReadConfig {
+    historyShell: boolean;
+    historyEntries: number;
+    historyMaxBytes: number;
+}
+export interface TerminalToolHistoryDeps {
+    store: ScreenHistoryStore;
+    readConfig(): HistoryReadConfig;
+    /** Optional: paths/env threaded through to `readShellHistory`. */
+    paths?: ResolvedPaths;
+    env?: NodeJS.ProcessEnv;
+}
+export declare function terminalTool(ctx: BashTerminalContext, registry: TerminalRegistry, paths: ResolvedPaths, defaultShell: () => string, history?: TerminalToolHistoryDeps): import("./dsh-types.js").ToolDefinition;
 export {};
