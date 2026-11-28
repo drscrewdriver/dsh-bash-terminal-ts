@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.6-rc.4 (2026-11-29)
+
+**R2 Phase 7+8：`terminal.js` 四场景断言 + README 两语新增「终端历史回顾」节。**
+
+- `test/terminal.ts` 开 `toolWithHistory` 实例，接入一个隔离的 `ScreenHistoryStore({size:5,path:"",maxBytes:512})`；四个场景：
+  1. `historyShell:false` + `source:"shell"` 仍返 `kind:"history"` 不抛，携 `note` 提示被配置门控。
+  2. `source:"screen"` 空存储 → `entries:[]` + `note` 含 `"no history"`，不抛。
+  3. 直接向 store 写一条含 `HIST_MARKER_42` 的尾面，工具回读命中。避开真开 PTY 的 ConPTY 代理 race（文件尾部已有 `process.exit(0)` 兑同目标）。
+  4. `source:"bogus"` / `limit:0` / `pattern` 超 512 字 均报错，错误文案包含字段名。
+- `README.md` 新增「终端历史回顾」节 + 设计要点一条项目符号；`README.en.md` 同步。两个文件均声明两数据源语义、默认关与理由、`pattern` 字面量上限、不注入 system prompt、Phase 9 真机验收需手动开 `historyShell` 后跑一次 shell 与 screen 两面。
+- **本次不含**：Phase 9 E2E 真机验收（需 profile 装机 + 手动目测），将伴随 0.9.6 正式版一同验证。
+
 ## 0.9.6-rc.3 (2026-11-29)
 
 **R2 Phase 5+6：`terminal {action:"history"}` 接线、Config 四字段、设置页两行。**
