@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.9.6-rc.4 (2026-11-29)
+
+**R2 Phase 7+8：`terminal.js` 四场景断言 + README 两语新增「终端历史回顾」节。**
+
+- `test/terminal.ts` 开 `toolWithHistory` 实例，接入一个隔离的 `ScreenHistoryStore({size:5,path:"",maxBytes:512})`；四个场景：
+  1. `historyShell:false` + `source:"shell"` 仍返 `kind:"history"` 不抛，携 `note` 提示被配置门控。
+  2. `source:"screen"` 空存储 → `entries:[]` + `note` 含 `"no history"`，不抛。
+  3. 直接向 store 写一条含 `HIST_MARKER_42` 的尾面，工具回读命中。避开真开 PTY 的 ConPTY 代理 race（文件尾部已有 `process.exit(0)` 兑同目标）。
+  4. `source:"bogus"` / `limit:0` / `pattern` 超 512 字 均报错，错误文案包含字段名。
+- `README.md` 新增「终端历史回顾」节 + 设计要点一条项目符号；`README.en.md` 同步。两个文件均声明两数据源语义、默认关与理由、`pattern` 字面量上限、不注入 system prompt、Phase 9 真机验收需手动开 `historyShell` 后跑一次 shell 与 screen 两面。
+- **本次不含**：Phase 9 E2E 真机验收（需 profile 装机 + 手动目测），将伴随 0.9.6 正式版一同验证。
+
+## 0.9.6-rc.3 (2026-11-29)
+
+**R2 Phase 5+6：`terminal {action:"history"}` 接线、Config 四字段、设置页两行。**
+
+- `src/terminal.ts`：新增 `action:"history"` 分支，`source`/`pattern`/`cwd`/`limit` 四个参数；`validateArgs` 拒绝非法 `source`、`limit` 越界、`pattern` 空或超长；`execute` 依 gate 派发；`presentCall` 卡片标题切至 "terminal history"。既六动作（open/send/read/signal/close/list）行为与返回完全不变。
+- `createTerminalRegistry(ctx, onRetire?)` 新第二参：`close()` 在 terminate 之前抓取 `buffer.snapshot()`，之后 fire-and-forget 调 `onRetire({id,shell,cwd,startedAt,endedAt,exitCode,snapshot})`；抛错只吞不冒。
+- `src/webterminals/registry.ts` 加可选 `UiRegistryOptions.onRetire?(info, snapshot)`：`close()` 内 snapshot 自 `managed.ring.join("")`；未注入时行为完全等价旧版（保护 `test/webterminals.ts`）。
+- `src/webterminals/mount.ts` 加可选 `MountInput.onRetire`，透传给 `UiTerminalRegistry`。
+- `src/webterminals/host.ts` 加 `case "history"` op，同时接收 `historyShell` (boolean) 与 `historyEntries` (number，钳到 1..100)；`case "get"` 回读两字段以让 settings 行有初值。
+- `src/index.ts` 新增 4 个 Config 字段：`historyShell:false / volatile`、`historyEntries:20`、`historyMaxBytes:65536`、`historyPath:""`。`apply()` 顶层创建 `ScreenHistoryStore({size:30, path, maxBytes})` 并 `load()`；`ctx.effect` 注册 `persist()+dispose()` 拆卸。`recordRetire` 桥接 model-tool 与 browser-terminal 两条 close 路径到同一个 store。
+- `terminalTool()` 新第 5 参 `TerminalToolHistoryDeps { store, readConfig, paths?, env? }`；缺省时 history 分支返回 `note: "history subsystem is not mounted on this host"` 而不抛。
+- `src/client.tsx` 加两行：「命令历史回顾」开关（默认关，附"包含明文凭据"说明）与「历史条数」输入（1..100，失焦触发 write）；文案完全走 `src/locales.ts`。
+- `src/locales.ts` 加 4 键 × 10 语（zh/en/ja/ko/fr/de/it/ru/es/pt）：`history.title` / `history.description` / `history.entries.title` / `history.entries.description`。
+- **本次不含**：Phase 7-9（terminal.js 里对 history 的三态断言、README 两节的追加、CHANGELOG 收口）——走 rc.4/rc.5/正式。
+
+## 0.9.6-rc.2 (2026-11-29)
+
+**R2 history 基础：新增 `src/history.ts` 与 `ScreenHistoryStore`，包含红测。**
+
+- 新增 `src/history.ts`，导出：`redactCommand` / `stripAnsi` / `parsePsReadLine` / `parseBashHistory` / `historyCandidates` / `readShellHistory` / `groupByCwd` / `ScreenHistoryStore`。实现仅依赖 `node:fs/promises` / `node:child_process` / `node:path` / `node:crypto`，跨六条兼容线行为一致。
+- 脱敏覆盖 8 类凭据形态：`--password/--token/--api-key` CLI 参数、`*_SECRET=/API_KEY=` 环境变量、`Bearer <v>`、`ghp_/gho_/ghs_/sk-/xox[baprs]-/AKIA/glpat-` 前缀、JWT、`Authorization:` 头、`scheme://user:pass@host` URL。十六进制串不脱敏（git SHA 保留），且幂等。
+- 候选历史文件：powershell 两个 PSReadLine 目录、gitbash USERPROFILE+HOME、msys2 从 `paths.msys2` 推根目录到 `home/<user>` 与 `root`；wsl 伪 URI `wsl:<distro>:~/.bash_history` 避开 UNC 需知发行版内用户名的坑；niu 无持久历史但会回 `reason` 而不抛。
+- 读盘仅切尾部（`historyMaxBytes`），面对实测 13.3 MB 的 `ConsoleHost_history.txt` 不会把整文件入内存；失败一个候选不影响其他。
+- `ScreenHistoryStore`：内存 LRU 上限可配，`record` 内先 `stripAnsi` 后 `redactCommand` 再截尾；`persist` 采用临时文件 + `rename` 原子替换；`load` 对坏 JSON 容错而不抛。
+- 测试：新增 `test/history.ts` 7 组共 28 个断言，包括 fake-spawn 注入的 WSL 分支、LRU 淘汰、截尾标志、persist/load 往返、坏 JSON 容错、record 内脱敏验证、字面量 `pattern` 过滤、cwd 尾部斜杠归一。接入 `package.json` 的 `test` 链，排在 `terminal.js` 之前。
+- **本次不含**：Phase 5 terminal 工具接线、Phase 6 Config + 设置页——拆到 rc.3 / rc.4。
+
 ## 0.9.6-rc.1 (2026-11-29)
 
 **R1 preset shield：`standard-win` 官方 bash/pwsh 双禁——`shell` 是唯一终端入口。**
