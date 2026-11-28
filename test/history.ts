@@ -253,7 +253,22 @@ console.log("[history] readShellHistory: 3 branches OK");
   assert.ok(groups.some((g) => g.cwd === "/x" && g.commands.includes("ls")));
   assert.ok(groups.some((g) => g.cwd === "" && g.commands.includes("pwd")));
 }
-console.log("[history] groupByCwd: 2 cases OK");
+{
+  // v0.9.8: PowerShell's `-Path / -LiteralPath / -PSPath` named-parameter
+  // forms are recognised; the target token still reaches the group.
+  const lines = [
+    { command: "Set-Location -Path D:/proj/a", shell: "powershell", source: "" },
+    { command: "ls", shell: "powershell", source: "" },
+    { command: "Set-Location -LiteralPath 'E:\\repo b'", shell: "powershell", source: "" },
+    { command: "dir", shell: "powershell", source: "" },
+    { command: "cd /tmp", shell: "gitbash", source: "" },
+  ];
+  const groups = groupByCwd(lines);
+  assert.ok(groups.some((g) => g.cwd === "D:/proj/a" && g.commands.includes("ls")), "-Path recognised");
+  assert.ok(groups.some((g) => g.cwd === "E:\\repo b" && g.commands.includes("dir")), "-LiteralPath recognised");
+  assert.ok(groups.some((g) => g.cwd === "/tmp" || g.commands.includes("cd /tmp")), "trailing positional still buckets");
+}
+console.log("[history] groupByCwd: 3 cases OK");
 
 // ---- stripAnsi ----
 
@@ -339,6 +354,37 @@ console.log("[history] stripAnsi: 1 case OK");
   assert.strictEqual(hits.length, 1);
   assert.strictEqual(hits[0].id, "c1");
 }
-console.log("[history] ScreenHistoryStore: 7 cases OK");
+{
+  // v0.9.8 coalesce: two `persist()` calls fired back-to-back must not
+  // double-rename or throw; the file ends up with the last snapshot.
+  const dir = await mkdtemp(join(tmpdir(), "hist-coalesce-"));
+  const file = join(dir, "history.json");
+  const store = new ScreenHistoryStore({ size: 10, path: file, maxBytes: 1024 });
+  store.record({ id: "a", shell: "gitbash", cwd: "/p", startedAt: 1, endedAt: 2, exitCode: 0, tail: "first" });
+  const p1 = store.persist();
+  store.record({ id: "b", shell: "gitbash", cwd: "/p", startedAt: 3, endedAt: 4, exitCode: 0, tail: "second" });
+  const p2 = store.persist();
+  await Promise.all([p1, p2]);
+  // Ensure any queued follow-up completed.
+  await store.persist();
+  const raw = await readFile(file, "utf8");
+  const parsed = JSON.parse(raw) as { entries: Array<{ id: string; tail: string }> };
+  assert.ok(parsed.entries.some((e) => e.id === "a") && parsed.entries.some((e) => e.id === "b"), "both records survive the coalesce");
+  await rm(dir, { recursive: true, force: true });
+}
+{
+  // v0.9.8 dispose: after dispose(), further persist() is a no-op.
+  const dir = await mkdtemp(join(tmpdir(), "hist-dispose-"));
+  const file = join(dir, "history.json");
+  const store = new ScreenHistoryStore({ size: 5, path: file, maxBytes: 256 });
+  store.record({ id: "x", shell: "gitbash", cwd: "", startedAt: 1, endedAt: 2, exitCode: 0, tail: "y" });
+  store.dispose();
+  await store.persist();
+  let exists = true;
+  try { await readFile(file, "utf8"); } catch { exists = false; }
+  assert.strictEqual(exists, false, "dispose() blocks persist()");
+  await rm(dir, { recursive: true, force: true });
+}
+console.log("[history] ScreenHistoryStore: 9 cases OK");
 
 console.log("ALL HISTORY TESTS PASSED");
