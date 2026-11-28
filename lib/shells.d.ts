@@ -28,6 +28,7 @@ export interface ShellSwitches {
     msys2: boolean;
     wsl: boolean;
     niu: boolean;
+    cmd: boolean;
 }
 /** Everything the catalog builder needs from the outside world. */
 export interface CatalogFacts {

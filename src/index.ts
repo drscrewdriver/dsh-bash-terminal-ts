@@ -63,7 +63,7 @@ const ENTRY_ID = "tool-bash-terminal";
 export const inject = ["tools", "systemPrompt", "shellEnv", "subprocess", "settings", "sandbox", "sandboxPolicy"];
 
 /** The terminal backends this tool exposes, in catalog order. */
-export const SHELLS = ["powershell", "gitbash", "msys2", "wsl", "niu"] as const;
+export const SHELLS = ["powershell", "gitbash", "msys2", "wsl", "niu", "cmd"] as const;
 /** The backend used when the caller does not name one. */
 export const DEFAULT_SHELL: ShellId = "powershell";
 /** Default per-command timeout (ms). */
@@ -132,6 +132,8 @@ export interface ConfigValues {
   niuPath: string;
   /** Activation switch for the Niubash row (default true: detected means on). */
   shellNiu: boolean;
+  /** Activation switch for cmd.exe (default true: always present on Windows). */
+  shellCmd: boolean;
   /**
    * Human shell history (`terminal {action:"history",source:"shell"}`). Off by
    * default because PSReadLine stores commands verbatim, which routinely
@@ -167,6 +169,7 @@ export const Config = z.object({
   wslDistro: z.string().default("").volatile(),
   niuPath: z.string().default(""),
   shellNiu: z.boolean().default(true).volatile(),
+  shellCmd: z.boolean().default(true).volatile(),
   historyShell: z.boolean().default(false).volatile(),
   historyEntries: z.number().default(20),
   historyMaxBytes: z.number().default(65536),
@@ -632,7 +635,8 @@ export const SHELL_DESCRIPTIONS: Record<ShellId, string> = {
   gitbash: "Execute a bash command (Git for Windows bash -lc <command>) and return its stdout/stderr. POSIX syntax; paths like /d/WorkSpace; PATH includes /usr/bin and /mingw64/bin so git, npm, ssh etc. work; environment variables via $NAME.",
   msys2: "Execute a bash command (MSYS2 bash -lc <command>) and return its stdout/stderr. POSIX syntax; paths like /c/...; PATH includes /usr/bin and /mingw64/bin so git, npm, gcc, make etc. work; environment variables via $NAME. MSYS2 provides a full GCC/mingw64 toolchain.",
   wsl: "Execute a Linux bash command (wsl [-d <distro>] -e bash -lc <command>) and return its stdout/stderr. Linux syntax; Windows files under /mnt/d/...; environment variables via $NAME.",
-  niu: "Execute a bash command (Niubash niu -lc <command>) and return its stdout/stderr. GNU bash 5.3 semantics; WinuxCmd applets (ls, cp, rm, grep, find, cat, sed, awk, ...) are on PATH; native Windows paths such as C:\\... are kept as-is while /c/... style arguments are translated; environment variables via $NAME. Niubash is a native binary with no MSYS emulation layer, so /dev/* redirects other than /dev/null do not exist; its startup file is ~/.niubashrc."
+  niu: "Execute a bash command (Niubash niu -lc <command>) and return its stdout/stderr. GNU bash 5.3 semantics; WinuxCmd applets (ls, cp, rm, grep, find, cat, sed, awk, ...) are on PATH; native Windows paths such as C:\\... are kept as-is while /c/... style arguments are translated; environment variables via $NAME. Niubash is a native binary with no MSYS emulation layer, so /dev/* redirects other than /dev/null do not exist; its startup file is ~/.niubashrc.",
+  cmd: "Execute a command via cmd.exe (cmd /C <command>) and return its stdout/stderr. Windows batch syntax; native paths (C:\\...); environment variables via %NAME%. Limited to built-in commands and PATH executables; no bash/PowerShell features.",
 };
 
 /**

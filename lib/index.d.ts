@@ -4,7 +4,7 @@ export declare const name = "bash-terminal";
 /** Services required before the tool can register. */
 export declare const inject: string[];
 /** The terminal backends this tool exposes, in catalog order. */
-export declare const SHELLS: readonly ["powershell", "gitbash", "msys2", "wsl", "niu"];
+export declare const SHELLS: readonly ["powershell", "gitbash", "msys2", "wsl", "niu", "cmd"];
 /** The backend used when the caller does not name one. */
 export declare const DEFAULT_SHELL: ShellId;
 /** Static shape of the runtime configuration schema. */
@@ -47,6 +47,8 @@ export interface ConfigValues {
     niuPath: string;
     /** Activation switch for the Niubash row (default true: detected means on). */
     shellNiu: boolean;
+    /** Activation switch for cmd.exe (default true: always present on Windows). */
+    shellCmd: boolean;
     /**
      * Human shell history (`terminal {action:"history",source:"shell"}`). Off by
      * default because PSReadLine stores commands verbatim, which routinely
