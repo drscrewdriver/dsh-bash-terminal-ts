@@ -7742,51 +7742,45 @@ function MultiShellTerminal(props) {
   async function createSlot(shellId) {
     if (sessionId === void 0 || creatingRef.current) return;
     creatingRef.current = true;
-    const placeholderId = `pending-${Date.now()}`;
+    const slotKey = `slot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const newSlot = {
-      terminalId: placeholderId,
+      slotKey,
+      terminalId: "",
       shell: shellId,
       phase: "allocating",
       detail: "",
       title: "",
       controller: null
-      // will be set after create resolves
     };
     setSlots((prev) => [...prev, newSlot]);
     setActiveIdx(slots.length);
     await new Promise((r) => {
       requestAnimationFrame(() => r());
     });
-    const host = hostRefs.current.get(placeholderId);
+    const host = hostRefs.current.get(slotKey);
     if (host === null || host === void 0) {
       creatingRef.current = false;
-      setSlots((prev) => prev.filter((s) => s.terminalId !== placeholderId));
+      setSlots((prev) => prev.filter((s) => s.slotKey !== slotKey));
       return;
     }
     const result = await EmbeddedTerminal.create(host, sessionId, shellId, {
       onPhase: (next, reason) => {
         setSlots((prev) => prev.map(
-          (s) => s.terminalId === placeholderId ? { ...s, phase: next, detail: reason ?? "" } : s
+          (s) => s.slotKey === slotKey ? { ...s, phase: next, detail: reason ?? "" } : s
         ));
       },
       onTitle: (text) => {
         setSlots((prev) => prev.map(
-          (s) => s.terminalId === placeholderId ? { ...s, title: text } : s
+          (s) => s.slotKey === slotKey ? { ...s, title: text } : s
         ));
       }
     });
     if (result instanceof EmbeddedTerminal) {
-      const realId = result.id || placeholderId;
       setSlots((prev) => prev.map(
-        (s) => s.terminalId === placeholderId ? { ...s, terminalId: realId, controller: result } : s
+        (s) => s.slotKey === slotKey ? { ...s, terminalId: result.id, controller: result } : s
       ));
-      const el = hostRefs.current.get(placeholderId);
-      if (el !== void 0) {
-        hostRefs.current.delete(placeholderId);
-        hostRefs.current.set(realId, el);
-      }
     } else {
-      setSlots((prev) => prev.filter((s) => s.terminalId !== placeholderId));
+      setSlots((prev) => prev.filter((s) => s.slotKey !== slotKey));
     }
     creatingRef.current = false;
   }
@@ -7794,11 +7788,11 @@ function MultiShellTerminal(props) {
     const slot = slots[idx];
     if (slot === void 0) return;
     slot.controller?.dispose();
-    if (slot.terminalId !== "" && !slot.terminalId.startsWith("pending-")) {
+    if (slot.terminalId !== "") {
       void closeTerminal(slot.terminalId).catch(() => {
       });
     }
-    hostRefs.current.delete(slot.terminalId);
+    hostRefs.current.delete(slot.slotKey);
     setSlots((prev) => {
       const next = prev.filter((_, i) => i !== idx);
       if (activeIdx >= next.length) setActiveIdx(Math.max(0, next.length - 1));
@@ -7859,7 +7853,7 @@ function MultiShellTerminal(props) {
           )
         ]
       },
-      slot.terminalId
+      slot.slotKey
     )) }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", flex: "none" }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
@@ -7892,8 +7886,8 @@ function MultiShellTerminal(props) {
       "div",
       {
         ref: (el) => {
-          if (el !== null) hostRefs.current.set(slot.terminalId, el);
-          else hostRefs.current.delete(slot.terminalId);
+          if (el !== null) hostRefs.current.set(slot.slotKey, el);
+          else hostRefs.current.delete(slot.slotKey);
         },
         style: {
           position: "absolute",
@@ -7903,7 +7897,7 @@ function MultiShellTerminal(props) {
           display: i === activeIdx ? "block" : "none"
         }
       },
-      slot.terminalId
+      slot.slotKey
     )) })
   ] });
 }
