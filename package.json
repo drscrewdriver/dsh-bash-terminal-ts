@@ -1,6 +1,6 @@
 {
   "name": "dsh-bash-terminal-ts",
-  "version": "0.9.5",
+  "version": "0.9.6-rc.1",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "tag": "latest"

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.6-rc.1 (2026-11-29)
+
+**R1 preset shield：`standard-win` 官方 bash/pwsh 双禁——`shell` 是唯一终端入口。**
+
+- `agent-presets/standard-win/agent.cordis.yml`：`tool-pwsh` 行从 `disabled: !!js process.platform !== 'win32'` 改为 `disabled: true`；`tool-bash` 行保持 `disabled: true`。注释块与 persona 的 `Shell tool routing` 同步重写，声明两个官方工具都是故意不挂载。
+- `agent-presets/standard-win/preset.yml` 的 `description` 去掉“沙箱化 PowerShell 面保留”的暗示，新增“`shell` 是唯一终端入口”。
+- `agent-presets/README.md` 模板清单表行与下方段落同步——从“pwsh 保留 + bash 禁”改为“均禁”；新增一段解释“屏蔽是 per-preset 的少一个入口而不是多一个能力”——宿主 `bash-sandbox`/`pwsh-sandbox` 执行器与 `ctx.shell` 能力接缝未动，其他插件照常可用。
+- **部署面**（本机验证，不随包发布）：`$DSH_HOME/cordis.patch.yml` 的 `preset-standard-win` 块内 `tool-bash`、`tool-pwsh` 两行同样从条件表达式改为 `disabled: true`；改前已备份为 `cordis.patch.yml.bak-<timestamp>`；YAML 可解析，`- id: preset-*` 行数 9 → 9 不变。
+- **本次不含**：R2 `terminal history` 新动作（Phase 3-9）——拆到 `0.9.6-rc.2`+ 逐阶验证，参见 `.agents/plans/terminal-shell-shield-and-history/tasks.md` 的版本阶梯。
+
 ## 0.9.3 (2026-11-26)
 
 **设置卡底栏 Star 快车道：★ 直接打开仓库页（不再只静默收起），隐藏独立成 ×。**
