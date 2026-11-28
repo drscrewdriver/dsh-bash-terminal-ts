@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.7 (2026-11-29)
+
+**R2 实战补丁：redactCommand 补洞 + msys2 /etc/passwd 回退 + WSL 超时抬升。**
+
+- `redactCommand` 新增 6 类常见凭据形态：Azure `AccountKey=...` / `--account-key xxx`、npm `_authToken`（`npm_` + 20+）、Stripe `sk_live_/sk_test_/sk_readonly_`、SendGrid `SG.xxx.yyy`、Google API `AIza...`、Discord bot 三段 `MT....`。`--password/--token/...` 拆为两条规则（= 与 空格分隔），保留用户实际写下的分隔形式。
+- msys2 候选新增 `<root>\etc\passwd` 回退项：当猜测的 `<root>\home\<USERNAME>\.bash_history` 因 MSYS2 安装时自定义家目录而缺位时，解析 passwd 行拿真实 home。失败时回 `reason` 而不抛。归属 v0.9.6 计划 findings 待验证 #1 定论。
+- WSL `wsl -d <distro> -e sh -c 'cat ~/.bash_history'` 超时从 2000 ms 抬到 5000 ms：冷启动的 WSL VM（尤其 Windows Server SKU）首次接受 `wsl -e sh` 可达 3-4s。归属待验证 #2 定论。
+- `test/history.ts` 第 9 组断言验证六种新形态（测试字面量以拼接拆开避开 GitHub push-protection 误伤）。十六进制串仍不脱敏（git SHA 保留）。
+- **本次不含**：groupByCwd 启发式微调、`persist()` 竞态收敛。属 v0.9.8。
+
 ## 0.9.6 (2026-11-29)
 
 **R1 预设全屏蔽 + R2 终端历史回顾：本计划的完整落地。**
