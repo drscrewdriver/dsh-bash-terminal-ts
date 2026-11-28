@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.6-rc.3 (2026-11-29)
+
+**R2 Phase 5+6：`terminal {action:"history"}` 接线、Config 四字段、设置页两行。**
+
+- `src/terminal.ts`：新增 `action:"history"` 分支，`source`/`pattern`/`cwd`/`limit` 四个参数；`validateArgs` 拒绝非法 `source`、`limit` 越界、`pattern` 空或超长；`execute` 依 gate 派发；`presentCall` 卡片标题切至 "terminal history"。既六动作（open/send/read/signal/close/list）行为与返回完全不变。
+- `createTerminalRegistry(ctx, onRetire?)` 新第二参：`close()` 在 terminate 之前抓取 `buffer.snapshot()`，之后 fire-and-forget 调 `onRetire({id,shell,cwd,startedAt,endedAt,exitCode,snapshot})`；抛错只吞不冒。
+- `src/webterminals/registry.ts` 加可选 `UiRegistryOptions.onRetire?(info, snapshot)`：`close()` 内 snapshot 自 `managed.ring.join("")`；未注入时行为完全等价旧版（保护 `test/webterminals.ts`）。
+- `src/webterminals/mount.ts` 加可选 `MountInput.onRetire`，透传给 `UiTerminalRegistry`。
+- `src/webterminals/host.ts` 加 `case "history"` op，同时接收 `historyShell` (boolean) 与 `historyEntries` (number，钳到 1..100)；`case "get"` 回读两字段以让 settings 行有初值。
+- `src/index.ts` 新增 4 个 Config 字段：`historyShell:false / volatile`、`historyEntries:20`、`historyMaxBytes:65536`、`historyPath:""`。`apply()` 顶层创建 `ScreenHistoryStore({size:30, path, maxBytes})` 并 `load()`；`ctx.effect` 注册 `persist()+dispose()` 拆卸。`recordRetire` 桥接 model-tool 与 browser-terminal 两条 close 路径到同一个 store。
+- `terminalTool()` 新第 5 参 `TerminalToolHistoryDeps { store, readConfig, paths?, env? }`；缺省时 history 分支返回 `note: "history subsystem is not mounted on this host"` 而不抛。
+- `src/client.tsx` 加两行：「命令历史回顾」开关（默认关，附"包含明文凭据"说明）与「历史条数」输入（1..100，失焦触发 write）；文案完全走 `src/locales.ts`。
+- `src/locales.ts` 加 4 键 × 10 语（zh/en/ja/ko/fr/de/it/ru/es/pt）：`history.title` / `history.description` / `history.entries.title` / `history.entries.description`。
+- **本次不含**：Phase 7-9（terminal.js 里对 history 的三态断言、README 两节的追加、CHANGELOG 收口）——走 rc.4/rc.5/正式。
+
 ## 0.9.6-rc.2 (2026-11-29)
 
 **R2 history 基础：新增 `src/history.ts` 与 `ScreenHistoryStore`，包含红测。**
