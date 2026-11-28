@@ -150,6 +150,14 @@ After restarting DSH, the official “New” dropdown should list `msys-bash.exe
 
 `terminal` actions: `open` (start a session on the configured default terminal), `send` (write input + read new output), `read`, `signal` (SIGINT = Ctrl+C etc.), `close`, `list` (enumerate live sessions). Reads wait for output to settle (quiet 300ms, cap 5s) so `send` returns the complete reply; buffer overflow reports a `truncated` notice. State (cwd / variables / aliases) persists across calls; end input with `\\n`. Sessions are background jobs (`job_kill` works) and auto-close after 10 idle minutes (`idleMs` overrides on open).
 
+## Terminal history review (0.9.6+)
+
+- **Two sources, one action**: `terminal {action:"history"}` accepts `source:"shell"` (human-entered commands from PSReadLine / `.bash_history`), `source:"screen"` (the tail of recently closed sessions from the plugin's own `ScreenHistoryStore`), or `source:"auto"` (default: merge shell first then screen). What the agent itself ran is left to the host's `ctx.sessionQuery`; this plugin deliberately does not mirror that axis.
+- **Off by default**: `historyShell:false`. `ConsoleHost_history.txt` stores `--password` / `--token` / `ghp_xxx` verbatim, so the switch stays opt-in; even when enabled, every command passes through `redactCommand` before returning (8 credential-shaped patterns, and long hex strings are preserved so git SHAs stay useful). The screen axis has no gate — the tail is already stripped + redacted on the way in.
+- **Literal `pattern`, not a regex**: capped at 512 characters to keep ReDoS off the model's side. `limit` defaults to `historyEntries: 20` (up to 100). The `cwd` filter uses best-effort grouping (`cd` / `Set-Location` / `Push-Location` scanned in order); multi-statement commands joined by `;` are not split further.
+- **Not injected into the system prompt**: history varies with cwd, and baking it into prompts would blow the request cache. Model invokes on demand.
+- **Phase 9 acceptance is manual**: turn on `historyShell`, run `terminal {action:"history", source:"shell", cwd:"<repo>"}` and a `open → send → close → history source:"screen"` cycle on a real desktop profile. CI asserts wiring + redaction only.
+
 ## Interactive terminal known limits (ConPTY)
 
 - **Windows PowerShell 5.1 cannot start in a ConPTY** (0x8009001d) — install [PowerShell 7](https://github.com/PowerShell/PowerShell/releases) for interactive PowerShell (one-shot commands are unaffected).
