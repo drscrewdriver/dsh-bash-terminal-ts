@@ -694,9 +694,9 @@ export function apply(ctx: ClientContext): void {
           id: "dsh-bash-terminal-ts:multi",
           title: () => translate("tab.title"),
           description: () => translate("tab.description"),
-          // Bottom workbench only: without this the type also becomes a capsule in
-          // DSH's native right sidebar, i.e. a second "Terminal" next to the host's.
-          bottomOnly: true,
+          // 0.10.1: registers in BOTH the bottom dock and the right sidebar.
+          // (Old `bottomOnly: true` suppressed the sidebar capsule; the user
+          // wants multi-shell slots reachable from the right panel too.)
           order: 41,
           single: false,
           // Reads the cached master switch: the + menu asks synchronously, and a
