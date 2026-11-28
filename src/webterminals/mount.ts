@@ -122,6 +122,7 @@ export function mountBrowserTerminals(input: MountInput): BrowserTerminalMount {
     msys2: readField("shellMsys2", true),
     wsl: readField("shellWsl", true),
     niu: readField("shellNiu", true),
+    cmd: readField("shellCmd", true),
   });
   const wslDistro = (): string => readField("wslDistro", "").trim();
   /** The master switch: off hides the child switches and refuses allocations. */

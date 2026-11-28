@@ -237,6 +237,8 @@ export interface ResolvedPaths {
   wsl?: string;
   /** Niubash (native bash reimplementation); see candidateNiuPaths in index.ts. */
   niu?: string;
+  /** cmd.exe path; defaults to SystemRoot\System32\cmd.exe when absent. */
+  cmd?: string;
 }
 
 export interface CollectSpec {

@@ -23,7 +23,7 @@ import type { ShellId } from "./shell-id.js";
 export type { ShellId };
 
 /** Catalog order = fallback order: powershell is BOTH first choice and floor. */
-export const SHELL_PRIORITY: readonly ShellId[] = ["powershell", "gitbash", "msys2", "wsl", "niu"];
+export const SHELL_PRIORITY: readonly ShellId[] = ["powershell", "gitbash", "msys2", "wsl", "niu", "cmd"];
 
 /** Why one backend is not launchable (drives the settings-row badge). */
 export type ShellUnavailable = "installed" | "not-installed" | "no-distro" | "launcher-only";
@@ -51,6 +51,7 @@ export interface ShellSwitches {
   msys2: boolean;
   wsl: boolean;
   niu: boolean;
+  cmd: boolean;
 }
 
 /** Everything the catalog builder needs from the outside world. */
@@ -74,6 +75,7 @@ const LABELS: Record<ShellId, string> = {
   msys2: "MSYS2",
   wsl: "WSL bash",
   niu: "Niubash",
+  cmd: "cmd",
 };
 
 /**
@@ -126,6 +128,9 @@ export function uiArgv(shell: ShellId, paths: ResolvedPaths, wslDistro = ""): st
         ? [requirePath(paths.wsl, shell), "-d", distro, "-e", "bash", "-i"]
         : [requirePath(paths.wsl, shell), "--", "bash", "-i"];
     }
+    case "cmd":
+      // cmd.exe is always present on Windows (SystemRoot\System32\cmd.exe).
+      return [requirePath(paths.cmd ?? "cmd.exe", shell), "/K"];
   }
 }
 
@@ -158,6 +163,11 @@ function requirePath(path: string | undefined, shell: ShellId): string {
 
 /** One row's availability, given the injected facts. */
 function probe(id: ShellId, facts: CatalogFacts): { available: boolean; reason: ShellUnavailable; path?: string } {
+  // cmd.exe is always available on Windows (System32 built-in), like powershell is the floor.
+  if (id === "cmd") {
+    const cmdPath = facts.paths.cmd ?? "cmd.exe";
+    return { available: true, reason: "installed", path: cmdPath };
+  }
   const path =
     id === "powershell" ? facts.paths.pwsh
       : id === "gitbash" ? facts.paths.gitbash
@@ -187,12 +197,16 @@ export function buildCatalog(facts: CatalogFacts): ShellEntry[] {
   return SHELL_PRIORITY.map((id) => {
     const probed = probe(id, facts);
     const activated = id === "powershell" ? true : probed.available && facts.switches[id] === true;
+    // Powershell is the floor: always available in the picker even if the path
+    // probe returned undefined (the shell tool proves it works via a different
+    // resolution chain than the browser terminal's paths object).
+    const available = id === "powershell" ? true : probed.available;
     const argv = activated && probed.available ? uiArgv(id, facts.paths, facts.wslDistro) : undefined;
     return {
       id,
       label: LABELS[id],
       ...(probed.path !== undefined ? { path: probed.path } : {}),
-      available: probed.available,
+      available,
       reason: probed.reason,
       activated,
       // Only powershell is un-togglable, and that is the floor rule above.

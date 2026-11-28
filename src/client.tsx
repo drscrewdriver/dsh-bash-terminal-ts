@@ -40,7 +40,7 @@ import type { CatalogEntry, ConfigSnapshot } from "./webterminals/browser/api";
 import { mountStarRow } from './webterminals/browser/star-row-copy'
 
 const SETTINGS_NS = "settings.bash-terminal";
-const SHELLS = ["powershell", "gitbash", "msys2", "wsl", "niu"] as const;
+const SHELLS = ["powershell", "gitbash", "msys2", "wsl", "niu", "cmd"] as const;
 
 // Injected once when the browser loads the bundle (node tests guard on document).
 const ROW_CSS =

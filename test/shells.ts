@@ -32,7 +32,8 @@ function facts(overrides: Partial<CatalogFacts> = {}): CatalogFacts {
     paths: PATHS,
     fsProbe: () => true,
     distros: ["Ubuntu"],
-    switches: { gitbash: true, msys2: true, wsl: true, niu: true },
+    switches: { gitbash: true, msys2: true, wsl: true, niu: true,
+    cmd: true },
     wslDistro: "",
     ...overrides,
   };
@@ -42,7 +43,7 @@ const row = (catalog: ReturnType<typeof buildCatalog>, id: string) => catalog.fi
 
 // ---- catalog ----------------------------------------------------------------
 
-assert.deepStrictEqual(SHELL_PRIORITY, ["powershell", "gitbash", "msys2", "wsl", "niu"], "priority order is fixed");
+assert.deepStrictEqual(SHELL_PRIORITY, ["powershell", "gitbash", "msys2", "wsl", "niu", "cmd"], "priority order is fixed");
 
 {
   const catalog = buildCatalog(facts());
@@ -60,7 +61,8 @@ assert.deepStrictEqual(SHELL_PRIORITY, ["powershell", "gitbash", "msys2", "wsl",
 
 {
   // A switch off wins over availability: "detected" is not "allowed".
-  const catalog = buildCatalog(facts({ switches: { gitbash: false, msys2: true, wsl: true, niu: true } }));
+  const catalog = buildCatalog(facts({ switches: { gitbash: false, msys2: true, wsl: true, niu: true,
+    cmd: true } }));
   assert.strictEqual(row(catalog, "gitbash").activated, false, "an explicit off is a real opt-out");
   assert.strictEqual(row(catalog, "gitbash").available, true, "and still reports as installed");
 }
@@ -114,7 +116,7 @@ assert.throws(() => uiArgv("powershell", { ...PATHS, pwsh: undefined }), /unavai
 // ---- resolveDefaultShell (R4/R5/R6) ----------------------------------------
 
 const full = buildCatalog(facts());
-const only = (ids: string[]) => buildCatalog(facts({ switches: { gitbash: ids.includes("gitbash"), msys2: ids.includes("msys2"), wsl: ids.includes("wsl"), niu: ids.includes("niu") } }));
+const only = (ids: string[]) => buildCatalog(facts({ switches: { gitbash: ids.includes("gitbash"), msys2: ids.includes("msys2"), wsl: ids.includes("wsl"), niu: ids.includes("niu"), cmd: ids.includes("cmd") } }));
 
 {
   const picked = resolveDefaultShell(full, "gitbash", PATHS);
@@ -142,13 +144,15 @@ const only = (ids: string[]) => buildCatalog(facts({ switches: { gitbash: ids.in
   // Nothing activated at all (R6). The catalog itself still carries powershell as
   // activated - it is the floor - so a fully-populated host never reaches the
   // floor chain below; only a host WITHOUT any powershell executable does.
-  const catalog = buildCatalog(facts({ switches: { gitbash: false, msys2: false, wsl: false, niu: false } }));
+  const catalog = buildCatalog(facts({ switches: { gitbash: false, msys2: false, wsl: false, niu: false,
+    cmd: false } }));
   const picked = resolveDefaultShell(catalog, "gitbash", PATHS);
   assert.strictEqual(picked.floor, false, "powershell is activated regardless of switches, so this is not the floor path");
   assert.strictEqual(picked.id, "powershell", "and it is what runs");
   assert.deepStrictEqual([...picked.argv], [PATHS.pwsh, "-NoLogo"], "the floor still launches a real PowerShell");
 
-  const noPwsh = buildCatalog(facts({ paths: { ...PATHS, pwsh: undefined }, switches: { gitbash: false, msys2: false, wsl: false, niu: false } }));
+  const noPwsh = buildCatalog(facts({ paths: { ...PATHS, pwsh: undefined }, switches: { gitbash: false, msys2: false, wsl: false, niu: false,
+    cmd: false } }));
   const fellBack = resolveDefaultShell(noPwsh, "gitbash", { ...PATHS, pwsh: undefined });
   assert.strictEqual(fellBack.floor, true, "with no usable backend the floor is reported");
   assert.match(fellBack.path, /cmd\.exe$/i, "cmd.exe is the last thing that can be typed into");

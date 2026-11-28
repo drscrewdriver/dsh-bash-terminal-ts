@@ -180,10 +180,12 @@ async function ask(server: ReturnType<typeof fakeServer>, body: Record<string, u
 }
 
 /** The switch set every harness case starts from. */
-const ALL_ON = { gitbash: true, msys2: true, wsl: true, niu: true };
+const ALL_ON = { gitbash: true, msys2: true, wsl: true, niu: true,
+    cmd: true };
 
 async function harness(options: { loopback?: boolean; unavailable?: string; switches?: { gitbash: boolean; msys2: boolean; wsl: boolean; niu?: boolean }; enabled?: boolean; shim?: boolean } = {}) {
-  const switches = { niu: true, ...(options.switches ?? ALL_ON) };
+  const switches = { niu: true,
+    cmd: true, ...(options.switches ?? ALL_ON) };
   const enabledState = options.enabled ?? true;
   let shimState = options.shim ?? false;
   const server = fakeServer(options.loopback ?? true);
@@ -231,7 +233,7 @@ async function harness(options: { loopback?: boolean; unavailable?: string; swit
   const got = await ask(h.server, { op: "get" });
   assert.strictEqual(got.status, 200);
   const value = got.json.value as Record<string, unknown>;
-  assert.strictEqual((value.catalog as unknown[]).length, 5, "the catalog is served (5 backends)");
+  assert.strictEqual((value.catalog as unknown[]).length, 6, "the catalog is served (6 backends)");
   assert.strictEqual((value.effective as { id: string }).id, "gitbash", "the effective shell is computed host-side");
 
   const opened = await ask(h.server, { op: "terminal.open", sessionId: "s1", cols: 100, rows: 30 });

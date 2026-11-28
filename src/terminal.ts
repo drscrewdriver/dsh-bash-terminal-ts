@@ -106,6 +106,8 @@ export function terminalArgv(
       }
       return [paths.wsl, "--", "bash", "-i"];
     }
+    case "cmd":
+      return [paths.cmd ?? "cmd.exe", "/K"];
     default: throw new Error("invalid shell: " + JSON.stringify(shell));
   }
 }
