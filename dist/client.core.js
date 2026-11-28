@@ -6182,6 +6182,8 @@ var zh = {
   "tab.title": "\u7EC8\u7AEF\uFF08\u591A shell\uFF09",
   "tab.description": "\u5728\u672C\u63D2\u4EF6\u7684 PTY \u540E\u7AEF\u4E0A\u6253\u5F00 Git Bash / MSYS2 / WSL / PowerShell\uFF0C\u4E0E\u5B98\u65B9\u7EC8\u7AEF\u5E76\u5B58",
   "tab.new": "\u65B0\u5EFA",
+  "tab.limit": "\u5DF2\u8FBE\u7EC8\u7AEF\u914D\u989D\u4E0A\u9650\uFF086 \u4E2A\uFF09",
+  "tab.closeSlot": "\u5173\u95ED\u6B64\u7EC8\u7AEF",
   "tab.noShell": "\u65E0\u53EF\u7528 shell\uFF08\u8BF7\u5728\u8BBE\u7F6E\u91CC\u6FC0\u6D3B\uFF09",
   "tab.phase.allocating": "\u6B63\u5728\u5206\u914D",
   "tab.phase.connecting": "\u6B63\u5728\u8FDE\u63A5",
@@ -6233,6 +6235,8 @@ var en = {
   "tab.title": "Terminal (multi-shell)",
   "tab.description": "Opens Git Bash / MSYS2 / WSL / PowerShell over this plugin's PTY backend, alongside the official terminal",
   "tab.new": "New",
+  "tab.limit": "Terminal limit reached (6)",
+  "tab.closeSlot": "Close this terminal",
   "tab.noShell": "No shell available (enable one in settings)",
   "tab.phase.allocating": "allocating",
   "tab.phase.connecting": "connecting",
@@ -6284,6 +6288,8 @@ var ja = {
   "tab.title": "\u30BF\u30FC\u30DF\u30CA\u30EB\uFF08\u8907\u6570 shell\uFF09",
   "tab.description": "\u672C\u30D7\u30E9\u30B0\u30A4\u30F3\u306E PTY \u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u3067 Git Bash / MSYS2 / WSL / PowerShell \u3092\u958B\u304D\u307E\u3059\u3002\u516C\u5F0F\u30BF\u30FC\u30DF\u30CA\u30EB\u3068\u4F75\u5B58\u3057\u307E\u3059",
   "tab.new": "\u65B0\u898F",
+  "tab.limit": "\u30BF\u30FC\u30DF\u30CA\u30EB\u4E0A\u9650\uFF086\uFF09\u306B\u5230\u9054",
+  "tab.closeSlot": "\u3053\u306E\u30BF\u30FC\u30DF\u30CA\u30EB\u3092\u9589\u3058\u308B",
   "tab.noShell": "\u5229\u7528\u53EF\u80FD\u306A shell \u304C\u3042\u308A\u307E\u305B\u3093\uFF08\u8A2D\u5B9A\u3067\u6709\u52B9\u5316\uFF09",
   "tab.phase.allocating": "\u5272\u308A\u5F53\u3066\u4E2D",
   "tab.phase.connecting": "\u63A5\u7D9A\u4E2D",
@@ -6335,6 +6341,8 @@ var ko = {
   "tab.title": "\uD130\uBBF8\uB110(\uB2E4\uC911 shell)",
   "tab.description": "\uC774 \uD50C\uB7EC\uADF8\uC778\uC758 PTY \uBC31\uC5D4\uB4DC\uB85C Git Bash / MSYS2 / WSL / PowerShell \uC744 \uC5FD\uB2C8\uB2E4. \uACF5\uC2DD \uD130\uBBF8\uB110\uACFC \uD568\uAED8 \uC874\uC7AC\uD569\uB2C8\uB2E4",
   "tab.new": "\uC0C8\uB85C \uB9CC\uB4E4\uAE30",
+  "tab.limit": "\uD130\uBBF8\uB110 \uD55C\uB3C4(6) \uB3C4\uB2EC",
+  "tab.closeSlot": "\uC774 \uD130\uBBF8\uB110 \uB2EB\uAE30",
   "tab.noShell": "\uC0AC\uC6A9 \uAC00\uB2A5\uD55C shell \uC5C6\uC74C(\uC124\uC815\uC5D0\uC11C \uD65C\uC131\uD654)",
   "tab.phase.allocating": "\uD560\uB2F9 \uC911",
   "tab.phase.connecting": "\uC5F0\uACB0 \uC911",
@@ -6386,6 +6394,8 @@ var fr = {
   "tab.title": "Terminal (multi-shell)",
   "tab.description": "Ouvre Git Bash / MSYS2 / WSL / PowerShell sur le backend PTY de ce plugin, \xE0 c\xF4t\xE9 du terminal officiel",
   "tab.new": "Nouveau",
+  "tab.limit": "Limite de terminaux atteinte (6)",
+  "tab.closeSlot": "Fermer ce terminal",
   "tab.noShell": "Aucun shell disponible (activez-en un dans les param\xE8tres)",
   "tab.phase.allocating": "allocation",
   "tab.phase.connecting": "connexion",
@@ -6437,6 +6447,8 @@ var de = {
   "tab.title": "Terminal (mehrere Shells)",
   "tab.description": "\xD6ffnet Git Bash / MSYS2 / WSL / PowerShell \xFCber das PTY-Backend dieses Plugins, neben dem offiziellen Terminal",
   "tab.new": "Neu",
+  "tab.limit": "Terminallimit erreicht (6)",
+  "tab.closeSlot": "Dieses Terminal schlie\xDFen",
   "tab.noShell": "Kein Shell verf\xFCgbar (bitte in den Einstellungen aktivieren)",
   "tab.phase.allocating": "Zuteilung",
   "tab.phase.connecting": "Verbindung",
@@ -6488,6 +6500,8 @@ var it = {
   "tab.title": "Terminale (pi\xF9 shell)",
   "tab.description": "Apre Git Bash / MSYS2 / WSL / PowerShell sul backend PTY di questo plugin, accanto al terminale ufficiale",
   "tab.new": "Nuovo",
+  "tab.limit": "Limite terminali raggiunto (6)",
+  "tab.closeSlot": "Chiudi questo terminale",
   "tab.noShell": "Nessuna shell disponibile (attivarne una nelle impostazioni)",
   "tab.phase.allocating": "allocazione",
   "tab.phase.connecting": "connessione",
@@ -6539,6 +6553,8 @@ var ru = {
   "tab.title": "\u0422\u0435\u0440\u043C\u0438\u043D\u0430\u043B (\u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u043E\u0431\u043E\u043B\u043E\u0447\u0435\u043A)",
   "tab.description": "\u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 Git Bash / MSYS2 / WSL / PowerShell \u043F\u043E\u0432\u0435\u0440\u0445 PTY-\u0431\u044D\u043A\u0435\u043D\u0434\u0430 \u044D\u0442\u043E\u0433\u043E \u043F\u043B\u0430\u0433\u0438\u043D\u0430, \u0440\u044F\u0434\u043E\u043C \u0441 \u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u043C \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u043E\u043C",
   "tab.new": "\u0421\u043E\u0437\u0434\u0430\u0442\u044C",
+  "tab.limit": "\u041B\u0438\u043C\u0438\u0442 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u043E\u0432 \u0434\u043E\u0441\u0442\u0438\u0433\u043D\u0443\u0442 (6)",
+  "tab.closeSlot": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u044D\u0442\u043E\u0442 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B",
   "tab.noShell": "\u041D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0439 \u043E\u0431\u043E\u043B\u043E\u0447\u043A\u0438 (\u0432\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445)",
   "tab.phase.allocating": "\u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u0435",
   "tab.phase.connecting": "\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435",
@@ -6590,6 +6606,8 @@ var es = {
   "tab.title": "Terminal (multi-shell)",
   "tab.description": "Abre Git Bash / MSYS2 / WSL / PowerShell sobre el backend PTY de este plugin, junto al terminal oficial",
   "tab.new": "Nuevo",
+  "tab.limit": "L\xEDmite de terminales alcanzado (6)",
+  "tab.closeSlot": "Cerrar este terminal",
   "tab.noShell": "Ninguna shell disponible (activa una en ajustes)",
   "tab.phase.allocating": "asignando",
   "tab.phase.connecting": "conectando",
@@ -6641,6 +6659,8 @@ var pt = {
   "tab.title": "Terminal (multi-shell)",
   "tab.description": "Abre Git Bash / MSYS2 / WSL / PowerShell sobre o backend PTY deste plugin, ao lado do terminal oficial",
   "tab.new": "Novo",
+  "tab.limit": "Limite de terminais atingido (6)",
+  "tab.closeSlot": "Fechar este terminal",
   "tab.noShell": "Nenhuma shell dispon\xEDvel (ative uma nos ajustes)",
   "tab.phase.allocating": "alocando",
   "tab.phase.connecting": "conectando",
@@ -7678,6 +7698,7 @@ function ShellPicker(props) {
 
 // src/webterminals/browser/tab.tsx
 var import_jsx_runtime2 = require("react/jsx-runtime");
+var MAX_SLOTS = 6;
 var PHASE_KEYS = {
   allocating: "tab.phase.allocating",
   connecting: "tab.phase.connecting",
@@ -7687,20 +7708,20 @@ var PHASE_KEYS = {
 };
 function MultiShellTerminal(props) {
   const sessionId = props.scope?.sessionId;
-  const hostRef = (0, import_react2.useRef)(null);
-  const controllerRef = (0, import_react2.useRef)(null);
+  const [slots, setSlots] = (0, import_react2.useState)([]);
+  const [activeIdx, setActiveIdx] = (0, import_react2.useState)(0);
   const [rows, setRows] = (0, import_react2.useState)([]);
   const [shell, setShell] = (0, import_react2.useState)("");
-  const [phase, setPhase] = (0, import_react2.useState)("allocating");
-  const [detail, setDetail] = (0, import_react2.useState)("");
-  const [title, setTitle] = (0, import_react2.useState)("");
-  const [generation, setGeneration] = (0, import_react2.useState)(0);
+  const hostRefs = (0, import_react2.useRef)(/* @__PURE__ */ new Map());
+  const creatingRef = (0, import_react2.useRef)(false);
   const reload = (0, import_react2.useCallback)(() => {
     readConfig().then(
       (snapshot) => {
         const pickable = pickableRows(snapshot);
         setRows(pickable);
-        setShell((current2) => pickable.some((row) => row.id === current2) ? current2 : pickable[0]?.id ?? "");
+        setShell(
+          (current2) => pickable.some((row) => row.id === current2) ? current2 : pickable[0]?.id ?? ""
+        );
       },
       () => {
       }
@@ -7710,39 +7731,131 @@ function MultiShellTerminal(props) {
     reload();
   }, [reload]);
   (0, import_react2.useEffect)(() => {
-    const host = hostRef.current;
-    if (host === null || sessionId === void 0 || shell === "") return;
-    let cancelled = false;
-    void EmbeddedTerminal.create(host, sessionId, shell, {
+    if (sessionId === void 0 || shell === "" || slots.length > 0 || creatingRef.current) return;
+    void createSlot(shell);
+  }, [sessionId, shell]);
+  async function createSlot(shellId) {
+    if (sessionId === void 0 || creatingRef.current) return;
+    creatingRef.current = true;
+    const placeholderId = `pending-${Date.now()}`;
+    const newSlot = {
+      terminalId: placeholderId,
+      shell: shellId,
+      phase: "allocating",
+      detail: "",
+      title: "",
+      controller: null
+      // will be set after create resolves
+    };
+    setSlots((prev) => [...prev, newSlot]);
+    setActiveIdx(slots.length);
+    await new Promise((r) => {
+      requestAnimationFrame(() => r());
+    });
+    const host = hostRefs.current.get(placeholderId);
+    if (host === null || host === void 0) {
+      creatingRef.current = false;
+      setSlots((prev) => prev.filter((s) => s.terminalId !== placeholderId));
+      return;
+    }
+    const result = await EmbeddedTerminal.create(host, sessionId, shellId, {
       onPhase: (next, reason) => {
-        if (cancelled) return;
-        setPhase(next);
-        setDetail(reason ?? "");
+        setSlots((prev) => prev.map(
+          (s) => s.terminalId === placeholderId ? { ...s, phase: next, detail: reason ?? "" } : s
+        ));
       },
       onTitle: (text) => {
-        if (!cancelled) setTitle(text);
-      }
-    }).then((result) => {
-      if (result instanceof EmbeddedTerminal) {
-        if (cancelled) {
-          result.dispose();
-          return;
-        }
-        controllerRef.current = result;
-        return;
-      }
-      if (!cancelled) {
-        setPhase("failed");
-        setDetail(result.message);
+        setSlots((prev) => prev.map(
+          (s) => s.terminalId === placeholderId ? { ...s, title: text } : s
+        ));
       }
     });
+    if (result instanceof EmbeddedTerminal) {
+      const realId = result.id || placeholderId;
+      setSlots((prev) => prev.map(
+        (s) => s.terminalId === placeholderId ? { ...s, terminalId: realId, controller: result } : s
+      ));
+      const el = hostRefs.current.get(placeholderId);
+      if (el !== void 0) {
+        hostRefs.current.delete(placeholderId);
+        hostRefs.current.set(realId, el);
+      }
+    } else {
+      setSlots((prev) => prev.filter((s) => s.terminalId !== placeholderId));
+    }
+    creatingRef.current = false;
+  }
+  function closeSlot(idx) {
+    const slot = slots[idx];
+    if (slot === void 0) return;
+    slot.controller?.dispose();
+    if (slot.terminalId !== "" && !slot.terminalId.startsWith("pending-")) {
+      void closeTerminal(slot.terminalId).catch(() => {
+      });
+    }
+    hostRefs.current.delete(slot.terminalId);
+    setSlots((prev) => {
+      const next = prev.filter((_, i) => i !== idx);
+      if (activeIdx >= next.length) setActiveIdx(Math.max(0, next.length - 1));
+      return next;
+    });
+  }
+  (0, import_react2.useEffect)(() => {
     return () => {
-      cancelled = true;
-      controllerRef.current?.dispose();
-      controllerRef.current = null;
+      for (const slot of slots) {
+        slot.controller?.dispose();
+      }
     };
-  }, [sessionId, shell, generation]);
+  }, []);
+  const activeSlot = slots[activeIdx];
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }, children: [
+    slots.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "btSubTabBar", style: { display: "flex", alignItems: "center", gap: 0, borderBottom: "1px solid var(--dsw-alias-border-l2, #333)", flex: "none" }, children: slots.map((slot, i) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+      "div",
+      {
+        className: "btSubTab" + (i === activeIdx ? " btSubTabActive" : ""),
+        style: {
+          display: "flex",
+          alignItems: "center",
+          gap: 4,
+          padding: "4px 10px",
+          cursor: "pointer",
+          fontSize: 12,
+          borderBottom: i === activeIdx ? "2px solid var(--dsw-alias-bg-brand, #4a9eff)" : "2px solid transparent",
+          opacity: i === activeIdx ? 1 : 0.7
+        },
+        onClick: () => setActiveIdx(i),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            "span",
+            {
+              className: "btSubTabDot",
+              "data-phase": slot.phase,
+              style: {
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: slot.phase === "running" ? "#30d158" : slot.phase === "failed" ? "#ff453a" : "#8e8e93"
+              }
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { style: { maxWidth: 100, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: slot.title || slot.shell }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            "button",
+            {
+              type: "button",
+              style: { border: "none", background: "none", cursor: "pointer", fontSize: 14, lineHeight: 1, padding: "0 2px", color: "inherit" },
+              title: tr("tab.closeSlot"),
+              onClick: (e) => {
+                e.stopPropagation();
+                closeSlot(i);
+              },
+              children: "\xD7"
+            }
+          )
+        ]
+      },
+      slot.terminalId
+    )) }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", flex: "none" }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
         ShellPicker,
@@ -7759,21 +7872,34 @@ function MultiShellTerminal(props) {
           type: "button",
           className: "btSelector",
           style: { height: 28, fontSize: 12 },
-          disabled: shell === "",
-          onClick: () => {
-            setGeneration((n) => n + 1);
-            reload();
-          },
+          disabled: shell === "" || slots.length >= MAX_SLOTS,
+          title: slots.length >= MAX_SLOTS ? tr("tab.limit") : void 0,
+          onClick: () => void createSlot(shell),
           children: tr("tab.new")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "btBadge" + (phase === "running" ? " btBadgeOk" : ""), children: [
-        tr(PHASE_KEYS[phase]),
-        detail === "" ? "" : ` \xB7 ${detail}`
-      ] }),
-      title === "" ? null : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "btDesc", style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: title })
+      activeSlot !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "btBadge" + (activeSlot.phase === "running" ? " btBadgeOk" : ""), children: [
+        tr(PHASE_KEYS[activeSlot.phase]),
+        activeSlot.detail === "" ? "" : ` \xB7 ${activeSlot.detail}`
+      ] }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { ref: hostRef, style: { flex: 1, minHeight: 0, padding: "0 10px 10px", outline: "none" } })
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: { position: "relative", flex: 1, minHeight: 0 }, children: slots.map((slot, i) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      "div",
+      {
+        ref: (el) => {
+          if (el !== null) hostRefs.current.set(slot.terminalId, el);
+          else hostRefs.current.delete(slot.terminalId);
+        },
+        style: {
+          position: "absolute",
+          inset: 0,
+          padding: "0 10px 10px",
+          outline: "none",
+          display: i === activeIdx ? "block" : "none"
+        }
+      },
+      slot.terminalId
+    )) })
   ] });
 }
 
