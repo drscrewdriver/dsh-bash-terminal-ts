@@ -281,7 +281,7 @@ assert.strictEqual(pluginCard.Component, Component, "and renders the same compon
   assert.strictEqual(registeredTabs.length, 1, "exactly one tab registered when betterSidebar is present");
   const descriptor = registeredTabs[0] as Record<string, unknown>;
   assert.strictEqual(descriptor.id, "dsh-bash-terminal-ts:multi", "the tab id is namespaced to this plugin");
-  assert.strictEqual(descriptor.bottomOnly, true, "offered only in the bottom workbench");
+  assert.strictEqual(descriptor.bottomOnly, undefined, "0.10.1: registers in BOTH bottom dock and right sidebar (bottomOnly removed)");
   assert.strictEqual(typeof descriptor.title, "function", "title follows the active locale");
   assert.ok(typeof descriptor.title === "function" && String(descriptor.title()).length > 0, "and is not empty");
   assert.strictEqual(typeof descriptor.description, "function", "the + menu shows a real description");
@@ -395,7 +395,7 @@ function sectionArms(ledger: { options: { id?: string } }[]): Record<string, unk
   assert.strictEqual(registeredTabs.length, 1, "nothing registered before the service showed up");
   arrival!({ betterSidebar: { registerTab: (descriptor: Record<string, unknown>) => { lateTabs.push(descriptor); return () => {}; } } });
   assert.strictEqual(lateTabs.length, 1, "the tab registers the moment it arrives");
-  assert.strictEqual(lateTabs[0].bottomOnly, true, "bottom-only on the arrival path too");
+  assert.strictEqual(lateTabs[0].bottomOnly, undefined, "sidebar+bottom on the arrival path too");
   assert.strictEqual(lateTabs[0].id, "dsh-bash-terminal-ts:multi", "same identity as the eager path");
 }
 
