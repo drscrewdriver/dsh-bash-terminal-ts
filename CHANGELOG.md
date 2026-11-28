@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.8 (2026-11-29) — API 冻结
+
+**R2 体验收尾，计划终态。**
+
+- `groupByCwd` 的 `CD_RE` 重写：支持 PowerShell `Set-Location -Path X` / `-LiteralPath 'X'` / `-PSPath "X"` 命名参数形式，与 bash 的 `cd X` / `cd "X"` / `cd 'X'` 位置形同存；命名参数优先匹配，`test/history.ts` 开第 3 个 `groupByCwd` 例验证。归属 v0.9.6 计划 S1 项目。
+- `ScreenHistoryStore.persist()` 加 coalesce：一个写正在进行时，后续 `persist()` 只排队一次重试，不会同时开 N 个临时文件 + `rename`。`test/history.ts` 开 coalesce 例 + dispose 例验证。
+- `dispose()` 后 `persist()` 直接 no-op，插件卸载时异步回调不会重建已删除目录或落盘。
+- **API 冻结**：本版本后 `history` 动作的 schema、`redactCommand` 正则集、`ScreenHistoryStore` LRU + 落盘行为、`groupByCwd` 启发式不再变。新能力属 v0.10.0+（headless xterm 屏镜像、session source）。剩余 7 语 README 不属本计划（spec.md 约束 6）。
+- 计划 `.agents/plans/terminal-shell-shield-and-history/` 至此收收：rc.1 → rc.2 → rc.3 → rc.4 → 0.9.6 → 0.9.7-rc.1 → 0.9.7 → 0.9.8-rc.1 → **0.9.8** 十个版本号，3 个正式版，8 个 rc。
+
 ## 0.9.7 (2026-11-29)
 
 **R2 实战补丁：redactCommand 补洞 + msys2 /etc/passwd 回退 + WSL 超时抬升。**
