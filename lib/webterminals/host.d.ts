@@ -54,6 +54,10 @@ export interface UiBridgeDeps {
         };
     }): boolean;
     log?(level: "info" | "warn", message: string): void;
+    /** Terminal-history opt-in (shell source) for the settings row snapshot. */
+    historyShell?(): boolean;
+    /** Terminal-history entries-per-call for the settings row snapshot. */
+    historyEntries?(): number;
 }
 /**
  * Register the terminal routes.

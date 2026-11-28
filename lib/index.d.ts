@@ -47,6 +47,19 @@ export interface ConfigValues {
     niuPath: string;
     /** Activation switch for the Niubash row (default true: detected means on). */
     shellNiu: boolean;
+    /**
+     * Human shell history (`terminal {action:"history",source:"shell"}`). Off by
+     * default because PSReadLine stores commands verbatim, which routinely
+     * includes plaintext API keys and passwords; the plugin redacts before
+     * returning, but the switch stays opt-in.
+     */
+    historyShell: boolean;
+    /** Entries returned by a `history` call (bounded 1..100 by validateArgs). */
+    historyEntries: number;
+    /** Tail budget per source file / screen entry, in bytes. */
+    historyMaxBytes: number;
+    /** Where ScreenHistoryStore persists; '' resolves to ~/.dsh/dsh-bash-terminal-ts/history.json. */
+    historyPath: string;
 }
 /** Runtime configuration schema. */
 export declare const Config: import("./dsh.js").SchemasterySchema;

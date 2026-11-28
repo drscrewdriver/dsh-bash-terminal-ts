@@ -6179,6 +6179,10 @@ var zh = {
   "dock.shim.description": "\u4EC5\u5728\u5BBF\u4E3B\u6CA1\u6709\u7EC8\u7AEF\u63A7\u5236\u5668\u65F6\u6253\u5F00\u3002\u540C\u540D\u670D\u52A1\u91CD\u590D\u6CE8\u518C\u4F1A\u8BA9\u5BF9\u65B9\u542F\u52A8\u5931\u8D25\uFF0C\u6240\u4EE5\u9ED8\u8BA4\u5173\u95ED\u3002",
   "dock.shim.published": "\u5DF2\u63A5\u7BA1\uFF1A\u5B98\u65B9\u90A3\u884C\u300C\u7EC8\u7AEF\u300D\u73B0\u5728\u7531\u672C\u63D2\u4EF6\u4F9B\u7535",
   "dock.shim.hostProvides": "\u5BBF\u4E3B\u5DF2\u63D0\u4F9B webTerminals\uFF0C\u672A\u63A5\u7BA1\uFF08\u5B98\u65B9\u90A3\u884C\u672C\u6765\u5C31\u53EF\u7528\uFF09",
+  "history.title": "\u547D\u4EE4\u5386\u53F2\u56DE\u987E",
+  "history.description": '\u5F00\u542F\u540E terminal {action:"history",source:"shell"} \u4F1A\u8BFB PSReadLine / .bash_history\uFF08\u9ED8\u8BA4\u5173\uFF1A\u6E90\u6587\u4EF6\u542B\u660E\u6587\u51ED\u636E\uFF1B\u8FD4\u56DE\u524D\u5FC5\u8FC7\u8131\u654F\uFF09',
+  "history.entries.title": "\u5386\u53F2\u6761\u6570",
+  "history.entries.description": "\u5355\u6B21\u8FD4\u56DE\u7684\u6700\u5927\u6761\u76EE\u6570\uFF081-100\uFF0C\u9ED8\u8BA4 20\uFF09",
   "dock.state.floor": "\u4FDD\u5E95",
   "tab.title": "\u7EC8\u7AEF\uFF08\u591A shell\uFF09",
   "tab.description": "\u5728\u672C\u63D2\u4EF6\u7684 PTY \u540E\u7AEF\u4E0A\u6253\u5F00 Git Bash / MSYS2 / WSL / PowerShell\uFF0C\u4E0E\u5B98\u65B9\u7EC8\u7AEF\u5E76\u5B58",
@@ -6226,6 +6230,10 @@ var en = {
   "dock.shim.description": "Turn on only where the host has no terminal controller. Publishing the same service name twice fails the other provider, so this is off by default.",
   "dock.shim.published": "Taken over: the official \u201CTerminal\u201D row is now powered by this plugin",
   "dock.shim.hostProvides": "The host already publishes webTerminals; nothing was taken over (the official row already works)",
+  "history.title": "Terminal history review",
+  "history.description": 'When on, terminal {action:"history",source:"shell"} reads PSReadLine / .bash_history (off by default: those files store plaintext credentials; every entry is redacted before returning)',
+  "history.entries.title": "History entries",
+  "history.entries.description": "Max entries returned per call (1-100, default 20)",
   "dock.state.floor": "floor",
   "tab.title": "Terminal (multi-shell)",
   "tab.description": "Opens Git Bash / MSYS2 / WSL / PowerShell over this plugin's PTY backend, alongside the official terminal",
@@ -6273,6 +6281,10 @@ var ja = {
   "dock.shim.description": "\u30DB\u30B9\u30C8\u306B\u30BF\u30FC\u30DF\u30CA\u30EB\u30B3\u30F3\u30C8\u30ED\u30FC\u30E9\u304C\u7121\u3044\u74B0\u5883\u3067\u306E\u307F\u6709\u52B9\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u540C\u540D\u30B5\u30FC\u30D3\u30B9\u306E\u4E8C\u91CD\u767B\u9332\u306F\u76F8\u624B\u5074\u306E\u8D77\u52D5\u3092\u5931\u6557\u3055\u305B\u308B\u305F\u3081\u3001\u65E2\u5B9A\u306F\u7121\u52B9\u3067\u3059\u3002",
   "dock.shim.published": "\u5F15\u304D\u7D99\u304E\u307E\u3057\u305F\uFF1A\u516C\u5F0F\u306E\u300C\u30BF\u30FC\u30DF\u30CA\u30EB\u300D\u884C\u306F\u672C\u30D7\u30E9\u30B0\u30A4\u30F3\u304C\u4F9B\u7D66\u3057\u3066\u3044\u307E\u3059",
   "dock.shim.hostProvides": "\u30DB\u30B9\u30C8\u304C\u3059\u3067\u306B webTerminals \u3092\u63D0\u4F9B\u3057\u3066\u3044\u308B\u305F\u3081\u5F15\u304D\u7D99\u304E\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u516C\u5F0F\u884C\u306F\u305D\u306E\u307E\u307E\u4F7F\u3048\u307E\u3059\uFF09",
+  "history.title": "\u30BF\u30FC\u30DF\u30CA\u30EB\u5C65\u6B74\u306E\u95B2\u89A7",
+  "history.description": '\u30AA\u30F3\u306B\u3059\u308B\u3068 terminal {action:"history",source:"shell"} \u304C PSReadLine / .bash_history \u3092\u8AAD\u307F\u307E\u3059\uFF08\u65E2\u5B9A\u30AA\u30D5\uFF1A\u3053\u308C\u3089\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u5E73\u6587\u306E\u8A8D\u8A3C\u60C5\u5831\u3092\u542B\u3080\u305F\u3081\u3001\u8FD4\u5374\u524D\u306B\u5FC5\u305A\u30DE\u30B9\u30AD\u30F3\u30B0\uFF09',
+  "history.entries.title": "\u5C65\u6B74\u30A8\u30F3\u30C8\u30EA\u6570",
+  "history.entries.description": "1 \u56DE\u306E\u547C\u3073\u51FA\u3057\u3067\u8FD4\u3059\u6700\u5927\u30A8\u30F3\u30C8\u30EA\u6570\uFF081-100\u3001\u65E2\u5B9A 20\uFF09",
   "dock.state.floor": "\u4EE3\u66FF",
   "tab.title": "\u30BF\u30FC\u30DF\u30CA\u30EB\uFF08\u8907\u6570 shell\uFF09",
   "tab.description": "\u672C\u30D7\u30E9\u30B0\u30A4\u30F3\u306E PTY \u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u3067 Git Bash / MSYS2 / WSL / PowerShell \u3092\u958B\u304D\u307E\u3059\u3002\u516C\u5F0F\u30BF\u30FC\u30DF\u30CA\u30EB\u3068\u4F75\u5B58\u3057\u307E\u3059",
@@ -6320,6 +6332,10 @@ var ko = {
   "dock.shim.description": "\uD638\uC2A4\uD2B8\uC5D0 \uD130\uBBF8\uB110 \uCEE8\uD2B8\uB864\uB7EC\uAC00 \uC5C6\uB294 \uD658\uACBD\uC5D0\uC11C\uB9CC \uCF1C\uC138\uC694. \uAC19\uC740 \uC774\uB984\uC758 \uC11C\uBE44\uC2A4\uB97C \uB450 \uBC88 \uB4F1\uB85D\uD558\uBA74 \uC0C1\uB300 \uB4F1\uB85D\uC774 \uC2E4\uD328\uD558\uBBC0\uB85C \uAE30\uBCF8\uAC12\uC740 \uAEBC\uC9D0\uC785\uB2C8\uB2E4.",
   "dock.shim.published": "\uC778\uC218 \uC644\uB8CC: \uACF5\uC2DD \u201C\uD130\uBBF8\uB110\u201D \uD589\uC744 \uC774 \uD50C\uB7EC\uADF8\uC778\uC774 \uC81C\uACF5\uD569\uB2C8\uB2E4",
   "dock.shim.hostProvides": "\uD638\uC2A4\uD2B8\uAC00 \uC774\uBBF8 webTerminals\uB97C \uC81C\uACF5\uD558\uBBC0\uB85C \uC778\uC218\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4 (\uACF5\uC2DD \uD589\uC740 \uADF8\uB300\uB85C \uC0AC\uC6A9 \uAC00\uB2A5)",
+  "history.title": "\uD130\uBBF8\uB110 \uAE30\uB85D \uAC80\uD1A0",
+  "history.description": '\uCF1C\uBA74 terminal {action:"history",source:"shell"}\uC774(\uAC00) PSReadLine / .bash_history\uB97C \uC77D\uC2B5\uB2C8\uB2E4 (\uAE30\uBCF8 \uD574\uC81C: \uC6D0\uBCF8 \uD30C\uC77C\uC5D0 \uD3C9\uBB38 \uC790\uACA9 \uC99D\uBA85\uC774 \uC788\uC73C\uBBC0\uB85C \uBC18\uD658 \uC804 \uB9C8\uC2A4\uD0B9)',
+  "history.entries.title": "\uAE30\uB85D \uD56D\uBAA9 \uC218",
+  "history.entries.description": "\uD638\uCD9C\uB2F9 \uBC18\uD658\uB418\uB294 \uCD5C\uB300 \uD56D\uBAA9 (1-100, \uAE30\uBCF8 20)",
   "dock.state.floor": "\uB300\uCCB4",
   "tab.title": "\uD130\uBBF8\uB110(\uB2E4\uC911 shell)",
   "tab.description": "\uC774 \uD50C\uB7EC\uADF8\uC778\uC758 PTY \uBC31\uC5D4\uB4DC\uB85C Git Bash / MSYS2 / WSL / PowerShell \uC744 \uC5FD\uB2C8\uB2E4. \uACF5\uC2DD \uD130\uBBF8\uB110\uACFC \uD568\uAED8 \uC874\uC7AC\uD569\uB2C8\uB2E4",
@@ -6367,6 +6383,10 @@ var fr = {
   "dock.shim.description": "\xC0 activer seulement si l\u2019h\xF4te n\u2019a pas de contr\xF4leur de terminal. Publier deux fois le m\xEAme nom de service fait \xE9chouer l\u2019autre fournisseur ; d\xE9sactiv\xE9 par d\xE9faut.",
   "dock.shim.published": "Reprise : la ligne \xAB Terminal \xBB officielle est d\xE9sormais aliment\xE9e par ce plugin",
   "dock.shim.hostProvides": "L\u2019h\xF4te publie d\xE9j\xE0 webTerminals ; aucune reprise (la ligne officielle fonctionne d\xE9j\xE0)",
+  "history.title": "Historique du terminal",
+  "history.description": 'Activ\xE9, terminal {action:"history",source:"shell"} lit PSReadLine / .bash_history (par d\xE9faut d\xE9sactiv\xE9 : ces fichiers contiennent des identifiants en clair ; chaque entr\xE9e est masqu\xE9e avant le retour)',
+  "history.entries.title": "Entr\xE9es d'historique",
+  "history.entries.description": "Nombre maximal d'entr\xE9es renvoy\xE9es par appel (1-100, d\xE9faut 20)",
   "dock.state.floor": "repli",
   "tab.title": "Terminal (multi-shell)",
   "tab.description": "Ouvre Git Bash / MSYS2 / WSL / PowerShell sur le backend PTY de ce plugin, \xE0 c\xF4t\xE9 du terminal officiel",
@@ -6414,6 +6434,10 @@ var de = {
   "dock.shim.description": "Nur aktivieren, wenn der Host keinen Terminal-Controller hat. Doppelte Registrierung desselben Dienstes l\xE4sst den anderen Anbieter scheitern; daher standardm\xE4\xDFig aus.",
   "dock.shim.published": "\xDCbernommen: die offizielle Zeile \u201ETerminal\u201C wird von diesem Plugin versorgt",
   "dock.shim.hostProvides": "Der Host stellt bereits webTerminals bereit; keine \xDCbernahme (die offizielle Zeile funktioniert bereits)",
+  "history.title": "Terminal-Verlauf pr\xFCfen",
+  "history.description": 'Wenn aktiv, liest terminal {action:"history",source:"shell"} PSReadLine / .bash_history (standardm\xE4\xDFig aus: diese Dateien enthalten Klartext-Zugangsdaten; jeder Eintrag wird vor der R\xFCckgabe maskiert)',
+  "history.entries.title": "Verlaufseintr\xE4ge",
+  "history.entries.description": "Maximale Eintr\xE4ge pro Aufruf (1-100, Standard 20)",
   "dock.state.floor": "R\xFCckfall",
   "tab.title": "Terminal (mehrere Shells)",
   "tab.description": "\xD6ffnet Git Bash / MSYS2 / WSL / PowerShell \xFCber das PTY-Backend dieses Plugins, neben dem offiziellen Terminal",
@@ -6461,6 +6485,10 @@ var it = {
   "dock.shim.description": "Attivare solo se l\u2019host non ha un controller del terminale. Pubblicare due volte lo stesso servizio fa fallire l\u2019altro fornitore; disattivato per impostazione predefinita.",
   "dock.shim.published": "Ripresa: la riga \u201CTerminale\u201D ufficiale \xE8 ora alimentata da questo plugin",
   "dock.shim.hostProvides": "L\u2019host pubblica gi\xE0 webTerminals; nessun recupero (la riga ufficiale funziona gi\xE0)",
+  "history.title": "Cronologia del terminale",
+  "history.description": 'Se attivo, terminal {action:"history",source:"shell"} legge PSReadLine / .bash_history (predefinito spento: quei file contengono credenziali in chiaro; ogni voce viene oscurata prima del ritorno)',
+  "history.entries.title": "Voci della cronologia",
+  "history.entries.description": "Numero massimo di voci restituite per chiamata (1-100, predefinito 20)",
   "dock.state.floor": "ripiego",
   "tab.title": "Terminale (pi\xF9 shell)",
   "tab.description": "Apre Git Bash / MSYS2 / WSL / PowerShell sul backend PTY di questo plugin, accanto al terminale ufficiale",
@@ -6508,6 +6536,10 @@ var ru = {
   "dock.shim.description": "\u0412\u043A\u043B\u044E\u0447\u0430\u0439\u0442\u0435 \u0442\u043E\u043B\u044C\u043A\u043E \u0435\u0441\u043B\u0438 \u0443 \u0445\u043E\u0441\u0442\u0430 \u043D\u0435\u0442 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u043B\u0435\u0440\u0430 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u0430. \u0414\u0432\u043E\u0439\u043D\u0430\u044F \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F \u043E\u0434\u043D\u043E\u0433\u043E \u0438 \u0442\u043E\u0433\u043E \u0436\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u043F\u0440\u0438\u0432\u043E\u0434\u0438\u0442 \u043A \u0441\u0431\u043E\u044E \u0443 \u0434\u0440\u0443\u0433\u043E\u0433\u043E; \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u043E.",
   "dock.shim.published": "\u041F\u0435\u0440\u0435\u043D\u044F\u0442\u043E: \u0441\u0442\u0440\u043E\u043A\u0430 \xAB\u0422\u0435\u0440\u043C\u0438\u043D\u0430\u043B\xBB \u0442\u0435\u043F\u0435\u0440\u044C \u043E\u0431\u0441\u043B\u0443\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044F \u044D\u0442\u0438\u043C \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u043C",
   "dock.shim.hostProvides": "\u0425\u043E\u0441\u0442 \u0443\u0436\u0435 \u043F\u0443\u0431\u043B\u0438\u043A\u0443\u0435\u0442 webTerminals, \u043F\u0435\u0440\u0435\u043D\u0438\u043C\u0430\u0442\u044C \u043D\u0435\u0447\u0435\u0433\u043E (\u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442)",
+  "history.title": "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0438\u0441\u0442\u043E\u0440\u0438\u0438 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u0430",
+  "history.description": '\u041A\u043E\u0433\u0434\u0430 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u043E, terminal {action:"history",source:"shell"} \u0447\u0438\u0442\u0430\u0435\u0442 PSReadLine / .bash_history (\u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u043E: \u0444\u0430\u0439\u043B\u044B \u0441\u043E\u0434\u0435\u0440\u0436\u0430\u0442 \u0443\u0447\u0451\u0442\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u0432 \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u043C \u0432\u0438\u0434\u0435; \u043A\u0430\u0436\u0434\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430 \u043C\u0430\u0441\u043A\u0438\u0440\u0443\u0435\u0442\u0441\u044F \u043F\u0435\u0440\u0435\u0434 \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u043E\u043C)',
+  "history.entries.title": "\u0417\u0430\u043F\u0438\u0441\u0435\u0439 \u0438\u0441\u0442\u043E\u0440\u0438\u0438",
+  "history.entries.description": "\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C \u0437\u0430\u043F\u0438\u0441\u0435\u0439 \u0437\u0430 \u0432\u044B\u0437\u043E\u0432 (1-100, \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E 20)",
   "dock.state.floor": "\u0440\u0435\u0437\u0435\u0440\u0432",
   "tab.title": "\u0422\u0435\u0440\u043C\u0438\u043D\u0430\u043B (\u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u043E\u0431\u043E\u043B\u043E\u0447\u0435\u043A)",
   "tab.description": "\u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 Git Bash / MSYS2 / WSL / PowerShell \u043F\u043E\u0432\u0435\u0440\u0445 PTY-\u0431\u044D\u043A\u0435\u043D\u0434\u0430 \u044D\u0442\u043E\u0433\u043E \u043F\u043B\u0430\u0433\u0438\u043D\u0430, \u0440\u044F\u0434\u043E\u043C \u0441 \u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u043C \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u043E\u043C",
@@ -6555,6 +6587,10 @@ var es = {
   "dock.shim.description": "Act\xEDvelo solo si el host no tiene controlador de terminal. Publicar dos veces el mismo servicio hace fallar al otro proveedor; desactivado por defecto.",
   "dock.shim.published": "Relevada: la fila \xABTerminal\xBB oficial ahora la alimenta este plugin",
   "dock.shim.hostProvides": "El host ya publica webTerminals; no se relev\xF3 nada (la fila oficial ya funciona)",
+  "history.title": "Historial de terminal",
+  "history.description": 'Cuando est\xE1 activado, terminal {action:"history",source:"shell"} lee PSReadLine / .bash_history (desactivado por defecto: esos archivos guardan credenciales en texto plano; cada entrada se redacta antes de devolverla)',
+  "history.entries.title": "Entradas del historial",
+  "history.entries.description": "N\xFAmero m\xE1ximo de entradas devueltas por llamada (1-100, por defecto 20)",
   "dock.state.floor": "respaldo",
   "tab.title": "Terminal (multi-shell)",
   "tab.description": "Abre Git Bash / MSYS2 / WSL / PowerShell sobre el backend PTY de este plugin, junto al terminal oficial",
@@ -6602,6 +6638,10 @@ var pt = {
   "dock.shim.description": "Ative apenas se o host n\xE3o tem controlador de terminal. Publicar duas vezes o mesmo servi\xE7o faz o outro provedor falhar; desligado por padr\xE3o.",
   "dock.shim.published": "Assumida: a linha \xABTerminal\xBB oficial agora \xE9 alimentada por este plugin",
   "dock.shim.hostProvides": "O host j\xE1 publica webTerminals; nada foi assumido (a linha oficial j\xE1 funciona)",
+  "history.title": "Hist\xF3rico do terminal",
+  "history.description": 'Quando ativado, terminal {action:"history",source:"shell"} l\xEA PSReadLine / .bash_history (desativado por padr\xE3o: esses arquivos guardam credenciais em texto claro; cada entrada \xE9 mascarada antes de retornar)',
+  "history.entries.title": "Entradas do hist\xF3rico",
+  "history.entries.description": "M\xE1ximo de entradas retornadas por chamada (1-100, padr\xE3o 20)",
   "dock.state.floor": "\xFAltimo recurso",
   "tab.title": "Terminal (multi-shell)",
   "tab.description": "Abre Git Bash / MSYS2 / WSL / PowerShell sobre o backend PTY deste plugin, ao lado do terminal oficial",
@@ -8161,7 +8201,47 @@ function ShellDockSection() {
         )
       ] }),
       shimNote === "published" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btNotice", children: tr("dock.shim.published") }) : null,
-      shimNote === "host-provides" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btNotice btWarn", children: tr("dock.shim.hostProvides") }) : null
+      shimNote === "host-provides" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btNotice btWarn", children: tr("dock.shim.hostProvides") }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "btRow btRowSwitch", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "btRowText", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btTitle", children: tr("history.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btDesc", children: tr("history.description") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          "button",
+          {
+            type: "button",
+            className: "btSwitch" + (snapshot?.historyShell === true ? " btSwitchOn" : ""),
+            disabled: pending,
+            "aria-pressed": snapshot?.historyShell === true,
+            onClick: () => void write({ op: "history", historyShell: snapshot?.historyShell !== true })
+          }
+        )
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "btRow", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "btRowText", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btTitle", children: tr("history.entries.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btDesc", children: tr("history.entries.description") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          "input",
+          {
+            className: "btInput",
+            type: "number",
+            min: 1,
+            max: 100,
+            step: 1,
+            defaultValue: snapshot?.historyEntries ?? 20,
+            disabled: pending,
+            onBlur: (e) => {
+              const next = Number.parseInt(e.target.value, 10);
+              if (Number.isFinite(next) && next >= 1 && next <= 100 && next !== (snapshot?.historyEntries ?? 20)) {
+                void write({ op: "history", historyEntries: next });
+              }
+            }
+          }
+        )
+      ] })
     ] }),
     pending ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btNotice", children: tr("dock.applying") }) : null,
     error !== "" && error !== "no-route" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btNotice btWarn", children: tr("dock.failed", { message: error }) }) : null

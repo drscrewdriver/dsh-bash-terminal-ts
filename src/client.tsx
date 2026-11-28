@@ -411,6 +411,41 @@ function ShellDockSection() {
       </div>
       {shimNote === "published" ? <div className="btNotice">{translate("dock.shim.published")}</div> : null}
       {shimNote === "host-provides" ? <div className="btNotice btWarn">{translate("dock.shim.hostProvides")}</div> : null}
+      {/* ── terminal history (opt-in shell source + entries bound) ─────────── */}
+      <div className="btRow btRowSwitch">
+        <div className="btRowText">
+          <div className="btTitle">{translate("history.title")}</div>
+          <div className="btDesc">{translate("history.description")}</div>
+        </div>
+        <button
+          type="button"
+          className={"btSwitch" + (snapshot?.historyShell === true ? " btSwitchOn" : "")}
+          disabled={pending}
+          aria-pressed={snapshot?.historyShell === true}
+          onClick={() => void write({ op: "history", historyShell: snapshot?.historyShell !== true })}
+        />
+      </div>
+      <div className="btRow">
+        <div className="btRowText">
+          <div className="btTitle">{translate("history.entries.title")}</div>
+          <div className="btDesc">{translate("history.entries.description")}</div>
+        </div>
+        <input
+          className="btInput"
+          type="number"
+          min={1}
+          max={100}
+          step={1}
+          defaultValue={snapshot?.historyEntries ?? 20}
+          disabled={pending}
+          onBlur={(e) => {
+            const next = Number.parseInt(e.target.value, 10);
+            if (Number.isFinite(next) && next >= 1 && next <= 100 && next !== (snapshot?.historyEntries ?? 20)) {
+              void write({ op: "history", historyEntries: next });
+            }
+          }}
+        />
+      </div>
         </>
       )}
       {pending ? <div className="btNotice">{translate("dock.applying")}</div> : null}

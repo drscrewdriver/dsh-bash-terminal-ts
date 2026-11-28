@@ -71,6 +71,10 @@ export interface UiBridgeDeps {
   /** Loopback gate, shared with the config bridge's rule. */
   isLoopback(request: { socket?: { remoteAddress?: string } }): boolean;
   log?(level: "info" | "warn", message: string): void;
+  /** Terminal-history opt-in (shell source) for the settings row snapshot. */
+  historyShell?(): boolean;
+  /** Terminal-history entries-per-call for the settings row snapshot. */
+  historyEntries?(): number;
 }
 
 /** One JSON request body, read structurally. */
@@ -88,6 +92,8 @@ interface RequestBody {
   defaultShell?: unknown;
   enabled?: unknown;
   shim?: unknown;
+  historyShell?: unknown;
+  historyEntries?: unknown;
 }
 
 /** Write one reply in the envelope the config bridge already uses. */
@@ -213,6 +219,8 @@ async function dispatch(body: RequestBody, deps: UiBridgeDeps): Promise<unknown>
         // half of the pair.
         unavailable: deps.enabled() ? deps.unavailableReason() : "disabled",
         terminals: deps.registry.count(),
+        historyShell: deps.historyShell?.(),
+        historyEntries: deps.historyEntries?.(),
       };
     }
     case "shim": {
@@ -230,6 +238,20 @@ async function dispatch(body: RequestBody, deps: UiBridgeDeps): Promise<unknown>
       const value = body.enabled === true;
       await deps.writeConfig(["bottomTerminal"], value);
       return { enabled: deps.enabled(), catalog: deps.catalog(), effective: effectiveShell(deps), switches: deps.switches() };
+    }
+    case "history": {
+      // Two independent fields on the same op: the plaintext-credential opt-in
+      // switch and the entries-per-call bound. The routes layer accepts either
+      // or both so the settings row can flip them together.
+      if (typeof body.historyShell === "boolean") await deps.writeConfig(["historyShell"], body.historyShell);
+      if (typeof body.historyEntries === "number") {
+        const bounded = Math.max(1, Math.min(100, Math.floor(body.historyEntries)));
+        await deps.writeConfig(["historyEntries"], bounded);
+      }
+      return {
+        historyShell: deps.historyShell?.(),
+        historyEntries: deps.historyEntries?.(),
+      };
     }
     case "switches": {
       const requested = body.switches;

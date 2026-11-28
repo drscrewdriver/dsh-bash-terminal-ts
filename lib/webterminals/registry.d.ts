@@ -64,6 +64,13 @@ export interface UiRegistryOptions {
     /** Replayed-screen budget per terminal, in bytes. */
     scrollback: number;
     now?(): number;
+    /**
+     * Optional sink fired AFTER `close()` tears a terminal down. The plugin's
+     * `ScreenHistoryStore` uses this to record the tail. Deliberately optional:
+     * test/webterminals.ts runs without a store, and a hook that throws must
+     * never break the close path.
+     */
+    onRetire?(info: UiTerminalInfo, snapshot: string): void;
 }
 /** A refusal the browser can name (the shim maps these onto its view state). */
 export declare class UiTerminalError extends Error {

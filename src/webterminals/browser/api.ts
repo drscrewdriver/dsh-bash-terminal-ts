@@ -79,6 +79,10 @@ export interface ConfigSnapshot {
   readonly terminals?: number;
   /** True when the host itself provides `webTerminals` and this shim stands down. */
   readonly hostTerminals?: boolean;
+  /** Terminal history: shell source opt-in (default off — plaintext credentials). */
+  readonly historyShell?: boolean;
+  /** Terminal history: entries returned per call (1..100, default 20). */
+  readonly historyEntries?: number;
 }
 
 /** One bridge reply, read structurally: `ok` decides the branch. */

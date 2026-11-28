@@ -20,6 +20,7 @@ import { createUiSpawner, detectBackend } from "./pty.js";
 import { SHELL_PRIORITY } from "../shells.js";
 import type { ShellSwitches } from "../shells.js";
 import type { ResolvedPaths } from "../dsh-types.js";
+import type { UiTerminalInfo } from "./protocol.js";
 
 /** How many terminals one session may hold, and how many exist host-wide. */
 const MAX_PER_SESSION = 6;
@@ -77,6 +78,12 @@ export interface MountInput {
    */
   persist(svc: unknown, path: readonly string[], value: unknown): Promise<void>;
   platform?: NodeJS.Platform;
+  /**
+   * Optional recorder fired after a browser-terminal close. The plugin's
+   * `ScreenHistoryStore` uses this so the model's `terminal {action:"history",
+   * source:"screen"}` sees bottom-dock sessions too, not only model-tool ones.
+   */
+  onRetire?(info: UiTerminalInfo, snapshot: string): void;
 }
 
 /** The mount outcome, reported through the routes' `unavailable` field. */
@@ -166,6 +173,7 @@ export function mountBrowserTerminals(input: MountInput): BrowserTerminalMount {
       if (spawner === undefined) throw new Error("no PTY backend on this host");
       return await spawner.spawn(spec);
     },
+    onRetire: input.onRetire,
   });
 
   let unavailable = "not-installed";
@@ -209,6 +217,8 @@ export function mountBrowserTerminals(input: MountInput): BrowserTerminalMount {
       cwdFor,
       unavailableReason: () => unavailable,
       isLoopback,
+      historyShell: () => readField("historyShell", false),
+      historyEntries: () => readField("historyEntries", 20),
     });
     unavailable = backend === undefined ? "no-pty-backend" : routes.socket === "mounted" ? "ok" : routes.socket;
     input.ctx.logger?.info?.(`dsh-bash-terminal-ts: browser terminal routes ${unavailable} (backend=${backend ?? "none"}, priority=${SHELL_PRIORITY.join(">")})`);
