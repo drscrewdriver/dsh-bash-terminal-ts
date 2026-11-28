@@ -79,7 +79,7 @@
     "check:artifacts": "node scripts/check-artifacts.mjs",
     "prepack": "npm run build",
     "build:client": "node scripts/build-client.mjs",
-    "test": "node test-dist/unit.js && node test-dist/apply.js && node test-dist/client.js && node test-dist/terminal.js && node test-dist/shells.js && node test-dist/webterminals.js && node test/browser.mjs",
+    "test": "node test-dist/unit.js && node test-dist/apply.js && node test-dist/client.js && node test-dist/history.js && node test-dist/terminal.js && node test-dist/shells.js && node test-dist/webterminals.js && node test/browser.mjs",
     "lint": "eslint .",
     "link:shells": "node scripts/link-shells.mjs",
     "presets:install": "node agent-presets/install-presets.mjs"
