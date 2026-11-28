@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.6-rc.2 (2026-11-29)
+
+**R2 history 基础：新增 `src/history.ts` 与 `ScreenHistoryStore`，包含红测。**
+
+- 新增 `src/history.ts`，导出：`redactCommand` / `stripAnsi` / `parsePsReadLine` / `parseBashHistory` / `historyCandidates` / `readShellHistory` / `groupByCwd` / `ScreenHistoryStore`。实现仅依赖 `node:fs/promises` / `node:child_process` / `node:path` / `node:crypto`，跨六条兼容线行为一致。
+- 脱敏覆盖 8 类凭据形态：`--password/--token/--api-key` CLI 参数、`*_SECRET=/API_KEY=` 环境变量、`Bearer <v>`、`ghp_/gho_/ghs_/sk-/xox[baprs]-/AKIA/glpat-` 前缀、JWT、`Authorization:` 头、`scheme://user:pass@host` URL。十六进制串不脱敏（git SHA 保留），且幂等。
+- 候选历史文件：powershell 两个 PSReadLine 目录、gitbash USERPROFILE+HOME、msys2 从 `paths.msys2` 推根目录到 `home/<user>` 与 `root`；wsl 伪 URI `wsl:<distro>:~/.bash_history` 避开 UNC 需知发行版内用户名的坑；niu 无持久历史但会回 `reason` 而不抛。
+- 读盘仅切尾部（`historyMaxBytes`），面对实测 13.3 MB 的 `ConsoleHost_history.txt` 不会把整文件入内存；失败一个候选不影响其他。
+- `ScreenHistoryStore`：内存 LRU 上限可配，`record` 内先 `stripAnsi` 后 `redactCommand` 再截尾；`persist` 采用临时文件 + `rename` 原子替换；`load` 对坏 JSON 容错而不抛。
+- 测试：新增 `test/history.ts` 7 组共 28 个断言，包括 fake-spawn 注入的 WSL 分支、LRU 淘汰、截尾标志、persist/load 往返、坏 JSON 容错、record 内脱敏验证、字面量 `pattern` 过滤、cwd 尾部斜杠归一。接入 `package.json` 的 `test` 链，排在 `terminal.js` 之前。
+- **本次不含**：Phase 5 terminal 工具接线、Phase 6 Config + 设置页——拆到 rc.3 / rc.4。
+
 ## 0.9.6-rc.1 (2026-11-29)
 
 **R1 preset shield：`standard-win` 官方 bash/pwsh 双禁——`shell` 是唯一终端入口。**
