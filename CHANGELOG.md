@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.8-rc.1 (2026-11-29)
+
+**R2 体验收尾：groupByCwd 启发式微调 + persist 竞态收敛 + dispose 后拒写。**
+
+- `groupByCwd` 的 `CD_RE` 重写：支持 PowerShell 的 `Set-Location -Path X` / `-LiteralPath 'X'` / `-PSPath "X"` 命名参数形式，与 bash 的 `cd X` / `cd "X"` / `cd 'X'` 位置形同存。命名参数优先匹配，避免 `-Path foo` 被当成目录名。`test/history.ts` 开第 3 个 `groupByCwd` 例验证。归属 v0.9.6 计划 S1 项目。
+- `ScreenHistoryStore.persist()` 加 coalesce：一个写正在进行时，后续 `persist()` 只会排队一次重试，而不是同时开 N 个临时文件 + `rename`。实际开发中连续 `open→close` 会触发多次 fire-and-forget persist，旧行实现容易写坏同一 `path`。`test/history.ts` 开 coalesce 例 + dispose 例验证。
+- `ScreenHistoryStore.dispose()` 现会设 `disposed = true`，后续 `persist()` 直接 no-op：插件卸载后任何异步回调不会重建已删除的目录或落盘。
+- **API 冻结**：本版本后 `history` 动作的 schema、`redactCommand` 正则集、`ScreenHistoryStore` LRU + 落盘行为、`groupByCwd` 启发式不再变。新能力属 v0.10.0+ 独立计划。剩余 7 语 README 本计划不承诺（spec.md 约束 6），属发布技能。
+
 ## 0.9.7 (2026-11-29)
 
 **R2 实战补丁：redactCommand 补洞 + msys2 /etc/passwd 回退 + WSL 超时抬升。**
