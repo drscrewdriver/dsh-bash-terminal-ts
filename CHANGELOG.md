@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0-rc.4 (2026-11-29)
+
+**沙箱修正 N3：真机暴露缺陷修复（cordis 属性陷阱）+ 换装验证。**
+
+- **真机发现的阻断缺陷**：0.11.0-rc.3 把 `sandbox`/`sandboxPolicy` 移出 `inject` 后，宿主真实 cordis ctx 对被移除的注入属性是直接 **throw**（`cannot get property "sandboxPolicy" without inject`，0.2.2-rc.5 headless 实测），导致 shell 工具整体不可用；mock ctx 无此陷阱故单测未拦到。
+- 修复：confine 链只经 `ctx.get("sandbox")`/`ctx.get("sandboxPolicy")` 读取，彻底移除 `ctx.sandbox*` 属性访问（含 `??` 回退形式）；新增带陷阱 getter 的回归用例（属性一读即抛的 ctx 下 confine 仍生效）。
+- desktop profile / 一次性 bashchk 档案完成钉版换装与 `_verify-installed.mjs` 自检（server 侧逐字节一致，client  bundle 仅本地 pnpm 与 CI npm 的路径注释差异）。
+
 ## 0.11.0-rc.3 (2026-11-29)
 
 **沙箱修正 N2：文案/可选注入 + 回归测试群（计划 Phase 4-5）。**
