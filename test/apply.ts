@@ -1,5 +1,7 @@
 import { apply, internals } from "../lib/index.js";
 import type { ForegroundResult, BackgroundResult } from "../lib/index.js";
+import { sandboxDenialMarker, escalationHintMarker } from "../lib/dsh.js";
+import { resetConsents } from "../lib/sandbox-consent.js";
 import type {
   BashTerminalContext,
   JobSpec,
@@ -236,6 +238,110 @@ await assert.rejects(() => reg.execute({ command: "", description: "t" }, exec))
 // an out-of-enum user value fails closed at execute time (backend unresolvable)
 userDefaultShell = "fish";
 await assert.rejects(() => reg.execute({ command: "x", description: "t" }, exec));
+
+// ---- 0.11.0 sandbox regression battery (plan task_25-28) --------------------
+resetConsents();
+
+// task_25: the confine entry is async — the original crash (F1) was sync usage
+// against the async host seam, which left argv undefined. An un-awaited call
+// can never yield the wrapped runner, so this assertion goes red the moment
+// anyone drops the await.
+const confineP = internals.confineSpawn(ctx, ["pwsh.exe", "-Command", "x"], { mode: "workspace-write" }, "powershell");
+assert.ok(confineP instanceof Promise, "confineSpawn returns a Promise");
+const confineR = await confineP;
+assert.strictEqual(confineR.argv[0], "sandbox-runner", "awaited confine wraps argv at index 0");
+
+// task_26: {mode} x {shell} dispatch matrix over the shared confine entry.
+const matrix: Array<[string, string, string]> = [
+  ["powershell", "workspace-write", "full"],
+  ["cmd", "workspace-write", "full"],
+  ["niu", "workspace-write", "full"],
+  ["gitbash", "workspace-write", "gitbash-unconfined-consented"],
+  ["msys2", "read-only", "msys2-unconfined-consented"],
+  ["wsl", "workspace-write", "wsl-isolation"],
+  ["powershell", "danger-full-access", "unconfined"],
+];
+for (const [shell, mode, want] of matrix) {
+  let asked = 0;
+  const r = await internals.confineSpawn(ctx as never, ["x"], { mode, sessionId: "matrix" }, shell, undefined, async () => { asked += 1; });
+  assert.strictEqual(r.sandbox?.enforcement, want, `matrix ${shell}/${mode}`);
+  const cygwin = shell === "gitbash" || shell === "msys2";
+  const shouldAsk = cygwin && mode !== "danger-full-access" ? 1 : 0;
+  assert.strictEqual(asked, shouldAsk, `consent asked only for cygwin confined (${shell}/${mode})`);
+}
+
+// task_27: a denied background command appends marker + hint exactly once, on
+// the post-settle read only (the only channel back to the model is job_output).
+{
+  sandboxMode = "workspace-write";
+  userDefaultShell = "powershell";
+  const origSpawn = ctx.subprocess!.spawn;
+  ctx.subprocess = {
+    spawn: (spec: SubprocessSpawnSpec) => {
+      spawnCalls.push(spec);
+      return {
+        collected: {
+          stdout: { readFrom: () => ({ text: "attempted write", lossy: false, nextOffset: 1 }) },
+          stderr: { readFrom: () => ({ text: "Error: access denied for C:\\outside", lossy: false, nextOffset: 1 }) }
+        },
+        done: Promise.resolve({ exitCode: 4, signal: null }),
+        terminate: () => {}
+      };
+    }
+  };
+  await reg.execute({ command: "x", description: "t", run_in_background: true }, exec) as BackgroundResult;
+  const denyHooks = jobsStarted[jobsStarted.length - 1].run();
+  await denyHooks.done;
+  const firstRead = denyHooks.readOutput();
+  assert.ok(firstRead.includes(sandboxDenialMarker("workspace-write")), "background denial marker appended");
+  assert.ok(firstRead.includes(escalationHintMarker("command")), "background escalation hint appended");
+  const secondRead = denyHooks.readOutput();
+  assert.ok(!secondRead.includes(sandboxDenialMarker("workspace-write")), "marker appears exactly once");
+  ctx.subprocess = { spawn: origSpawn };
+}
+
+// task_28: a composition without sandbox services omits the escalation params
+// (the host refuses empty enums), the approve path fails closed, and plain
+// commands still run with honest unconfined facts.
+{
+  registered = null;
+  const ctxNoSb = {
+    logger: { info: () => {} },
+    systemPrompt: { section: () => {} },
+    tools: { register: (t: ToolDefinition) => { registered = t; } },
+    on: () => {},
+    shellEnv: { collect: () => ({}) },
+    get: () => undefined,
+    effect: () => () => {},
+    inject: () => {},
+    subprocess: {
+      spawn: (spec: SubprocessSpawnSpec) => {
+        spawnCalls.push(spec);
+        return {
+          collected: {
+            stdout: { readFrom: () => ({ text: "", lossy: false, nextOffset: 0 }) },
+            stderr: { readFrom: () => ({ text: "", lossy: false, nextOffset: 0 }) }
+          },
+          done: Promise.resolve({ exitCode: 0, signal: null }),
+          terminate: () => {}
+        };
+      }
+    }
+  } as unknown as BashTerminalContext;
+  apply(ctxNoSb, { defaultShell: "powershell" } as never);
+  const regNo = registered as unknown as ToolDefinition;
+  assert.strictEqual(regNo.parameters.properties.sandbox_permissions, undefined, "no sandbox_permissions without sandbox services");
+  assert.strictEqual(regNo.parameters.properties.justification, undefined, "no justification either");
+  await assert.rejects(
+    () => regNo.execute({ command: "x", description: "t", sandbox_permissions: "danger-full-access", justification: "why" }, exec),
+    /escalation unavailable/
+  );
+  spawnCalls.length = 0;
+  const plain = await regNo.execute({ command: "x", description: "t" }, exec) as ForegroundResult;
+  assert.strictEqual(plain.sandbox?.enforcement, "unconfined", "no-sandbox composition reports honestly");
+  assert.ok(!spawnCalls[0].argv.includes("sandbox-runner"), "argv untouched without a sandbox");
+  userDefaultShell = "powershell";
+}
 
 // ---- system-prompt/assemble: description re-renders with the user's shell ----
 

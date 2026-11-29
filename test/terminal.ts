@@ -85,7 +85,7 @@ assert.strictEqual(tool.name, "terminal");
 // Machine-independent session cwd (the old D:/WorkSpace hardcode broke the
 // test on every machine but the author's).
 const workdir = mkdtempSync(join(os.tmpdir(), "dsh-terminal-test-"));
-const exec = { signal: new AbortController().signal, agent: { session: { header: { cwd: workdir } } }, callId: "c1" };
+const exec = { signal: new AbortController().signal, agent: { id: "term-agent-9", session: { header: { cwd: workdir } } }, callId: "c1" };
 function gitbashPath(p: string): string {
   const m = /^([A-Za-z]):\\(.*)$/.exec(p);
   return m ? "/" + m[1].toLowerCase() + "/" + m[2].replace(/\\/g, "/") : p;
@@ -131,6 +131,8 @@ assert.strictEqual(opened.jobId, "job-session-1", "session registered as a backg
 assert.strictEqual(jobsStarted.length, 1);
 assert.strictEqual(jobsStarted[0].kind, "terminal/session");
 assert.strictEqual(typeof jobsStarted[0].run, "function");
+// owner reaches the registry as the SessionId string, never the agent object (F5).
+assert.strictEqual((jobsStarted[0] as { owner?: unknown }).owner, "term-agent-9");
 
 // session state persists across sends (cd then pwd); give bash -i time to be ready
 await delay(1200);
@@ -309,6 +311,19 @@ await tool.execute({ action: "close", sessionId: settleOpened.sessionId }, exec)
 const opened2 = await tool.execute({ action: "open", idleMs: 400 }, exec) as Extract<TerminalToolResult, { kind: "open" }>;
 await delay(900);
 await assert.rejects(() => tool.execute({ action: "send", sessionId: opened2.sessionId, input: "x" }, exec), /not found|closed/);
+
+// orphan guard (spec T6): when jobs.start rejects, the just-spawned PTY must be
+// closed again — a session nobody tracks is a process nobody can kill.
+{
+  const ctxThrow = {
+    ...ctx,
+    get: (key: string) => key === "jobs" ? { start: () => { throw new Error("session has no live agent (background job owner must be live)"); } } : undefined
+  };
+  const registryThrow = createTerminalRegistry(ctxThrow as never);
+  const toolThrow = terminalTool(ctxThrow as never, registryThrow, paths, () => defaultShell);
+  await assert.rejects(() => toolThrow.execute({ action: "open" }, exec), /no live agent/);
+  assert.strictEqual(registryThrow.list().length, 0, "no orphan PTY survives a failed jobs.start");
+}
 
 // validation
 await assert.rejects(() => tool.execute({ action: "bogus" }, exec), /must be one of|invalid action/);

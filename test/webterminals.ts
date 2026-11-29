@@ -183,7 +183,7 @@ async function ask(server: ReturnType<typeof fakeServer>, body: Record<string, u
 const ALL_ON = { gitbash: true, msys2: true, wsl: true, niu: true,
     cmd: true };
 
-async function harness(options: { loopback?: boolean; unavailable?: string; switches?: { gitbash: boolean; msys2: boolean; wsl: boolean; niu?: boolean }; enabled?: boolean; shim?: boolean } = {}) {
+async function harness(options: { loopback?: boolean; unavailable?: string; switches?: { gitbash: boolean; msys2: boolean; wsl: boolean; niu?: boolean }; enabled?: boolean; shim?: boolean; confine?: (argv: string[], sessionId: string, shellId: string) => Promise<{ argv: string[] }> } = {}) {
   const switches = { niu: true,
     cmd: true, ...(options.switches ?? ALL_ON) };
   const enabledState = options.enabled ?? true;
@@ -215,7 +215,7 @@ async function harness(options: { loopback?: boolean; unavailable?: string; swit
     // The route-level confine is exercised through this seam: the default
     // harness passes argv through (no sandbox composed), the dedicated block
     // below injects a wrapping one.
-    confine: async (argv: string[]) => ({ argv }),
+    confine: options.confine ?? (async (argv: string[]) => ({ argv })),
     cwdFor: () => "E:\\work",
     unavailableReason: () => options.unavailable ?? "ok",
     isLoopback: (request) => (request.socket?.remoteAddress ?? "") === "127.0.0.1",
@@ -331,6 +331,24 @@ async function harness(options: { loopback?: boolean; unavailable?: string; swit
 }
 
 // ---- drift gates -------------------------------------------------------------
+
+{
+  // Confine gating on the browser path (spec T5, findings F4): a wrapping
+  // confine must reach the PTY spawn, and a refusal must block the allocation
+  // with its reason surfaced to the browser — the bottom dock is no longer a
+  // workspace-write backdoor.
+  const wrapped = await harness({ confine: async (argv) => ({ argv: ["acl-runner", "--", ...argv] }) });
+  const openedWrap = await ask(wrapped.server, { op: "terminal.open", sessionId: "s1" });
+  assert.strictEqual(openedWrap.status, 200, "a confined (or consented) open still succeeds");
+  const spawnedSpec = (wrapped.handles[0] as { specSpawned?: { argv: string[] } }).specSpawned;
+  assert.strictEqual(spawnedSpec?.argv[0], "acl-runner", "the confined argv reaches the PTY spawn");
+
+  const refused = await harness({ confine: async () => { throw new Error("consent rejected for gitbash"); } });
+  const deniedOpen = await ask(refused.server, { op: "terminal.open", sessionId: "s1" });
+  assert.notStrictEqual(deniedOpen.status, 200, "a refused confine blocks the allocation");
+  assert.ok(String((deniedOpen.json as { message?: string }).message).includes("consent rejected"), "the refusal reason reaches the browser");
+  assert.strictEqual(refused.registry.count(), 0, "and no half-open terminal lingers");
+}
 
 {
   // End-to-end through the real apply(), on the SHAPE A ≤0.1.6 HOST HANDS OVER: a
