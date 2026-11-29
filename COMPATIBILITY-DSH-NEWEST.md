@@ -1,5 +1,15 @@
 # dsh-bash-terminal-ts × DSH 兼容性（0.1.5-rc.1 适配记录）
 
+## 2026-11-29 — 0.11.0 基于 0.2.2-rc.5 的契约核对结论
+
+- `sandbox.confine(argv, policy, signal)` 为 **async**（Promise），消费侧必须 await；本插件 0.11.0 起类型面/实现面对齐。旧版（≤0.10.x）在受限模式下必碎（`undefined is not iterable`）。
+- cordis 对未声明注入的 ctx 属性是 **throw 陷阱**而非 undefined：服务一律经 `ctx.get("sandbox")`/`ctx.get("sandboxPolicy")` 读取；`inject` 只声明 tools/systemPrompt/shellEnv/subprocess/settings。
+- `JobSpec.owner` 是 SessionId 字符串（传 Agent 对象会得到 `JOB_OWNER_NOT_LIVE: session "[object Object]"`）。
+- 宿主拒空 enum：无沙箱组合下 `sandbox_permissions` 参数整体省略，而非 `enum: []`。
+- deny 判定复用 `@deepseek-ai/dsh-sandbox` 的 `matchesSignature`/`classifyRunnerFailure`，不另写文案。
+- 以上均在 0.2.2-rc.5 headless 实机验证（矩阵 A/B/C/D，见计划 findings）；≤0.2.1 线仍由 `dsh-0.2.1-rc.5` 等历史 tag 服务。
+
+## 2026-09-11 记录（历史）
 > 本文档记录 **2026-09-11 对 DSH 0.1.5-rc.1 的适配**，取代此前基于 0.1.1-rc.2 / 0.1.2-alpha.1 的评估。
 
 ## 环境

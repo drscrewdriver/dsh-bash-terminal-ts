@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.11.0 (2026-11-29)
+
+**沙箱/权限面修正转正（计划 dsh-bash-terminal-ts-sandbox-fix，N0→N5 五个版本节点：0.11.0-rc.1 → rc.2 → rc.3 → rc.4 → 0.11.0；应急位 rc.5 经 0.2.2-rc.5 实机矩阵验证无新缺陷，未启用、不占号）。**
+
+### 行为变更（升级前必读）
+
+- **受限模式下 Git Bash / MSYS2 首次使用需同意一次**：二者无法被 Windows ACL 沙箱承载，0.11.0 起不再静默放行——每会话首次命令弹一次知情同意（进程内记忆，不落盘），同意后 `enforcement` 如实报 `*-unconfined-consented`，拒绝则命令阻断并给出可操作文案（切 danger-full-access 或改用 powershell）。
+- cmd/niu 归入真 confine 路径；`terminal` 工具与浏览器终端不再绕沙箱；无沙箱组合下插件仍加载并如实上报 unconfined。
+- 崩溃修复：受限模式 `undefined is not iterable`（confine async）与 `JOB_OWNER_NOT_LIVE`（owner 类型）终结；后台拒绝现在追加一次性 marker+hint。
+- rc.4 额外修复：cordis 未声明注入属性读取陷阱（headless 实机暴露）。
+
+### 发布
+
+- `latest` → 0.11.0；新增兼容 tag `dsh-0.2.2-rc.5` → 0.11.0；历史线 tag（`dsh-0.2.1-rc.5` 等）维持 0.10.0 不回改；`0.10.1-rc.2` 保持已发布状态不撤销。
+
 ## 0.11.0-rc.4 (2026-11-29)
 
 **沙箱修正 N3：真机暴露缺陷修复（cordis 属性陷阱）+ 换装验证。**
