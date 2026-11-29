@@ -49,6 +49,23 @@ export const sandboxDenialMarker = sandboxNs.sandboxDenialMarker as unknown as (
 /** Marker appended to denied results pointing at the escalation affordance. */
 export const escalationHintMarker = sandboxNs.escalationHintMarker as unknown as (subject: string) => string;
 
+/** Host denial matcher: non-zero exit whose stderr contains one of the signatures. */
+export const matchesSignature = sandboxNs.matchesSignature as unknown as (
+  exitCode: number | null,
+  stderr: string,
+  signatures: readonly string[]
+) => boolean;
+
+/** Classify a runner-level failure (not command output) against confine's rules. */
+export const classifyRunnerFailure = sandboxNs.classifyRunnerFailure as unknown as (
+  exitCode: number | null,
+  stderr: string,
+  rules: readonly { fatalSignatures: string[]; allowedExitCodes?: number[]; informationalLines?: string[] }[]
+) => { detail: string } | undefined;
+
+/** Fail-closed error for a requested mode the host cannot enforce. */
+export const SandboxUnavailableError = sandboxNs.SandboxUnavailableError as unknown as new (mode: string, detail?: string) => Error;
+
 /** Runtime config schema factory (schemastery fork). */
 export interface SchemasterySchema {
   default(value: unknown): SchemasterySchema;

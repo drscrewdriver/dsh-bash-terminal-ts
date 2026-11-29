@@ -1,3 +1,4 @@
+import type { ConsentFn } from "./sandbox-consent.js";
 import type { BashTerminalContext, ExecAgent, JobsRegistry, JsonSchemaNode, ResolvedPaths, SandboxFacts, SandboxPolicy, ShellId, ToolRunContext } from "./dsh-types.js";
 /** Stable Cordis plugin name. */
 export declare const name = "bash-terminal";
@@ -174,6 +175,9 @@ interface BackgroundProc {
     status: "running" | "killed" | "completed";
     exitCode: number | null;
     signal: string | null;
+    /** Rolling tail of everything stderr produced so far (capped) — lets the
+     * post-settle read scan match denial signatures against consumed deltas. */
+    stderrSeen: string;
     done: Promise<void>;
     readOutput(): ProcessRead;
     kill(): boolean;
@@ -216,6 +220,10 @@ export type ValidatedShellArgs = {
     stdin?: string;
 };
 export declare function validateArgs(args: Record<string, unknown>): ValidatedShellArgs;
+declare function confineSpawn(ctx: BashTerminalContext, argv: string[], policy: SandboxPolicy, shell: string, signal?: AbortSignal, consent?: ConsentFn): Promise<{
+    argv: string[];
+    sandbox?: SandboxFacts;
+}>;
 declare function resolveWorkdir(modelWorkdir: string | undefined, exec: ToolRunContext): string | undefined;
 export interface ForegroundResult {
     kind: "foreground";
@@ -263,6 +271,8 @@ export declare const internals: {
     buildArgv: typeof buildArgv;
     validateArgs: typeof validateArgs;
     toolDescription: typeof toolDescription;
+    confineSpawn: typeof confineSpawn;
+    CYGWIN_SHELLS: ReadonlySet<string>;
     SHELL_DESCRIPTIONS: Record<ShellId, string>;
     DEFAULT_TIMEOUT_MS: number;
     MAX_TIMEOUT_MS: number;

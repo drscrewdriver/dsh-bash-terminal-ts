@@ -68,6 +68,8 @@ export interface ToolRunContext {
 
 /** The agent slice of exec this plugin reads (session cwd) or passes on (owner). */
 export interface ExecAgent {
+  /** Session id; JobSpec.owner is a SessionId string, not the agent object. */
+  id?: string;
   session: { header: { cwd?: string } };
 }
 

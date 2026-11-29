@@ -17,6 +17,18 @@ export declare const validateEscalationArgs: (permissions: unknown, justificatio
 export declare const sandboxDenialMarker: (mode: string) => string;
 /** Marker appended to denied results pointing at the escalation affordance. */
 export declare const escalationHintMarker: (subject: string) => string;
+/** Host denial matcher: non-zero exit whose stderr contains one of the signatures. */
+export declare const matchesSignature: (exitCode: number | null, stderr: string, signatures: readonly string[]) => boolean;
+/** Classify a runner-level failure (not command output) against confine's rules. */
+export declare const classifyRunnerFailure: (exitCode: number | null, stderr: string, rules: readonly {
+    fatalSignatures: string[];
+    allowedExitCodes?: number[];
+    informationalLines?: string[];
+}[]) => {
+    detail: string;
+} | undefined;
+/** Fail-closed error for a requested mode the host cannot enforce. */
+export declare const SandboxUnavailableError: new (mode: string, detail?: string) => Error;
 /** Runtime config schema factory (schemastery fork). */
 export interface SchemasterySchema {
     default(value: unknown): SchemasterySchema;

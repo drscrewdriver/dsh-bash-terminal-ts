@@ -48,6 +48,8 @@ export interface ToolRunContext {
 }
 /** The agent slice of exec this plugin reads (session cwd) or passes on (owner). */
 export interface ExecAgent {
+    /** Session id; JobSpec.owner is a SessionId string, not the agent object. */
+    id?: string;
     session: {
         header: {
             cwd?: string;
@@ -133,23 +135,35 @@ export interface SandboxPolicy {
     sessionId?: string;
 }
 export interface SandboxPolicySeam {
+    /** `mode` is the approved one-shot override (host: request.mode outranks the session log). */
     resolve(scope: {
         session?: unknown;
+        mode?: string;
     }): SandboxPolicy;
+}
+/** One runner-failure classification rule from the host sandbox seam (@0.2.x). */
+export interface SandboxRunnerFailureRule {
+    fatalSignatures: string[];
+    allowedExitCodes?: number[];
+    informationalLines?: string[];
 }
 export interface SandboxConfineResult {
     argv: string[];
     enforcement: string;
     denialSignatures?: string[];
+    /** Local runner-failure rules; classify before treating stderr as command output. */
+    runnerFailureRules?: SandboxRunnerFailureRule[];
 }
 export interface SandboxSeam {
-    confine(argv: string[], policy: SandboxPolicy): SandboxConfineResult;
+    /** ASYNC since 0.2.x (host dsh-sandbox lib): consumers must await before reading argv. */
+    confine(argv: string[], policy: SandboxPolicy, signal?: AbortSignal): Promise<SandboxConfineResult>;
 }
 /** Sandbox facts embedded in a canonical result. */
 export interface SandboxFacts {
     mode: string;
     enforcement: string;
     denialSignatures?: string[];
+    runnerFailureRules?: SandboxRunnerFailureRule[];
     denied?: boolean;
 }
 export interface EscalationRequest {

@@ -22,6 +22,11 @@ const jobsStarted: JobSpec[] = [];
 // both services exist), so apply() is asserted to MOUNT them, not skip them.
 const bridgeRoutes: string[] = [];
 const settingsMutations: Array<{ id: string; path: string[]; value: unknown }> = [];
+// Approval asks are recorded so the consent flow can assert ask-counts.
+const approvalAsks: Array<{ reason?: string }> = [];
+// The host seam is async since 0.2.x (findings F1); the mock must be too — a
+// sync mock is what locked the original crash in (task_24).
+let confineSawSignal = false;
 
 const ctx: BashTerminalContext = {
   logger: { info: () => {} },
@@ -33,9 +38,12 @@ const ctx: BashTerminalContext = {
     resolve: () => ({ mode: sandboxMode, workspaceRoot: "D:/WorkSpace", sessionId: "s1" })
   },
   sandbox: {
-    confine: (argv) => ({ argv: ["sandbox-runner", "--", ...argv], enforcement: "full" })
+    confine: async (argv: string[], _policy: unknown, signal?: AbortSignal) => {
+      confineSawSignal = signal instanceof AbortSignal;
+      return { argv: ["sandbox-runner", "--", ...argv], enforcement: "full", denialSignatures: ["access denied"] };
+    }
   },
-  get: (key) => key === "approval" ? { request: async () => "allowed-once" } : key === "jobs" ? { start: (spec: JobSpec) => { jobsStarted.push(spec); return "job-bg-1"; } } : undefined,
+  get: (key) => key === "approval" ? { request: async (input: { reason?: string }) => { approvalAsks.push(input ?? {}); return "allowed-once"; } } : key === "jobs" ? { start: (spec: JobSpec) => { jobsStarted.push(spec); return "job-bg-1"; } } : key === "sandbox" ? ctx.sandbox : key === "sandboxPolicy" ? ctx.sandboxPolicy : undefined,
   effect: () => () => {},
   inject: (_deps, cb) => {
     cb({
@@ -75,7 +83,7 @@ ctx.subprocess = {
   spawn: (spec) => { spawnCalls.push(spec); return fakeHandle; }
 };
 
-const exec: ToolRunContext = { signal: new AbortController().signal, agent: { session: { header: { cwd: "D:/WorkSpace" } } }, callId: "c1" };
+const exec: ToolRunContext = { signal: new AbortController().signal, agent: { id: "agent-s1", session: { header: { cwd: "D:/WorkSpace" } } }, callId: "c1" };
 
 // 1) user setting = powershell (default) -> powershell argv
 userDefaultShell = "powershell";
@@ -120,12 +128,13 @@ assert.ok(spawnCalls[0].signal, "has fused signal");
 const rendered = reg.output.render({}, { kind: "foreground", stdout: { text: "hi", truncated: false }, stderr: { text: "", truncated: false }, exitCode: 0, signal: null, timedOut: false, timeoutMs: 1, aborted: false });
 assert.strictEqual(rendered[0].text, "hi");
 
-// 5) sandbox: danger-full-access -> no confine, no sandbox facts
+// 5) sandbox: danger-full-access -> no confine, honest unconfined facts
 userDefaultShell = "powershell";
 sandboxMode = "danger-full-access";
 spawnCalls.length = 0;
-await reg.execute({ command: "x", description: "t" }, exec);
+const full = await reg.execute({ command: "x", description: "t" }, exec) as ForegroundResult;
 assert.ok(!spawnCalls[0].argv.includes("sandbox-runner"), "no confine under danger-full-access");
+assert.strictEqual(full.sandbox?.enforcement, "unconfined", "danger-full-access reports unconfined");
 
 // 6) sandbox: read-only + powershell -> confine argv through ctx.sandbox
 sandboxMode = "read-only";
@@ -133,6 +142,7 @@ spawnCalls.length = 0;
 const confined = await reg.execute({ command: "x", description: "t" }, exec) as ForegroundResult;
 assert.strictEqual(spawnCalls[0].argv[0], "sandbox-runner", "confined argv first element is the runner");
 assert.deepStrictEqual(confined.sandbox, { mode: "read-only", enforcement: "full", denied: false });
+assert.ok(confineSawSignal, "confine receives the call signal (R2.5)");
 
 // 7) sandbox: read-only + wsl -> not confined (WSL isolation is the sandbox)
 sandboxMode = "read-only";
@@ -142,12 +152,17 @@ const wslConfined = await reg.execute({ command: "echo hi", description: "t" }, 
 assert.ok(!spawnCalls[0].argv.includes("sandbox-runner"), "wsl not confined");
 assert.strictEqual(wslConfined.sandbox!.enforcement, "wsl-isolation");
 
-// 8) sandbox: read-only + gitbash -> not confined (Windows ACL cannot host Cygwin)
+// 8) sandbox: read-only + gitbash -> consented unconfined (the ACL runner cannot
+// host Cygwin, so the user is asked once per session — never silent).
 userDefaultShell = "gitbash";
 spawnCalls.length = 0;
+const asksBefore = approvalAsks.length;
 const gitConfined = await reg.execute({ command: "echo hi", description: "t" }, exec) as ForegroundResult;
 assert.ok(!spawnCalls[0].argv.includes("sandbox-runner"), "gitbash not confined under read-only");
-assert.strictEqual(gitConfined.sandbox!.enforcement, "gitbash-unconfined");
+assert.strictEqual(gitConfined.sandbox!.enforcement, "gitbash-unconfined-consented");
+assert.strictEqual(approvalAsks.length, asksBefore + 1, "gitbash consent asked once");
+await reg.execute({ command: "echo again", description: "t" }, exec);
+assert.strictEqual(approvalAsks.length, asksBefore + 1, "consent remembered for the session");
 
 // 9) user setting = msys2 -> bash.exe -lc argv + MSYSTEM=MINGW64 env, and the
 // msys2-unconfined enforcement. Guarded: the backend must be installed (the
@@ -169,7 +184,7 @@ if (msys2Path !== undefined) {
   spawnCalls.length = 0;
   const msys2Confined = await reg.execute({ command: "echo hi", description: "t" }, exec) as ForegroundResult;
   assert.ok(!spawnCalls[0].argv.includes("sandbox-runner"), "msys2 not confined under read-only");
-  assert.strictEqual(msys2Confined.sandbox!.enforcement, "msys2-unconfined");
+  assert.strictEqual(msys2Confined.sandbox!.enforcement, "msys2-unconfined-consented");
 } else {
   console.log("NOTE: msys2 backend not installed; skipping the msys2 execute assertions");
 }
@@ -180,7 +195,7 @@ userDefaultShell = "powershell";
 sandboxMode = "read-only";
 spawnCalls.length = 0;
 const escalated = await reg.execute({ command: "x", description: "t", sandbox_permissions: "danger-full-access", justification: "need full access for the test" }, exec) as ForegroundResult;
-assert.strictEqual(escalated.sandbox, undefined, "danger-full-access approved -> no confine");
+assert.strictEqual(escalated.sandbox?.enforcement, "unconfined", "danger-full-access approved -> unconfined facts");
 
 // 11) escalation pairing validation
 await assert.rejects(() => reg.execute({ command: "x", description: "t", sandbox_permissions: "workspace-write" }, exec), /justification/);
@@ -194,7 +209,7 @@ assert.deepStrictEqual(reg.parameters.properties.sandbox_permissions!.enum, ["wo
 sandboxMode = "read-only";
 userDefaultShell = "powershell";
 const realConfine = ctx.sandbox.confine;
-ctx.sandbox.confine = () => { throw new Error("sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host"); };
+ctx.sandbox.confine = async () => { throw new Error("sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host"); };
 await assert.rejects(() => reg.execute({ command: "x", description: "t" }, exec), /no sandbox backend/);
 ctx.sandbox.confine = realConfine;
 
@@ -207,6 +222,8 @@ assert.strictEqual(bg.kind, "background");
 assert.strictEqual(bg.jobId, "job-bg-1");
 assert.strictEqual(jobsStarted.length, 1);
 assert.strictEqual(jobsStarted[0].kind, "shell/powershell");
+// owner is the SessionId string, never the agent object (findings F5).
+assert.strictEqual(jobsStarted[0].owner, "agent-s1");
 const bgHooks = jobsStarted[0].run();
 assert.strictEqual(typeof bgHooks.cancel, "function");
 assert.ok(bgHooks.done instanceof Promise);
