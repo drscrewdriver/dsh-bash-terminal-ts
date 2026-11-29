@@ -141,15 +141,21 @@ assert.ok(niuDesc.includes("bash 5.3"), "niu lead names the bash version it impl
 assert.ok(niuDesc.includes("no MSYS emulation layer"), "niu lead states the absence of an MSYS layer");
 assert.ok(niuDesc.includes("~/.niubashrc"), "niu lead names its startup file");
 assert.ok(!niuDesc.includes("undefined"), "no backend leaves an undefined hole in the description");
-assert.ok(niuDesc.includes("Niubash"), "niu is listed among the unconfined backends");
+assert.ok(niuDesc.includes("Niubash"), "niu lead names Niubash");
+// 0.11.0: niu goes through the confine path (spec T2 decision record).
+assert.ok(niuDesc.includes("wrap the niu argv through the host sandbox runner"), "niu description advertises the real confine path");
 
 // gitbash -> bash-flavored description; the active backend is named up front.
 const gitDesc = toolDescription(true, "gitbash");
 assert.ok(gitDesc.includes("bash -lc"), "gitbash lead mentions bash -lc: " + gitDesc);
 assert.ok(gitDesc.includes("POSIX syntax"), "gitbash lead mentions POSIX");
 assert.ok(gitDesc.includes("The user's chosen default terminal (Settings -> General -> Default terminal) is gitbash"), "gitbash names the active backend");
-assert.ok(gitDesc.includes("Git Bash"), "gitbash mentions Git Bash unconfined");
-assert.ok(gitDesc.includes("run unconfined"), "gitbash description advertises unconfined execution");
+assert.ok(gitDesc.includes("gitbash"), "gitbash sandbox paragraph names the backend");
+// 0.11.0 contract: consent-first, honest enforcement (checklist R2.2), never a
+// silent-passthrough claim and never a false confined claim.
+assert.ok(gitDesc.includes("informed-consent approval"), "gitbash description advertises the one-time consent ask");
+assert.ok(gitDesc.includes("runs UNCONFINED"), "gitbash description states unconfined honestly");
+assert.ok(gitDesc.includes("gitbash-unconfined-consented"), "gitbash description names the enforcement value");
 
 // msys2 -> MSYS2 bash-flavored description; the lead names bash -lc, not msys2.exe.
 const msysDesc = toolDescription(true, "msys2");
@@ -171,14 +177,18 @@ assert.ok(wslDesc.includes("wsl [-d <distro>] -e bash -lc"), "wsl lead mentions 
 assert.ok(wslDesc.includes("/mnt/"), "wsl lead mentions /mnt/ paths");
 assert.ok(wslDesc.includes("is wsl"), "wsl names the active backend");
 
-// Shared tail: fresh shell, exit codes, background controls.
+// Shared tail: fresh shell, exit codes, background controls, and a sandbox
+// sentence that matches the backend's ACTUAL enforcement path (R3 consistency —
+// the pre-0.11 blanket "runs under the DSH sandbox" was false for wsl/cygwin).
 for (const desc of [gitDesc, msysDesc, psDesc, wslDesc]) {
   assert.ok(desc.includes("spawns a fresh shell"), "shared fresh-shell tail");
   assert.ok(desc.includes("[exit code: N]"), "shared exit-code tail");
   assert.ok(desc.includes("run_in_background: true"), "background advertised when enabled");
-  assert.ok(desc.includes("under the DSH sandbox"), "sandbox honored in description");
-  assert.ok(!desc.includes("outside the DSH sandbox"), "no stale outside-sandbox claim");
+  assert.ok(desc.includes("DSH sandbox"), "sandbox named in every description");
 }
+assert.ok(psDesc.includes("under the DSH sandbox"), "powershell confined path stated");
+assert.ok(wslDesc.includes("outside the DSH sandbox") && wslDesc.includes("wsl-isolation"), "wsl states VM isolation honestly");
+assert.ok(!gitDesc.includes("fail-closed"), "gitbash does not falsely claim ACL enforcement");
 assert.ok(!toolDescription(false, "gitbash").includes("run_in_background"), "background hidden when disabled");
 
 // Unknown backend falls back to the default lead without throwing.

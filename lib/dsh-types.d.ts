@@ -278,8 +278,12 @@ export interface BashTerminalContext {
     tools: ToolsSeam;
     on(event: "system-prompt/assemble", handler: AssembleHandler): void;
     shellEnv: ShellEnvSeam;
-    sandboxPolicy: SandboxPolicySeam;
-    sandbox: SandboxSeam;
+    /**
+     * Optional since task_20: the seams are read through ctx.get() as fallback, so
+     * a composition without a sandbox still loads (absence = honest unconfined).
+     */
+    sandboxPolicy?: SandboxPolicySeam;
+    sandbox?: SandboxSeam;
     get(key: string): unknown;
     effect(fn: () => void | (() => void), name?: string): unknown;
     /**

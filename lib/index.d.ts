@@ -2,7 +2,10 @@ import { confineSpawn } from "./confine-spawn.js";
 import type { BashTerminalContext, ExecAgent, JobsRegistry, JsonSchemaNode, ResolvedPaths, SandboxFacts, SandboxPolicy, ShellId, ToolRunContext } from "./dsh-types.js";
 /** Stable Cordis plugin name. */
 export declare const name = "bash-terminal";
-/** Services required before the tool can register. */
+/** Services required before the tool can register. The sandbox seams are
+ * optional BY DESIGN (spec R3): a composition without them must still load the
+ * plugin — they are read through ctx.get() and absence is reported honestly as
+ * unconfined instead of failing the entry. */
 export declare const inject: string[];
 /** The terminal backends this tool exposes, in catalog order. */
 export declare const SHELLS: readonly ["powershell", "gitbash", "msys2", "wsl", "niu", "cmd"];

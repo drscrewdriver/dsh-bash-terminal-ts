@@ -208,10 +208,10 @@ assert.deepStrictEqual(reg.parameters.properties.sandbox_permissions!.enum, ["wo
 // 13) fail-closed: sandbox backend unavailable -> SandboxUnavailableError-like rejection
 sandboxMode = "read-only";
 userDefaultShell = "powershell";
-const realConfine = ctx.sandbox.confine;
-ctx.sandbox.confine = async () => { throw new Error("sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host"); };
+const realConfine = ctx.sandbox!.confine;
+ctx.sandbox!.confine = async () => { throw new Error("sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host"); };
 await assert.rejects(() => reg.execute({ command: "x", description: "t" }, exec), /no sandbox backend/);
-ctx.sandbox.confine = realConfine;
+ctx.sandbox!.confine = realConfine;
 
 // 14) background execution registers a job with working hooks
 userDefaultShell = "powershell";
