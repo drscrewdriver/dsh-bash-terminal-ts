@@ -14,6 +14,8 @@
 import { createCatalogProvider } from "./catalog.js";
 import { listWslDistros } from "./catalog.js";
 import { reportSettingsSurface, settingsSurface } from "../settings-surface.js";
+import { confineSpawn } from "../confine-spawn.js";
+import { createConsent } from "../sandbox-consent.js";
 import { registerUiTerminalRoutes } from "./host.js";
 import { UiTerminalRegistry } from "./registry.js";
 import { createUiSpawner, detectBackend } from "./pty.js";
@@ -188,6 +190,30 @@ export function mountBrowserTerminals(input: MountInput): BrowserTerminalMount {
     return sessions?.get?.(sessionId)?.header?.cwd ?? process.cwd();
   };
 
+  /**
+   * The browser-terminal confine wiring (spec T5): the session (and the agent
+   * an approval ask routes through) come from the `agents` service, the policy
+   * from `sandboxPolicy.resolve({session})`. A composition without the seams
+   * passes argv through unchanged - honestly unconfined, never a hard failure
+   * (the same rule the shell tool follows after task_20).
+   */
+  const confine = async (argv: string[], sessionId: string, shellId: string): Promise<{ argv: string[] }> => {
+    const agents = input.ctx.get?.("agents") as { get?(id: string): { session?: unknown; agent?: unknown } } | undefined;
+    const rec = agents?.get?.(sessionId);
+    const session = rec?.session;
+    const policySeam = input.ctx.get?.("sandboxPolicy") as { resolve(scope: { session?: unknown }): { mode: string; sessionId?: string; workspaceRoot?: string } } | undefined;
+    if (policySeam === undefined) return { argv };
+    const policy = policySeam.resolve(session ? { session } : {});
+    if (policy.mode === "danger-full-access") return { argv };
+    const consent = createConsent(
+      { get: (key: string) => input.ctx.get?.(key) },
+      { toolName: "terminal" },
+      { agent: (rec?.agent ?? rec) as never, signal: new AbortController().signal }
+    );
+    const confined = await confineSpawn(input.ctx as never, argv, policy, shellId, undefined, consent);
+    return { argv: confined.argv };
+  };
+
   // webServer arrives only through injection; until then the routes report their
   // absence rather than pretending a terminal is available.
   input.ctx.inject?.(["webServer", "settings"], (svcCtx) => {
@@ -215,6 +241,7 @@ export function mountBrowserTerminals(input: MountInput): BrowserTerminalMount {
         catalog.invalidate();
       },
       registry,
+      confine,
       cwdFor,
       unavailableReason: () => unavailable,
       isLoopback,

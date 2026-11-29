@@ -64,6 +64,13 @@ export interface UiBridgeDeps {
   writeConfig(path: readonly string[], value: unknown): Promise<void>;
   /** Allocate a terminal for one session; the host picks the shell. */
   registry: UiTerminalRegistry;
+  /**
+   * Confine the PTY argv BEFORE allocation (spec T5, findings F4): the bottom
+   * dock shell must not stay a write backdoor under workspace-write. The caller
+   * wires this to the shared confine entry; the route refuses to open whenever
+   * it throws (consent rejected, runner unavailable, ...).
+   */
+  confine(argv: string[], sessionId: string, shellId: string): Promise<{ argv: string[] }>;
   /** The session's working directory ('' when the host cannot say). */
   cwdFor(sessionId: string): string;
   /** Why the bridge cannot serve a terminal, or 'ok'. */
@@ -358,13 +365,15 @@ async function openAndReport(input: {
   deps: UiBridgeDeps;
 }): Promise<unknown> {
   const { sessionId, cwd, resolved, rows, env, body, deps } = input;
+  // One boundary for every spawn path: confine first, allocate second (F4).
+  const { argv: confinedArgv } = await deps.confine([...resolved.argv], sessionId, resolved.id);
   const info = await deps.registry.open({
     sessionId,
     cwd,
     shellId: resolved.id,
     shellSpec: { path: resolved.path, args: resolved.argv.slice(1), name: labelOf(rows, resolved) },
     title: labelOf(rows, resolved),
-    argv: [...resolved.argv],
+    argv: confinedArgv,
     env,
     cols: num(body.cols, 80, 500),
     rows: num(body.rows, 24, 200),

@@ -1,4 +1,4 @@
-import type { ConsentFn } from "./sandbox-consent.js";
+import { confineSpawn } from "./confine-spawn.js";
 import type { BashTerminalContext, ExecAgent, JobsRegistry, JsonSchemaNode, ResolvedPaths, SandboxFacts, SandboxPolicy, ShellId, ToolRunContext } from "./dsh-types.js";
 /** Stable Cordis plugin name. */
 export declare const name = "bash-terminal";
@@ -220,10 +220,12 @@ export type ValidatedShellArgs = {
     stdin?: string;
 };
 export declare function validateArgs(args: Record<string, unknown>): ValidatedShellArgs;
-declare function confineSpawn(ctx: BashTerminalContext, argv: string[], policy: SandboxPolicy, shell: string, signal?: AbortSignal, consent?: ConsentFn): Promise<{
-    argv: string[];
-    sandbox?: SandboxFacts;
-}>;
+/**
+ * The confine entry lives in ./confine-spawn.js so the terminal tool and the
+ * browser terminal share ONE dispatch with this tool (findings F4: the bypass
+ * existed because the boundary was spelled once per path). Re-exported through
+ * internals for the {mode}×{shell} matrix tests.
+ */
 declare function resolveWorkdir(modelWorkdir: string | undefined, exec: ToolRunContext): string | undefined;
 export interface ForegroundResult {
     kind: "foreground";

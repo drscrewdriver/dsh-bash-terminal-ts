@@ -43,6 +43,15 @@ export interface UiBridgeDeps {
     writeConfig(path: readonly string[], value: unknown): Promise<void>;
     /** Allocate a terminal for one session; the host picks the shell. */
     registry: UiTerminalRegistry;
+    /**
+     * Confine the PTY argv BEFORE allocation (spec T5, findings F4): the bottom
+     * dock shell must not stay a write backdoor under workspace-write. The caller
+     * wires this to the shared confine entry; the route refuses to open whenever
+     * it throws (consent rejected, runner unavailable, ...).
+     */
+    confine(argv: string[], sessionId: string, shellId: string): Promise<{
+        argv: string[];
+    }>;
     /** The session's working directory ('' when the host cannot say). */
     cwdFor(sessionId: string): string;
     /** Why the bridge cannot serve a terminal, or 'ok'. */

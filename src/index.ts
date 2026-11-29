@@ -47,6 +47,7 @@ import {
 } from "./dsh.js";
 import { createConsent } from "./sandbox-consent.js";
 import type { ConsentFn } from "./sandbox-consent.js";
+import { confineSpawn, CYGWIN_SHELLS } from "./confine-spawn.js";
 import type {
   BashTerminalContext,
   ExecAgent,
@@ -701,56 +702,11 @@ export function validateArgs(args: Record<string, unknown>): ValidatedShellArgs 
 }
 
 /**
- * The one confine entry (spec T2), async like the host seam (findings F1:
- * `confine` has been `async` since 0.2.x — awaiting here is what keeps the
- * wrapped argv real). Dispatch, in order:
- *   danger-full-access  -> argv untouched, honestly reported as `unconfined`.
- *   wsl                 -> argv untouched; the VM's isolation IS the sandbox.
- *   CYGWIN_SHELLS       -> gitbash/msys2 cannot start under the ACL restricted
- *                          token (CreateFileMapping Win32 error 5, findings F3),
- *                          so the user consents once per session (never silent)
- *                          and the facts carry `*-unconfined-consented`.
- *   everything else     -> `await ctx.sandbox.confine(argv, policy, signal)`:
- *                          the only truly-enforcing path (powershell, niu, cmd).
- * The old `payload` arm was dead code (not a SHELLS member) and is gone.
+ * The confine entry lives in ./confine-spawn.js so the terminal tool and the
+ * browser terminal share ONE dispatch with this tool (findings F4: the bypass
+ * existed because the boundary was spelled once per path). Re-exported through
+ * internals for the {mode}×{shell} matrix tests.
  */
-const CYGWIN_SHELLS: ReadonlySet<string> = new Set(["gitbash", "msys2"]);
-
-async function confineSpawn(
-  ctx: BashTerminalContext,
-  argv: string[],
-  policy: SandboxPolicy,
-  shell: string,
-  signal?: AbortSignal,
-  consent?: ConsentFn
-): Promise<{ argv: string[]; sandbox?: SandboxFacts }> {
-  if (policy.mode === "danger-full-access") {
-    return { argv, sandbox: { mode: policy.mode, enforcement: "unconfined" } };
-  }
-  if (shell === "wsl") {
-    return { argv, sandbox: { mode: policy.mode, enforcement: "wsl-isolation" } };
-  }
-  if (CYGWIN_SHELLS.has(shell)) {
-    if (consent === undefined) {
-      throw new Error(
-        `dsh-bash-terminal-ts: ${shell} cannot be confined by this host's runner and no consent channel is wired - ` +
-        `choose the powershell backend or run the session in danger-full-access.`
-      );
-    }
-    await consent(shell, policy);
-    return { argv, sandbox: { mode: policy.mode, enforcement: `${shell}-unconfined-consented` } };
-  }
-  const confined = await ctx.sandbox.confine(argv, policy, signal);
-  return {
-    argv: confined.argv,
-    sandbox: {
-      mode: policy.mode,
-      enforcement: confined.enforcement,
-      ...(confined.denialSignatures !== undefined ? { denialSignatures: confined.denialSignatures } : {}),
-      ...(confined.runnerFailureRules !== undefined ? { runnerFailureRules: confined.runnerFailureRules } : {})
-    }
-  };
-}
 
 function resolveWorkdir(modelWorkdir: string | undefined, exec: ToolRunContext): string | undefined {
   const headerCwd = exec.agent?.session.header.cwd;

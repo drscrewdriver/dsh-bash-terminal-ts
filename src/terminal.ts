@@ -17,6 +17,10 @@ import { TOOL_ABORTED, defineTool, HarnessError } from "./dsh.js";
 // The cycle with ./index.js is safe: buildEnv is a hoisted function declaration
 // and is only called at tool-execution time, never during module evaluation.
 import { buildEnv } from "./index.js";
+// The PTY path must confine like the shell tool (findings F4: it used to spawn
+// completely around the sandbox — a write backdoor under workspace-write).
+import { confineSpawn, resolveCallPolicy } from "./confine-spawn.js";
+import { createConsent } from "./sandbox-consent.js";
 import {
   groupByCwd,
   readShellHistory,
@@ -716,18 +720,34 @@ export function terminalTool(
           // allow-list is not otherwise visible and inherited entries such as
           // WT_SESSION / WT_PROFILE_ID would be dropped.
           const env = buildEnv(shell, ctx.shellEnv.collect(exec), process.env.WSLENV);
-          const session = await registry.open({ argv, shell, cwd, env, rows: DEFAULT_ROWS, cols: DEFAULT_COLS, distro: args.distro, initial: args.command !== undefined ? args.command + "\r" : undefined, idleMs: args.idleMs });
+          // Confine BEFORE the PTY is allocated (spec T5): an interactive shell
+          // under a confined mode either runs wrapped, consented, or not at all.
+          const consent = createConsent(ctx, { toolName: "terminal" }, exec);
+          const policy = resolveCallPolicy(ctx, exec);
+          const { argv: confinedArgv } = await confineSpawn(ctx, argv, policy, shell, exec.signal, consent);
+          const session = await registry.open({ argv: confinedArgv, shell, cwd, env, rows: DEFAULT_ROWS, cols: DEFAULT_COLS, distro: args.distro, initial: args.command !== undefined ? args.command + "\r" : undefined, idleMs: args.idleMs });
           const jobs = ctx.get("jobs") as JobsRegistry | undefined;
-          const jobId = jobs === undefined ? undefined : jobs.start({
-            kind: "terminal/session",
-            label: "terminal " + session.id.slice(0, 8) + " (" + shell + ")",
-            ...(exec.agent ? { owner: exec.agent } : {}),
-            run: () => ({
-              cancel: () => { void session.handle.terminate().catch(() => { /* already dead */ }); },
-              done: session.handle.done,
-              readOutput: () => registry.read(session.id).delta
-            })
-          });
+          let jobId: string | undefined;
+          if (jobs !== undefined) {
+            try {
+              jobId = jobs.start({
+                kind: "terminal/session",
+                label: "terminal " + session.id.slice(0, 8) + " (" + shell + ")",
+                // owner is the SessionId string, never the agent object (F5).
+                ...(exec.agent?.id !== undefined ? { owner: exec.agent.id } : {}),
+                run: () => ({
+                  cancel: () => { void session.handle.terminate().catch(() => { /* already dead */ }); },
+                  done: session.handle.done,
+                  readOutput: () => registry.read(session.id).delta
+                })
+              });
+            } catch (e) {
+              // No orphan PTYs (spec T6): a session the registry will not track
+              // is a process nobody can close, so tear it down before rethrow.
+              await registry.close(session.id).catch(() => { /* already gone */ });
+              throw e;
+            }
+          }
           return { kind: "open", sessionId: session.id, ...(jobId !== undefined ? { jobId } : {}), pid: session.handle.pid, shell, output: session.buffer.snapshot() };
         }
         case "send": {

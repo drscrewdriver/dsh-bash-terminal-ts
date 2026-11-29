@@ -212,6 +212,10 @@ async function harness(options: { loopback?: boolean; unavailable?: string; swit
     settingsSurface: () => "page",
     writeConfig: async (path, value) => { writes.push({ path: [...path], value }); if (path.length === 1 && path[0] === "shimOfficialTerminal") shimState = value === true; },
     registry,
+    // The route-level confine is exercised through this seam: the default
+    // harness passes argv through (no sandbox composed), the dedicated block
+    // below injects a wrapping one.
+    confine: async (argv: string[]) => ({ argv }),
     cwdFor: () => "E:\\work",
     unavailableReason: () => options.unavailable ?? "ok",
     isLoopback: (request) => (request.socket?.remoteAddress ?? "") === "127.0.0.1",
