@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0-rc.3 (2026-11-29)
+
+**沙箱修正 N2：文案/可选注入 + 回归测试群（计划 Phase 4-5）。**
+
+- `inject` 去掉 `sandbox`/`sandboxPolicy` 硬依赖（task_20），改经 `ctx.get()` 读取；无沙箱组合下插件仍加载、工具可用，如实上报 `unconfined`。
+- `toolDescription` 第 3 段按后端渲染真实隔离状态（task_21）：Cygwin 系写首次同意 + `*-unconfined-consented`；WSL 写 VM 自身隔离；powershell/cmd/niu 写真 confine + denial fail-closed。
+- system prompt 段同步按后端分化（task_22），废弃 blanket “honors the DSH sandbox” 说法；niu 归 confine 并清除旧 “run unconfined” 表述（task_23）。
+- 回归测试群（task_24-29）：confine mock 改 async；未 await 即红的 Promise 绊线；{mode}×{shell} 矩阵（含 consent 询问次数）；后台 denied 只追加一次 marker+hint；无沙箱组合省略 escalation 参数且 `escalation unavailable` 拒绝；terminal owner 为字符串；`jobs.start` 抛错后无孤儿 PTY；浏览器终端 confine 包裹/拒绝两用例。
+- `npm run build`（含 check-artifacts）+ `npm test` 8 入口全绿。
+
 ## 0.11.0-rc.2 (2026-11-29)
 
 **沙箱修正 N1：terminal / 浏览器终端补沙箱（计划 Phase 3）。**
