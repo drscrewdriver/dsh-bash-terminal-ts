@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0-rc.2 (2026-11-29)
+
+**沙箱修正 N1：terminal / 浏览器终端补沙箱（计划 Phase 3）。**
+
+- confine 入口抽为共享模块 `src/confine-spawn.ts`（含 `resolveCallPolicy`）：shell 工具、`terminal` 工具、浏览器终端三条路径共用同一分派，消除 F4 的旁路根因（边界被每条路径各写一遍）。
+- `terminal open`：`registry.open` 前先 `await confineSpawn(...)`（spec T5）；workspace-write 下交互式 PTY 要么被包裹、要么经同意、要么拒绝，不再是越界写盘后门；Cygwin 系同样走首次同意。
+- 孤儿 PTY（spec T6）：`jobs.start` 失败时先 `registry.close(session.id)` 再重抛，不再留下无人可关的会话。
+- `terminal` 后台登记的 `owner` 同步改为 `exec.agent.id` 字符串（F5）。
+- 浏览器终端（`webterminals`）：`UiBridgeDeps` 新增 `confine(argv, sessionId, shellId)`，`openAndReport` 在分配前调用；`mount.ts` 经 `ctx.get('agents')`/`ctx.get('sandboxPolicy')` 解析会话策略并注入同意通道；无沙箱组合如实直通。
+
 ## 0.11.0-rc.1 (2026-11-29)
 
 **沙箱/权限面修正 N0：shell 工具主路径（计划 `.agents/plans/dsh-bash-terminal-ts-sandbox-fix/` Phase 0-2）。**
