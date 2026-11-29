@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0-rc.1 (2026-11-29)
+
+**沙箱/权限面修正 N0：shell 工具主路径（计划 `.agents/plans/dsh-bash-terminal-ts-sandbox-fix/` Phase 0-2）。**
+
+- **崩溃修复（R1）**：宿主 `sandbox.confine()` 自 0.2.x 起为 async，插件类型面停留在同步导致受限模式下 100% `undefined is not iterable`。`src/dsh-types.ts` 契约对齐（confine 返 Promise、新增 `signal` 形参、`runnerFailureRules`、`resolve.mode` 覆盖），`confineSpawn` 改 async 并 `await`。
+- **统一 confine 入口（spec T2）**：danger-full-access / wsl / gitbash+msys2 / 其余走 confine 四分派；删除死分支 `payload`；`cmd`/`niu` 归入真隔离路径。
+- **Git Bash / MSYS2 知情同意（R2.2）**：新增 `src/sandbox-consent.ts`，受限模式首次使用弹一次审批（进程内 `sessionId:shell:mode` 记忆，不落盘），拒绝后明确报错指向 danger-full-access / powershell；`enforcement` 如实上报 `*-unconfined-consented`。
+- **owner 修复（F5）**：`jobs.start` 的 `owner` 从 Agent 对象改为 `exec.agent.id`（SessionId 字符串），终结 `JOB_OWNER_NOT_LIVE`。
+- **escalation 门控（R2.3）**：`sandbox`+`sandboxPolicy` 双在才广告 `sandbox_permissions`（宿主拒空 enum，无沙箱组合整体省略）；不满足时审批路径抛 `SANDBOX_ESCALATION_UNAVAILABLE`。
+- **后台拒绝可见（R2.4）**：后台 job 结算后扫 stderr，denial marker + hint 各追加一次；deny 判定改用宿主 `matchesSignature`（退出码非零 AND stderr 命中），局部 runner 故障按 `runnerFailureRules` 归类为 `SandboxUnavailableError`。
+- 版本线说明：放弃 0.10.1（其 rc.2 已含 feature，且本轮含行为变更），改走 0.11.0；`latest` 保持 0.10.0 直到转正。
+
 ## 0.10.1-rc.2 (2026-11-29)
 
 **第 6 后端：cmd.exe。**
