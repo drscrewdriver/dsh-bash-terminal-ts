@@ -32,7 +32,11 @@ export const CYGWIN_SHELLS: ReadonlySet<string> = new Set(["gitbash", "msys2"]);
  * honestly as unconfined instead of throwing (spec R3: 无沙箱组合工具仍可用).
  */
 export function resolveCallPolicy(ctx: BashTerminalContext, exec: ToolRunContext): SandboxPolicy {
-  const seam = (ctx.sandboxPolicy ?? ctx.get("sandboxPolicy")) as SandboxPolicySeam | undefined;
+  // ONLY ctx.get: an injected property that was declared away is a HARD TRAP on
+  // the real cordis ctx ("cannot get property sandboxPolicy without inject",
+  // measured live on 0.2.2-rc.5) — a direct ctx.sandboxPolicy read must never
+  // come back, not even as an ?? fallback.
+  const seam = ctx.get("sandboxPolicy") as SandboxPolicySeam | undefined;
   if (seam === undefined || typeof seam.resolve !== "function") {
     return { mode: "danger-full-access" };
   }
@@ -75,7 +79,7 @@ export async function confineSpawn(
     await consent(shell, policy);
     return { argv, sandbox: { mode: policy.mode, enforcement: `${shell}-unconfined-consented` } };
   }
-  const seam = (ctx.sandbox ?? ctx.get("sandbox")) as SandboxSeam | undefined;
+  const seam = ctx.get("sandbox") as SandboxSeam | undefined;
   if (seam === undefined || typeof seam.confine !== "function") {
     throw new SandboxUnavailableError(policy.mode, `shell backend ${JSON.stringify(shell)} needs a sandbox provider, but none is composed`);
   }

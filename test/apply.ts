@@ -343,6 +343,54 @@ for (const [shell, mode, want] of matrix) {
   userDefaultShell = "powershell";
 }
 
+// task_28b (live-found defect): the real cordis ctx THROWS on any read of an
+// undeclared injected property (`cannot get property "sandboxPolicy" without
+// inject`, measured on 0.2.2-rc.5 headless). A services-present-but-
+// properties-trapped ctx must still confine correctly: only ctx.get may be
+// used by the confine path.
+{
+  registered = null;
+  const seamCtx = {
+    logger: { info: () => {} },
+    systemPrompt: { section: () => {} },
+    tools: { register: (t: ToolDefinition) => { registered = t; } },
+    on: () => {},
+    shellEnv: { collect: () => ({}) },
+    effect: () => () => {},
+    inject: () => {},
+    subprocess: {
+      spawn: (spec: SubprocessSpawnSpec) => {
+        spawnCalls.push(spec);
+        return {
+          collected: {
+            stdout: { readFrom: () => ({ text: "", lossy: false, nextOffset: 0 }) },
+            stderr: { readFrom: () => ({ text: "", lossy: false, nextOffset: 0 }) }
+          },
+          done: Promise.resolve({ exitCode: 0, signal: null }),
+          terminate: () => {}
+        };
+      }
+    },
+    get: (key: string) =>
+      key === "sandboxPolicy" ? { resolve: () => ({ mode: "workspace-write", sessionId: "s-trap" }) }
+        : key === "sandbox" ? { confine: async (argv: string[]) => ({ argv: ["sandbox-runner", "--", ...argv], enforcement: "full" }) }
+        : undefined
+  } as Record<string, unknown>;
+  for (const trapped of ["sandbox", "sandboxPolicy"]) {
+    Object.defineProperty(seamCtx, trapped, {
+      get() { throw new Error(`cannot get property ${JSON.stringify(trapped)} without inject`); },
+      configurable: true
+    });
+  }
+  apply(seamCtx as never, { defaultShell: "powershell" } as never);
+  const regTrap = registered as unknown as ToolDefinition;
+  spawnCalls.length = 0;
+  const trapResult = await regTrap.execute({ command: "x", description: "t" }, exec) as ForegroundResult;
+  assert.strictEqual(spawnCalls[0].argv[0], "sandbox-runner", "confine reached via ctx.get despite trapped properties");
+  assert.strictEqual(trapResult.sandbox?.enforcement, "full");
+  userDefaultShell = "powershell";
+}
+
 // ---- system-prompt/assemble: description re-renders with the user's shell ----
 
 assert.ok(assembleHandler, "assemble waterfall listener registered");
