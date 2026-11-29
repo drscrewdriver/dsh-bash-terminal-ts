@@ -248,19 +248,18 @@ powershell -ExecutionPolicy Bypass -File install.ps1 uninstall
 
 ## 沙箱（官方机制对接）
 
-`shell` 工具走 DSH 官方沙箱接缝（`ctx.sandboxPolicy` + `ctx.sandbox`）：
+`shell` 工具经 `ctx.get("sandboxPolicy")` / `ctx.get("sandbox")` 走 DSH 官方沙箱接缝（0.11.0 起不再硬依赖注入，无沙箱组合仍加载并如实上报）：
 
-- 每次调用解析当前沙箱策略；`danger-full-access` 会话直接执行（不包装）。
-- PowerShell 后端经 `ctx.sandbox.confine` 包装 argv —— 与官方 executor 相同的 **fail-closed** 语义：请求受限模式但无可用后端时抛 `SandboxUnavailableError`，拒绝裸跑。
-- Git Bash 后端不包装：DSH 的 Windows ACL 受限令牌 runner 与 Cygwin/MSYS2 不兼容（bash 启动即因 `CreateFileMapping` Win32 error 5 终止），因此 Git Bash 在受限模式下也不经沙箱包装；结果报告 `enforcement: gitbash-unconfined`。
-- MSYS2 后端同样不包装（同一 Cygwin/MSYS2 运行时不兼容）；结果报告 `enforcement: msys2-unconfined`。
-- WSL 后端不包装：WSL 独立 Linux 虚拟机本身就是隔离（结果报告 `enforcement: wsl-isolation`）。
-- 受限模式下被沙箱拒绝时，结果携带官方标记 `[sandbox: file access denied under <mode> mode]` 与同轮升级提示；模型可凭 `sandbox_permissions` + `justification` 发起一次升级（经 `ctx.approval` 用户审批），与官方 bash/pwsh 工具完全一致。
-- 注意：DSH 的 Windows ACL runner 可用时，PowerShell 的受限模式会经它包装；Git Bash 与 MSYS2 因 Cygwin/MSYS2 不兼容而保持不包装。
+- 每次调用解析当前沙箱策略；`danger-full-access` 会话直接执行（不包装，报 `enforcement: unconfined`）。
+- PowerShell / cmd / niu 后端经 `await ctx.sandbox.confine(argv, policy, signal)` 包装 argv —— 与官方 executor 相同的 **fail-closed** 语义：请求受限模式但无可用沙箱后端时抛 `SandboxUnavailableError`，拒绝裸跑。
+- **Git Bash / MSYS2 首次使用需知情同意（0.11.0 行为变更）**：DSH 的 Windows ACL 受限令牌 runner 与 Cygwin/MSYS2 不兼容（bash 启动即因 `CreateFileMapping` Win32 error 5 终止），因此受限模式下**每个会话首次**命令会弹一次审批（经 `ctx.approval`，进程内记忆、不落盘）；同意后结果报 `enforcement: <shell>-unconfined-consented`，拒绝则命令阻断并提示改用 danger-full-access 或 PowerShell。**不再静默放行。**
+- WSL 后端不包装：WSL 独立 Linux 虚拟机本身就是隔离（结果报 `enforcement: wsl-isolation`）。
+- 受限模式下被沙箱拒绝时，结果携带官方标记 `[sandbox: file access denied under <mode> mode]` 与同轮升级提示；模型可凭 `sandbox_permissions` + `justification` 发起一次升级（经 `ctx.approval` 用户审批）。无沙箱提供者的组合下 schema 不出现 `sandbox_permissions`（整体省略，而非空 enum）。
+- `terminal` 工具与浏览器终端（底部 dock）现在同样走 confine 入口（0.11.0 修复），不再是受限模式下的越界写盘后门。
 
 ## ⚠️ 安全说明
 
-`shell` 工具在受限模式下：PowerShell 会经 `ctx.sandbox.confine` 包装（fail-closed）；Git Bash 与 MSYS2 因 Cygwin/MSYS2 与 Windows ACL 受限令牌不兼容而**不包装**（与 dsh 进程同权限）；WSL 因独立 Linux VM 不包装。它是**额外的多终端入口**，不享受官方 `pwsh` 工具的 ConstrainedLanguage 限制。DSH 的文件操作工具（read/write/edit）仍受文件沙箱约束。仅在你信任的会话中使用；需要受沙箱保护的 PowerShell 时请继续使用官方 `pwsh` 工具。
+`shell` 工具在受限模式下：PowerShell / cmd / niu 经 `ctx.sandbox.confine` 包装（fail-closed）；Git Bash 与 MSYS2 因 Cygwin/MSYS2 与 Windows ACL 受限令牌不兼容，改为**首次知情同意**后运行（同意后与 dsh 进程同权限，拒绝则阻断）；WSL 因独立 Linux VM 不包装。它是**额外的多终端入口**，不享受官方 `pwsh` 工具的 ConstrainedLanguage 限制。DSH 的文件操作工具（read/write/edit）仍受文件沙箱约束。仅在你信任的会话中使用；需要受沙箱保护的 PowerShell 时请继续使用官方 `pwsh` 工具。
 
 ## 终端历史回顾
 
