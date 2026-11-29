@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.10.1-rc.2 (2026-11-29)
+
+**第 6 后端：cmd.exe。**
+
+- `cmd` 进入 `ShellId`/探测/`uiArgv`/`terminalArgv`/catalog/i18n 全链路：`cmd /C <command>`，批处理语义，环境变量 `%NAME%` 形式；仅内置命令与 PATH 可执行文件。10 语词条同步。
+- 归属 `feat(shell)` 提交 `90dd126`；发布提交 `e2bd3a7`。
+
+## 0.10.1-rc.1 (2026-11-29)
+
+**多 shell 注册进右侧边栏。**
+
+- 移除 `bottomOnly`：多 shell 子标签面板同时在右侧边栏注册（`d9f8ecd`），不再只挂底部 dock。
+- `test` 的 `bottomOnly` 断言随之更新（`5950193`）。
+
+## 0.10.0 (2026-11-29)
+
+**浏览器终端：单控制器多槽位子标签。**
+
+- 多槽位子标签栏：1 个终端控制器 → N 个槽位（`e6c397d`），底部 dock 可同时开多个 shell 终端并按 tab 切换。
+- 稳定 `slotKey` 修复（`e0ccfff`，随 `f36ae60` rc.2 出）：React 重挂载不再杀掉 xterm，切 tab 不丢会话。
+- 正式发布 `bec4535`。
+
 ## 0.9.8 (2026-11-29) — API 冻结
 
 **R2 体验收尾，计划终态。**
