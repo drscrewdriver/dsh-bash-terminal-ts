@@ -7947,28 +7947,40 @@ function pickLang() {
   }
   return STAR_COPY.en;
 }
-var STAR_VERSION = "0.9.5";
+var STAR_VERSION = "0.11.1-rc.1";
 var STAR_FOOT_COPY = {
-  zh: { ask: "\u89C9\u5F97\u597D\u7528\uFF1F", star: "\u53BB GitHub \u70B9\u4E2A Star", issue: "\u53CD\u9988\u5EFA\u8BAE / \u63D0 issue" },
-  en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue" },
-  ja: { ask: "\u304A\u5F79\u306B\u7ACB\u3063\u3066\u3044\u307E\u3059\u304B\uFF1F", star: "GitHub \u3067\u30B9\u30BF\u30FC", issue: "\u3054\u610F\u898B\u30FB\u4E0D\u5177\u5408\u5831\u544A" },
-  ko: { ask: "\uC720\uC6A9\uD55C\uAC00\uC694?", star: "GitHub \uC5D0\uC11C \uC2A4\uD0C0", issue: "\uD53C\uB4DC\uBC31 / \uC774\uC288 \uC5F4\uAE30" },
-  fr: { ask: "Utile ?", star: "Une \xE9toile sur GitHub", issue: "Retour / ouvrir un ticket" },
-  de: { ask: "Hilfreich?", star: "Stern auf GitHub", issue: "Feedback / Issue \xF6ffnen" },
-  it: { ask: "Ti \xE8 utile?", star: "Stella su GitHub", issue: "Feedback / apri una issue" },
-  ru: { ask: "\u041F\u043E\u043B\u0435\u0437\u043D\u043E?", star: "\u0417\u0432\u0435\u0437\u0434\u0430 \u043D\u0430 GitHub", issue: "\u041E\u0442\u0437\u044B\u0432 / \u043E\u0442\u043A\u0440\u044B\u0442\u044C issue" },
-  es: { ask: "\xBFTe resulta \xFAtil?", star: "Danos una estrella", issue: "Sugerencias / abrir issue" },
-  pt: { ask: "Achou \xFAtil?", star: "D\xEA uma estrela no GitHub", issue: "Feedback / abrir uma issue" }
+  zh: { ask: "\u89C9\u5F97\u597D\u7528\uFF1F", star: "\u53BB GitHub \u70B9\u4E2A Star", issue: "\u53CD\u9988\u5EFA\u8BAE / \u63D0 issue", support: "\u6211\u5DF2\u652F\u6301" },
+  en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue", support: "Supported, thanks" },
+  ja: { ask: "\u304A\u5F79\u306B\u7ACB\u3063\u3066\u3044\u307E\u3059\u304B\uFF1F", star: "GitHub \u3067\u30B9\u30BF\u30FC", issue: "\u3054\u610F\u898B\u30FB\u4E0D\u5177\u5408\u5831\u544A", support: "\u30B5\u30DD\u30FC\u30C8\u3057\u307E\u3057\u305F" },
+  ko: { ask: "\uC720\uC6A9\uD55C\uAC00\uC694?", star: "GitHub \uC5D0\uC11C \uC2A4\uD0C0", issue: "\uD53C\uB4DC\uBC31 / \uC774\uC288 \uC5F4\uAE30", support: "\uC9C0\uC6D0\uD588\uC2B5\uB2C8\uB2E4" },
+  fr: { ask: "Utile ?", star: "Une \xE9toile sur GitHub", issue: "Retour / ouvrir un ticket", support: "D\xE9j\xE0 soutenu" },
+  de: { ask: "Hilfreich?", star: "Stern auf GitHub", issue: "Feedback / Issue \xF6ffnen", support: "Unterst\xFCtzt, danke" },
+  it: { ask: "Ti \xE8 utile?", star: "Stella su GitHub", issue: "Feedback / apri una issue", support: "Ho gi\xE0 supportato" },
+  ru: { ask: "\u041F\u043E\u043B\u0435\u0437\u043D\u043E?", star: "\u0417\u0432\u0435\u0437\u0434\u0430 \u043D\u0430 GitHub", issue: "\u041E\u0442\u0437\u044B\u0432 / \u043E\u0442\u043A\u0440\u044B\u0442\u044C issue", support: "\u0423\u0436\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0430\u043B" },
+  es: { ask: "\xBFTe resulta \xFAtil?", star: "Danos una estrella", issue: "Sugerencias / abrir issue", support: "Ya lo apoy\xE9" },
+  pt: { ask: "Achou \xFAtil?", star: "D\xEA uma estrela no GitHub", issue: "Feedback / abrir uma issue", support: "J\xE1 apoiei" }
 };
 var STAR_FOOT_STYLE_ID = "dsh-star-foot-style";
 var STAR_FOOT_STYLE = [
-  ".dsh-star-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;",
+  ".dsh-star-foot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;",
   "font-size:12px;line-height:1.6;color:inherit;opacity:.72;margin-top:10px}",
   ".dsh-star-foot:hover{opacity:1}",
+  ".dsh-star-foot-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}",
   ".dsh-star-foot .dsh-star-ver{opacity:.6;font-variant-numeric:tabular-nums}",
   ".dsh-star-foot .dsh-star-dot{opacity:.4}",
+  ".dsh-star-foot .dsh-star-ask{opacity:.8;font-weight:400}",
+  // v3 冻结样式：无描边胶囊——⭐ / 💬 是普通链接（下划线），「我已支持」是文字按钮。
   ".dsh-star-foot a{color:inherit;text-decoration:none}",
-  ".dsh-star-foot a:hover{text-decoration:underline}"
+  ".dsh-star-foot a:hover{text-decoration:underline}",
+  ".dsh-star-foot .dsh-star-support{appearance:none;border:0;background:none;padding:0;",
+  "margin:0;font:inherit;line-height:inherit;color:inherit;cursor:pointer;opacity:.72;",
+  "text-decoration:underline;text-underline-offset:2px}",
+  ".dsh-star-foot .dsh-star-support:hover{opacity:1}",
+  ".dsh-star-foot-collapsed{display:flex;align-items:center;gap:8px;flex-wrap:wrap;",
+  "font-size:12px;line-height:1.6;color:inherit;opacity:.72;margin-top:10px}",
+  ".dsh-star-foot-collapsed .dsh-star-row{display:inline-flex;align-items:center;gap:7px;",
+  "color:inherit;text-decoration:none}",
+  ".dsh-star-foot-collapsed a{color:inherit;text-decoration:none}"
 ].join("");
 function starLang() {
   const tag = typeof document !== "undefined" && document.documentElement.lang || "";
@@ -7976,21 +7988,26 @@ function starLang() {
   for (const cand of STAR_LANGS) if (low.startsWith(cand)) return cand;
   return "en";
 }
-var STAR_DISMISS_KEY = "dsh.star." + STAR_NS + ".v2.dismissed";
+var STAR_SUPPORT_KEY = "dsh.star." + STAR_NS + ".v3.supported";
+var STAR_DISMISS_KEY_V2 = "dsh.star." + STAR_NS + ".v2.dismissed";
 var STAR_DISMISS_KEY_V1 = "dsh.star." + STAR_NS + ".dismissed";
-function starDismissed() {
+function starSupported() {
   try {
-    if (localStorage.getItem(STAR_DISMISS_KEY_V1) !== null) {
-      localStorage.removeItem(STAR_DISMISS_KEY_V1);
-    }
-    return localStorage.getItem(STAR_DISMISS_KEY) === "1";
+    return localStorage.getItem(STAR_SUPPORT_KEY) === "1";
   } catch {
     return false;
   }
 }
-function starDismiss() {
+function cleanLegacyStarKeys() {
   try {
-    localStorage.setItem(STAR_DISMISS_KEY, "1");
+    if (localStorage.getItem(STAR_DISMISS_KEY_V2) !== null) localStorage.removeItem(STAR_DISMISS_KEY_V2);
+    if (localStorage.getItem(STAR_DISMISS_KEY_V1) !== null) localStorage.removeItem(STAR_DISMISS_KEY_V1);
+  } catch {
+  }
+}
+function starSupport() {
+  try {
+    localStorage.setItem(STAR_SUPPORT_KEY, "1");
   } catch {
   }
 }
@@ -8019,34 +8036,47 @@ function footDot(d) {
   dot.textContent = "\xB7";
   return dot;
 }
+function collapsedFoot(neutral, d, issuesUrl) {
+  const box = d.createElement("div");
+  box.className = "dsh-star-foot-collapsed";
+  neutral.className = "dsh-star-row";
+  box.appendChild(neutral);
+  box.appendChild(footItem(d, "a", "\u{1F4AC} " + (STAR_FOOT_COPY[starLang()] ?? STAR_FOOT_COPY.en).issue, issuesUrl));
+  return box;
+}
 function extendedStarRow(neutral, d) {
   if (STAR_VARIANT !== "S") return null;
-  if (starDismissed()) return null;
-  injectFootStyle(d);
+  cleanLegacyStarKeys();
   const copy = STAR_FOOT_COPY[starLang()] ?? STAR_FOOT_COPY.en;
   const issuesUrl = REPO_URL.replace(/\/+$/, "") + "/issues/new";
+  if (starSupported()) return collapsedFoot(neutral, d, issuesUrl);
+  injectFootStyle(d);
   const row = d.createElement("div");
   row.className = "dsh-star-foot";
+  const line1 = d.createElement("div");
+  line1.className = "dsh-star-foot-line";
   const ver = d.createElement("span");
   ver.className = "dsh-star-ver";
   ver.textContent = "v" + STAR_VERSION;
-  row.appendChild(ver);
-  row.appendChild(footDot(d));
-  row.appendChild(footItem(d, "span", copy.ask));
-  const star = footItem(d, "a", "\u2B50 " + copy.star, REPO_URL);
-  const issue = footItem(d, "a", "\u{1F4AC} " + copy.issue, issuesUrl);
-  row.appendChild(star);
-  row.appendChild(footDot(d));
-  row.appendChild(issue);
-  const collapse = () => {
-    starDismiss();
-    if (row.parentNode) {
-      neutral.className = "dsh-star-row";
-      row.parentNode.replaceChild(neutral, row);
-    }
-  };
-  star.addEventListener("click", collapse);
-  issue.addEventListener("click", collapse);
+  line1.appendChild(ver);
+  line1.appendChild(footDot(d));
+  line1.appendChild(footItem(d, "span", copy.ask));
+  line1.appendChild(footItem(d, "a", "\u2B50 " + copy.star, REPO_URL));
+  line1.appendChild(footDot(d));
+  const support = d.createElement("button");
+  support.type = "button";
+  support.className = "dsh-star-support";
+  support.textContent = copy.support;
+  support.addEventListener("click", function() {
+    starSupport();
+    if (row.parentNode) row.parentNode.replaceChild(collapsedFoot(neutral, d, issuesUrl), row);
+  });
+  line1.appendChild(support);
+  const line2 = d.createElement("div");
+  line2.className = "dsh-star-foot-line";
+  line2.appendChild(footItem(d, "a", "\u{1F4AC} " + copy.issue, issuesUrl));
+  row.appendChild(line1);
+  row.appendChild(line2);
   return row;
 }
 function mountStarRow(doc) {
