@@ -7947,7 +7947,7 @@ function pickLang() {
   }
   return STAR_COPY.en;
 }
-var STAR_VERSION = "0.11.3-rc.0";
+var STAR_VERSION = "0.11.3";
 var STAR_FOOT_COPY = {
   zh: { ask: "\u89C9\u5F97\u597D\u7528\uFF1F", star: "\u53BB GitHub \u70B9\u4E2A Star", issue: "\u53CD\u9988\u5EFA\u8BAE / \u63D0 issue", support: "\u6211\u5DF2\u652F\u6301" },
   en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue", support: "Supported, thanks" },
