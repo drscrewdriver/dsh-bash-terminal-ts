@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.3-rc.0 (2026-12-06)
+
+> 预发布：内容与后续正式版一致，先行验证侧栏引导卡面。
+
+**修复：侧栏引导页的「终端（多 shell）」卡片没有图标。**
+
+- 根因：宿主引导卡直接消费 better-sidebar descriptor 的 `icon` 字段，契约里缺这个字段就画占位方块（`ui-sidebar-right/src/client/tab-registry.ts` 的 `SidebarRightGuideEntry.icon`）。本插件 0.10.1 起把页签同时挂进右栏，但 descriptor 一直只写了 title/description/order/available/component。
+- 修复：补 `icon: (size) => <TerminalTabIcon size={size || 16} />`。字形是内联 SVG（24 viewBox、单线、currentColor），与同屏其它卡同一视觉重量；刻意不引宿主 primitives——那三包在 0.2.3-alpha.3 转成 `<package>/client` 子路径（从包根 import 值运行期为 undefined），而本插件仍服务的 0.1.x 线上根本没有它。
+- 尺寸走宿主请求：better-sidebar 的 `descriptorIcon` 会把 `props.size` 传进来，写死 16 在大卡位上会糊。
+- `bottomOnly` 保持缺席（右栏 + 底部两处都要有），`single`/`available`/`order` 一律不动。
+- 验证：`npm run build`（含 check-artifacts）+ `npm test` 全绿；test/client.ts 新增三条断言（icon 是函数、按请求尺寸出图、aria-hidden）。
+
 ## 0.11.0 (2026-11-29)
 
 **沙箱/权限面修正转正（计划 dsh-bash-terminal-ts-sandbox-fix，N0→N5 五个版本节点：0.11.0-rc.1 → rc.2 → rc.3 → rc.4 → 0.11.0；应急位 rc.5 经 0.2.2-rc.5 实机矩阵验证无新缺陷，未启用、不占号）。**

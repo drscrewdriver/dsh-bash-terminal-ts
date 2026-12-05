@@ -456,6 +456,26 @@ function ShellDockSection() {
   );
 }
 
+/**
+ * The guide-card glyph for this plugin's multi-shell tab: a 24-viewBox single-weight
+ * line icon in currentColor, matching the sibling cards on the same page.
+ *
+ * Why inline SVG instead of the host's primitives: those three UI packages became
+ * `<package>/client` subpath bundles at 0.2.3-alpha.3 (a root value import yields
+ * undefined at runtime) and simply do not exist on the 0.1.x lines this plugin still
+ * serves. An inline glyph has no generation to break.
+ */
+function TerminalTabIcon(props: { size?: number }) {
+  const s = props.size || 16;
+  return (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2.2" />
+      <path d="M7 10l2.5 2L7 14" />
+      <path d="M12.5 14.5H16" />
+    </svg>
+  );
+}
+
 /** dsh-better-sidebar's extension service - optional, because that plugin may be absent. */
 interface BetterSidebarService {
   registerTab(descriptor: Record<string, unknown>): () => void;
@@ -694,6 +714,11 @@ export function apply(ctx: ClientContext): void {
           id: "dsh-bash-terminal-ts:multi",
           title: () => translate("tab.title"),
           description: () => translate("tab.description"),
+          // Guide-card glyph: the host's contract draws a placeholder cube when a
+          // descriptor ships no icon (the 0.11.2 field: "终端（多 shell）" sat
+          // iconless next to every other card). Size comes from the host -
+          // better-sidebar's descriptorIcon forwards props.size.
+          icon: (size: number) => <TerminalTabIcon size={size || 16} />,
           // 0.10.1: registers in BOTH the bottom dock and the right sidebar.
           // (Old `bottomOnly: true` suppressed the sidebar capsule; the user
           // wants multi-shell slots reachable from the right panel too.)

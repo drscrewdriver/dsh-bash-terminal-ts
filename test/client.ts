@@ -285,6 +285,19 @@ assert.strictEqual(pluginCard.Component, Component, "and renders the same compon
   assert.strictEqual(typeof descriptor.title, "function", "title follows the active locale");
   assert.ok(typeof descriptor.title === "function" && String(descriptor.title()).length > 0, "and is not empty");
   assert.strictEqual(typeof descriptor.description, "function", "the + menu shows a real description");
+  // 引导页卡图标：宿主契约里 descriptor 没有 icon 就画占位方块（0.11.2 现场）。
+  assert.strictEqual(typeof descriptor.icon, "function", "the guide card draws a glyph, not the host's placeholder cube");
+  {
+    // 构建后的 client 走 jsx-runtime，element 的 props 在测试侧直接读不可靠；
+    // 渲染成 HTML 才是宿主真正会画出来的东西，判据也就与运行时一致。
+    const icon = descriptor.icon as (size: number) => unknown;
+    const server = loadShared("react-dom/server") as ReactDomServerLike;
+    const markup = server.renderToString(icon(18));
+    assert.ok(markup.startsWith("<svg") || markup.includes("<svg"), "icon renders an inline svg: " + markup.slice(0, 60));
+    assert.ok(markup.includes('width="18"'), "and honours the size the host asks for");
+    assert.ok(markup.includes("currentColor"), "the glyph is currentColor, so it follows the card text colour");
+    assert.ok(markup.includes('aria-hidden="true"'), "decorative glyph stays out of the a11y tree");
+  }
   assert.strictEqual(typeof descriptor.component, "function", "a component is provided");
   assert.strictEqual(typeof descriptor.available, "function", "with an availability predicate");
 }
