@@ -1,3 +1,7 @@
+## 0.11.4-rc.1 (2026-12-07)
+
+**预发布：版本字面量门禁落地 —— STAR_VERSION 页脚此前停在 0.11.3，与 package.json 0.11.4-rc.0 漂移；本次同步并纳入集中门禁 `_tools/star-row/version-guard.mjs`。**
+
 # Changelog
 
 ## 0.11.4-rc.0 (2026-12-07)
