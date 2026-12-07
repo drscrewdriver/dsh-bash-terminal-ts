@@ -1,3 +1,10 @@
+## 0.11.4 (2026-12-07)
+
+> 预发布 `0.11.4-rc.2` 同内容转正式（构建与全量测试通过、CI 绿、`npm pack` 解包后文件结构核对通过），此为其正式版。内容见下方 rc.2 节。
+
+- 首个 PTC / `run_code` 形态的可分发预设模板 `standard-ptc-niu` 随正式版发布（opt-in 点名安装，`--all` 仍只装 stable 模板）。
+- 版本字面量单源化钩子（`prebuild`/`prepack` → `scripts/star-version.mjs`）继续生效，正式版 STAR_VERSION 与 `package.json` 一致。
+
 ## 0.11.4-rc.2 (2026-12-07)
 
 > 预发布：PTC 模板首次以插件分发形态发布，走 rc 线验收；内容确认后同内容转 0.11.4 正式。
