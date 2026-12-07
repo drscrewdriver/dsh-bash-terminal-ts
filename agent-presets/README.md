@@ -52,7 +52,10 @@ WSL 的理由，真 Linux bash 优先级更高」。这与本插件的机制锚�
 | `%%pythonPath%%` | Windows Python 解释器路径（bash 版模板用 `/c/...` 形态） | 该行整行删除 |
 | `%%winPythonWslPath%%` | Windows Python 在 WSL 内的挂载路径 | 该行整行删除 |
 
-（`{{model}}` / `{{cwd}}` 是 DSH 宿主的原生模板变量，不归安装脚本管。）
+（`{{model}}` / `{{provider}}` 是 DSH 宿主的原生模板变量，不归安装脚本管。
+**`{{cwd}}` 不是**——宿主自 `0.2.1-alpha.2` 起不再注册它（工作目录改由 runtime context
+注入），且插值是严格的：模板里只要剩一处，整条预设加载即抛
+`unknown prompt variable "{{cwd}}"`、面板显示「加载失败」。写模板时别用它。）
 
 ## 安装
 
