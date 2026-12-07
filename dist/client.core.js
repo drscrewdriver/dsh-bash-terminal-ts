@@ -6148,6 +6148,9 @@ var zh = {
   "shell.unavailable": "\u8BBE\u7F6E\u9762\u4E0D\u53EF\u7528\uFF1A\u5BBF\u4E3B\u914D\u7F6E\u6865\u672A\u54CD\u5E94\uFF08\u68C0\u67E5\u5BBF\u4E3B\u662F\u5426\u4E3A compat \u7248\uFF09",
   "dock.title": "\u5E95\u90E8\u7EC8\u7AEF",
   "dock.hint": "\u5F00\u5173\u540C\u65F6\u7EA6\u675F\u5E95\u90E8\u7EC8\u7AEF\u4E0E shell \u5DE5\u5177\u7684\u53EF\u9009\u540E\u7AEF\uFF08PowerShell \u4E3A\u4FDD\u5E95\uFF0C\u6052\u53EF\u9009\uFF09\uFF1B\u4E0D\u6539\u53D8\u5B98\u65B9\u53F3\u680F\u7EC8\u7AEF\u3002",
+  "presets.title": "\u9884\u8BBE\u6A21\u677F\uFF08\u5355\u72EC\u5B89\u88C5\uFF09",
+  "presets.hint": "\u88C5\u63D2\u4EF6\u4E0D\u7B49\u4E8E\u88C5\u9884\u8BBE\uFF1A\u6A21\u677F\u8981\u53E6\u5916\u88C5\u3001\u6309\u4F1A\u8BDD\u9009\u5B9A\uFF0C\u4E14\u9ED8\u8BA4\u7EC8\u7AEF\u5FC5\u987B\u4E0E\u9884\u8BBE\u7684 shell \u4E00\u81F4\u30020.1.7+ \u5BBF\u4E3B\u4ECE cordis.patch.yml \u7684\u58F0\u660E\u6CE8\u518C\u9884\u8BBE\uFF0C\u88C5\u5B8C\u8DD1\u4E00\u6B21 dsh-preset-doctor \u8FC1\u79FB\uFF0C\u5426\u5219\u9884\u8BBE\u4E0D\u4F1A\u51FA\u73B0\u3002",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "\u53EF\u7528",
   "dock.state.notInstalled": "\u672A\u63A2\u6D4B\u5230",
   "dock.state.wslPreferred": "\u5DF2\u68C0\u6D4B\u5230 WSL \u53D1\u884C\u7248\uFF08\u4F18\u5148\u7528 WSL bash\uFF09",
@@ -6202,6 +6205,9 @@ var en = {
   "shell.unavailable": "Settings unavailable: the host config bridge did not respond (is the host a compat build?)",
   "dock.title": "Bottom terminal",
   "dock.hint": "These switches gate both the bottom dock terminal and the shell tool's selectable backends (PowerShell is the floor and always available). The official right-hand terminal is untouched.",
+  "presets.title": "Preset templates (installed separately)",
+  "presets.hint": "Installing the plugin does not install a preset: templates are installed apart, chosen per session, and the default terminal must be the same shell the preset anchors. 0.1.7+ registers presets from cordis.patch.yml declarations, so run dsh-preset-doctor once after installing or the preset never appears.",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "Available",
   "dock.state.notInstalled": "Not found",
   "dock.state.wslPreferred": "WSL distro detected (WSL bash preferred)",
@@ -6256,6 +6262,9 @@ var ja = {
   "shell.unavailable": "\u8A2D\u5B9A\u9762\u3092\u5229\u7528\u3067\u304D\u307E\u305B\u3093\uFF1A\u30DB\u30B9\u30C8\u306E\u8A2D\u5B9A\u30D6\u30EA\u30C3\u30B8\u304C\u5FDC\u7B54\u3057\u307E\u305B\u3093\uFF08compat \u30D3\u30EB\u30C9\u3067\u3059\u304B\uFF1F\uFF09",
   "dock.title": "\u4E0B\u90E8\u30BF\u30FC\u30DF\u30CA\u30EB",
   "dock.hint": "\u3053\u306E\u30B9\u30A4\u30C3\u30C1\u306F\u4E0B\u90E8\u30C9\u30C3\u30AF\u306E\u30BF\u30FC\u30DF\u30CA\u30EB\u3068 shell \u30C4\u30FC\u30EB\u306E\u9078\u629E\u53EF\u80FD\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u306E\u4E21\u65B9\u306B\u5F71\u97FF\u3057\u307E\u3059\uFF08PowerShell \u306F\u6700\u7D42\u4EE3\u66FF\u306E\u305F\u3081\u5E38\u306B\u9078\u629E\u53EF\uFF09\u3002\u516C\u5F0F\u306E\u53F3\u5074\u30BF\u30FC\u30DF\u30CA\u30EB\u306F\u5909\u66F4\u3055\u308C\u307E\u305B\u3093\u3002",
+  "presets.title": "\u30D7\u30EA\u30BB\u30C3\u30C8\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\uFF08\u5225\u9014\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\uFF09",
+  "presets.hint": "\u30D7\u30E9\u30B0\u30A4\u30F3\u306E\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u306F\u30D7\u30EA\u30BB\u30C3\u30C8\u306E\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u306F\u5225\u9014\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3057\u3066\u30BB\u30C3\u30B7\u30E7\u30F3\u3054\u3068\u306B\u9078\u629E\u3057\u3001\u65E2\u5B9A\u30BF\u30FC\u30DF\u30CA\u30EB\u306F\u30D7\u30EA\u30BB\u30C3\u30C8\u304C\u56FA\u5B9A\u3059\u308B\u30B7\u30A7\u30EB\u3068\u540C\u3058\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u30020.1.7+ \u306E\u30DB\u30B9\u30C8\u306F cordis.patch.yml \u306E\u5BA3\u8A00\u304B\u3089\u30D7\u30EA\u30BB\u30C3\u30C8\u3092\u767B\u9332\u3059\u308B\u305F\u3081\u3001\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u5F8C\u306B dsh-preset-doctor \u3092\u4E00\u5EA6\u5B9F\u884C\u3057\u3066\u79FB\u884C\u3057\u306A\u3044\u3068\u30D7\u30EA\u30BB\u30C3\u30C8\u306F\u73FE\u308C\u307E\u305B\u3093\u3002",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "\u5229\u7528\u53EF",
   "dock.state.notInstalled": "\u898B\u3064\u304B\u308A\u307E\u305B\u3093",
   "dock.state.wslPreferred": "WSL \u30C7\u30A3\u30B9\u30C8\u30EA\u691C\u51FA\u6E08\u307F\uFF08WSL bash \u512A\u5148\uFF09",
@@ -6310,6 +6319,9 @@ var ko = {
   "shell.unavailable": "\uC124\uC815\uBA74\uC744 \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4: \uD638\uC2A4\uD2B8 \uC124\uC815 \uBE0C\uB9AC\uC9C0\uAC00 \uC751\uB2F5\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4 (compat \uBE4C\uB4DC\uC778\uAC00\uC694?)",
   "dock.title": "\uD558\uB2E8 \uD130\uBBF8\uB110",
   "dock.hint": "\uC774 \uC2A4\uC704\uCE58\uB294 \uD558\uB2E8 \uB3C5 \uD130\uBBF8\uB110\uACFC shell \uB3C4\uAD6C\uC758 \uC120\uD0DD \uAC00\uB2A5 \uBC31\uC5D4\uB4DC \uBAA8\uB450\uC5D0 \uC601\uD5A5\uC744 \uC90D\uB2C8\uB2E4(PowerShell\uC740 \uD56D\uC0C1 \uC120\uD0DD \uAC00\uB2A5). \uACF5\uC2DD \uC624\uB978\uCABD \uD130\uBBF8\uB110\uC740 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "presets.title": "\uD504\uB9AC\uC14B \uD15C\uD50C\uB9BF(\uBCC4\uB3C4 \uC124\uCE58)",
+  "presets.hint": "\uD50C\uB7EC\uADF8\uC778 \uC124\uCE58\uAC00 \uD504\uB9AC\uC14B \uC124\uCE58\uB97C \uB73B\uD558\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4. \uD15C\uD50C\uB9BF\uC740 \uB530\uB85C \uC124\uCE58\uD574 \uC138\uC158\uB9C8\uB2E4 \uC120\uD0DD\uD558\uACE0, \uAE30\uBCF8 \uD130\uBBF8\uB110\uC740 \uD504\uB9AC\uC14B\uC774 \uACE0\uC815\uD55C \uC178\uACFC \uAC19\uC544\uC57C \uD569\uB2C8\uB2E4. 0.1.7+ \uD638\uC2A4\uD2B8\uB294 cordis.patch.yml \uC120\uC5B8\uC5D0\uC11C \uD504\uB9AC\uC14B\uC744 \uB4F1\uB85D\uD558\uBBC0\uB85C, \uC124\uCE58 \uD6C4 dsh-preset-doctor\uB97C \uD55C \uBC88 \uC2E4\uD589\uD574 \uB9C8\uC774\uADF8\uB808\uC774\uC158\uD558\uC9C0 \uC54A\uC73C\uBA74 \uD504\uB9AC\uC14B\uC774 \uB098\uD0C0\uB098\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "\uC0AC\uC6A9 \uAC00\uB2A5",
   "dock.state.notInstalled": "\uD0D0\uC9C0\uB418\uC9C0 \uC54A\uC74C",
   "dock.state.wslPreferred": "WSL \uBC30\uD3EC\uD310 \uAC10\uC9C0\uB428 (WSL bash \uC6B0\uC120)",
@@ -6364,6 +6376,9 @@ var fr = {
   "shell.unavailable": "Param\xE8tres indisponibles: le pont de configuration de l'h\xF4te n'a pas r\xE9pondu",
   "dock.title": "Terminal inf\xE9rieur",
   "dock.hint": "Ces interrupteurs r\xE9gissent \xE0 la fois le terminal du dock bas et les backends s\xE9lectionnables de l'outil shell (PowerShell reste toujours disponible). Le terminal officiel de droite reste inchang\xE9.",
+  "presets.title": "Mod\xE8les de preset (installation s\xE9par\xE9e)",
+  "presets.hint": "Installer le plugin n'installe pas de preset : les mod\xE8les s'installent \xE0 part et se choisissent par session, et le terminal par d\xE9faut doit \xEAtre le m\xEAme shell que celui du preset. Depuis 0.1.7 le host enregistre les presets depuis cordis.patch.yml : lancez dsh-preset-doctor une fois apr\xE8s l'installation, sinon le preset n'appara\xEEt jamais.",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "Disponible",
   "dock.state.notInstalled": "Non d\xE9tect\xE9",
   "dock.state.wslPreferred": "Distro WSL d\xE9tect\xE9e (bash WSL pr\xE9f\xE9r\xE9)",
@@ -6418,6 +6433,9 @@ var de = {
   "shell.unavailable": "Einstellungen nicht verf\xFCgbar: Die Konfigurationsbr\xFCcke des Hosts hat nicht geantwortet",
   "dock.title": "Unteres Terminal",
   "dock.hint": "Diese Schalter steuern sowohl das Terminal im unteren Dock als auch die w\xE4hlbaren Backends des shell-Werkzeugs (PowerShell bleibt immer verf\xFCgbar). Das offizielle rechte Terminal bleibt unber\xFChrt.",
+  "presets.title": "Preset-Vorlagen (separat installiert)",
+  "presets.hint": "Das Plugin zu installieren installiert kein Preset: Vorlagen werden separat installiert und pro Sitzung gew\xE4hlt, und das Standard-Terminal muss dieselbe Shell sein, die das Preset verankert. Ab 0.1.7 registriert der Host Presets aus cordis.patch.yml \u2013 lassen Sie nach der Installation einmal dsh-preset-doctor laufen, sonst erscheint das Preset nie.",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "Verf\xFCgbar",
   "dock.state.notInstalled": "Nicht gefunden",
   "dock.state.wslPreferred": "WSL-Distro erkannt (WSL bash bevorzugt)",
@@ -6472,6 +6490,9 @@ var it = {
   "shell.unavailable": "Impostazioni non disponibili: il bridge di configurazione dell'host non ha risposto",
   "dock.title": "Terminale inferiore",
   "dock.hint": "Questi interruttori controllano sia il terminale nella barra inferiore sia i backend selezionabili dello strumento shell (PowerShell resta sempre disponibile). Il terminale ufficiale a destra non cambia.",
+  "presets.title": "Modelli di preset (installazione separata)",
+  "presets.hint": "Installare il plugin non installa un preset: i modelli si installano a parte e si scelgono per sessione, e il terminale predefinito deve essere la stessa shell ancorata dal preset. Da 0.1.7 l'host registra i preset dalle dichiarazioni in cordis.patch.yml: esegui dsh-preset-doctor una volta dopo l'installazione, altrimenti il preset non compare.",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "Disponibile",
   "dock.state.notInstalled": "Non trovato",
   "dock.state.wslPreferred": "Distro WSL rilevata (bash WSL preferito)",
@@ -6526,6 +6547,9 @@ var ru = {
   "shell.unavailable": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B: \u043C\u043E\u0441\u0442 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u0445\u043E\u0441\u0442\u0430 \u043D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B",
   "dock.title": "\u041D\u0438\u0436\u043D\u0438\u0439 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B",
   "dock.hint": "\u042D\u0442\u0438 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u0438 \u0432\u043B\u0438\u044F\u044E\u0442 \u0438 \u043D\u0430 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B \u0432 \u043D\u0438\u0436\u043D\u0435\u0439 \u043F\u0430\u043D\u0435\u043B\u0438, \u0438 \u043D\u0430 \u0432\u044B\u0431\u0438\u0440\u0430\u0435\u043C\u044B\u0435 \u0431\u044D\u043A\u0435\u043D\u0434\u044B \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0430 shell (PowerShell \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0432\u0441\u0435\u0433\u0434\u0430). \u041E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u0430\u0432\u044B\u0439 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B \u043D\u0435 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F.",
+  "presets.title": "\u0428\u0430\u0431\u043B\u043E\u043D\u044B \u043F\u0440\u0435\u0441\u0435\u0442\u043E\u0432 (\u0443\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E)",
+  "presets.hint": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043F\u043B\u0430\u0433\u0438\u043D\u0430 \u043D\u0435 \u0443\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442 \u043F\u0440\u0435\u0441\u0435\u0442: \u0448\u0430\u0431\u043B\u043E\u043D\u044B \u0441\u0442\u0430\u0432\u044F\u0442\u0441\u044F \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0438 \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442\u0441\u044F \u0434\u043B\u044F \u0441\u0435\u0441\u0441\u0438\u0438, \u0430 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E \u0434\u043E\u043B\u0436\u0435\u043D \u0441\u043E\u0432\u043F\u0430\u0434\u0430\u0442\u044C \u0441 \u043E\u0431\u043E\u043B\u043E\u0447\u043A\u043E\u0439, \u043A\u043E\u0442\u043E\u0440\u0443\u044E \u0444\u0438\u043A\u0441\u0438\u0440\u0443\u0435\u0442 \u043F\u0440\u0435\u0441\u0435\u0442. \u0421 0.1.7 \u0445\u043E\u0441\u0442 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u0443\u0435\u0442 \u043F\u0440\u0435\u0441\u0435\u0442\u044B \u0438\u0437 \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0439 cordis.patch.yml \u2014 \u043F\u043E\u0441\u043B\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0438 \u043E\u0434\u0438\u043D \u0440\u0430\u0437 \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 dsh-preset-doctor, \u0438\u043D\u0430\u0447\u0435 \u043F\u0440\u0435\u0441\u0435\u0442 \u043D\u0435 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F.",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "\u0414\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
   "dock.state.notInstalled": "\u041D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D",
   "dock.state.wslPreferred": "\u041E\u0431\u043D\u0430\u0440\u0443\u0436\u0435\u043D \u0434\u0438\u0441\u0442\u0440\u0438\u0431\u0443\u0442\u0438\u0432 WSL (\u043F\u0440\u0435\u0434\u043F\u043E\u0447\u0442\u0438\u0442\u0435\u043B\u044C\u043D\u0435\u0435 WSL bash)",
@@ -6580,6 +6604,9 @@ var es = {
   "shell.unavailable": "Configuraci\xF3n no disponible: el puente de configuraci\xF3n del host no respondi\xF3",
   "dock.title": "Terminal inferior",
   "dock.hint": "Estos interruptores afectan tanto al terminal del panel inferior como a los backends seleccionables de la herramienta shell (PowerShell siempre est\xE1 disponible). El terminal oficial derecho no cambia.",
+  "presets.title": "Plantillas de preset (instalaci\xF3n aparte)",
+  "presets.hint": "Instalar el plugin no instala un preset: las plantillas se instalan aparte y se eligen por sesi\xF3n, y el terminal por defecto debe ser el mismo shell que ancla el preset. Desde 0.1.7 el host registra los presets desde cordis.patch.yml: ejecuta dsh-preset-doctor una vez tras instalar, o el preset no aparecer\xE1 nunca.",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "Disponible",
   "dock.state.notInstalled": "No detectado",
   "dock.state.wslPreferred": "Distro de WSL detectada (se prefiere bash de WSL)",
@@ -6634,6 +6661,9 @@ var pt = {
   "shell.unavailable": "Configura\xE7\xE3o indispon\xEDvel: a ponte de configura\xE7\xE3o do host n\xE3o respondeu (verifique se o host \xE9 a linha compat)",
   "dock.title": "Terminal inferior",
   "dock.hint": "Essas chaves valem tanto para o terminal do painel inferior quanto para os backends selecion\xE1veis da ferramenta shell (PowerShell \xE9 o piso, sempre dispon\xEDvel). O terminal oficial da coluna direita n\xE3o muda.",
+  "presets.title": "Modelos de preset (instala\xE7\xE3o separada)",
+  "presets.hint": "Instalar o plugin n\xE3o instala um preset: os modelos s\xE3o instalados \xE0 parte e escolhidos por sess\xE3o, e o terminal padr\xE3o precisa ser o mesmo shell que o preset fixa. A partir de 0.1.7 o host registra presets a partir do cordis.patch.yml: rode o dsh-preset-doctor uma vez ap\xF3s instalar, sen\xE3o o preset nunca aparece.",
+  "presets.command": "node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-win-niu",
   "dock.state.available": "Dispon\xEDvel",
   "dock.state.notInstalled": "N\xE3o detectado",
   "dock.state.wslPreferred": "Distro WSL detectada (bash do WSL preferido)",
@@ -7942,7 +7972,7 @@ function pickLang() {
   }
   return STAR_COPY.en;
 }
-var STAR_VERSION = "0.11.4";
+var STAR_VERSION = "0.11.5-rc.1";
 var STAR_FOOT_COPY = {
   zh: { ask: "\u89C9\u5F97\u597D\u7528\uFF1F", star: "\u53BB GitHub \u70B9\u4E2A Star", issue: "\u53CD\u9988\u5EFA\u8BAE / \u63D0 issue", support: "\u6211\u5DF2\u652F\u6301" },
   en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue", support: "Supported, thanks" },
@@ -8414,6 +8444,11 @@ function ShellDockSection() {
         )
       ] })
     ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btRow", style: { borderBottom: "none" }, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "btRowText", style: { paddingRight: 0 }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btTitle", children: tr("presets.title") }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btDesc", children: tr("presets.hint") }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btDesc", style: { fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" }, children: tr("presets.command") })
+    ] }) }),
     pending ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btNotice", children: tr("dock.applying") }) : null,
     error !== "" && error !== "no-route" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btNotice btWarn", children: tr("dock.failed", { message: error }) }) : null
   ] });

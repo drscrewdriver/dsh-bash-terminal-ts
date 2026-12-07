@@ -1,3 +1,28 @@
+## 0.11.5-rc.1 (2026-12-07)
+
+**分发预设从 npm 装下来就挂载失败的修复。** 这一版修的是「装了以后整条预设拒载」的两处死引用，
+并加了一条不许再靠六份复制传播的护栏。
+
+- **`{{cwd}}` 死变量（预设整条拒载）**：宿主自 `0.2.1-alpha.2` 起不再注册 `cwd` prompt 变量
+  （工作目录改由 runtime context 注入），而插值是严格的——预设里只要剩一处，加载即抛
+  `unknown prompt variable "{{cwd}}"`，面板显示红色「加载失败」。6 个分发模板的 persona 首行
+  都带着 `Your working directory is {{cwd}}.`，因此 6 个变体全部中招。现已删除全部引用；
+  顺带把 `# `{{model}}` and `{{cwd}}` resolve from ...` 这句错注释改掉——正是它让六份模板一起
+  相信这个变量还活着。
+- **`@deepseek-ai/dsh-workflow-worker-thread` 改名（预设装得上但挂不住）**：该包自 `0.1.6-alpha.1`
+  起叫 `@deepseek-ai/dsh-workflow-ptc`。`{{cwd}}` 修好之后，`delegation` 组仍会因旧包名解析失败
+  而拒载，同一批修掉（`id` 与 `name` 一并改，与 live 配置同名同形）。
+- **新增 `test/presets.ts` 护栏**（零依赖纯文本扫描，已接进 `npm test`）：断言 6 个模板里
+  `{{...}}` 变量名 ⊆ `{model, provider}`、全文无 `{{cwd}}`（注释也算）、无退役包名且必须有新包名、
+  每行 `name:` 都是可解析的包。反转验证过：把 `{{cwd}}` 塞回去，测试立刻红。
+
+**预设「装了没用」的两处断点补上说明，并修掉安装器写错目录名的 bug。**
+
+- **`install-presets.mjs` 目标目录 `agent-presets` → `.agent-presets`**：README 与 `--help` 一直写的是带点的 `.agent-presets`，代码却写成不带点的，而 `dsh-preset-doctor` 的 `migrateLegacy` 只扫带点的那份——照文档装的模板因此既不被旧宿主挂载、也不会被迁移，静默失效。现在代码与文档一致。
+- **安装后提示按宿主世代分叉**：0.1.7+（含 0.2.x）宿主不再扫描预设目录，预设只从 `cordis.patch.yml` 声明注册，装完必须跑一次 `dsh-preset-doctor` 迁移再重启；0.1.6- 目录即挂载根，重启即可。`--help`、安装完成提示、`agent-presets/README.md` 中英双语同步。
+- **设置卡新增「预设模板（单独安装）」段**（10 语）：写明装插件 ≠ 装预设、默认终端须与预设 shell 一致，并直接给出安装命令——用户不必回查 README。
+- 断言：`test/client.ts` 校验 10 个语言包都带 `presets.title/hint/command`，且命令指向本包实际发布的安装器路径。
+
 ## 0.11.4 (2026-12-07)
 
 > 预发布 `0.11.4-rc.2` 同内容转正式（构建与全量测试通过、CI 绿、`npm pack` 解包后文件结构核对通过），此为其正式版。内容见下方 rc.2 节。

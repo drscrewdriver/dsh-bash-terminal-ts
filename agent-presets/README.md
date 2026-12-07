@@ -93,9 +93,17 @@ node agent-presets/install-presets.mjs --name standard-win-gitbash --name standa
 
 安装后三层对齐（`--help` 与安装完成提示都会把这三步说清）：
 
-1. 重启/热加载 DSH（宿主开机才挂载 `.agent-presets`）；
+1. **让宿主看见预设**——这一步分两条线，关键差别是宿主版本：
+   - **0.1.7+（含 0.2.x）**：宿主已不再扫描任何预设目录，预设只从 `cordis.patch.yml`
+     的声明注册。装完跑一次 **`dsh-preset-doctor`**（其 `migrateLegacy` 会把
+     `%USERPROFILE%\.dsh\.agent-presets\<id>` 机械迁移成 patch 声明，写前 `.bak`、幂等），
+     然后重启。**跳过这步，预设在列表里永远不会出现**——这是最常见的「装了没用」原因。
+   - **0.1.6 及更早**：目录本身就是挂载根，重启/热加载即可。
 2. 会话选用该预设（子代理经 `agentPreset` 继承）；
-3. 把本插件的 `defaultShell` 设成同一终端（Settings → General 或 `cordis.patch.yml`）。
+3. 把本插件的 `defaultShell` 设成同一终端（Settings → General 或 `cordis.patch.yml`）——
+   persona 的语法锚与实际后端必须一致，否则模型会按错误语法写命令。
+
+以上第 1、3 步也已写进插件的设置卡（「预设模板（单独安装）」一段），用户不必回查本文件。
 
 实验性模板（`standard-ptc-*`）不进 `--all`，必须 `--name` 点名安装；装完重启后若预设卡
 没出现，就是宿主缺那一行 PTC 插件（见下节），其余模板不受影响。
@@ -184,6 +192,16 @@ your profile dir. Machine-neutral by construction: templates carry no local
 facts, and a line whose `%%token%%` was not filled via `--set` is dropped whole
 — installing with zero `--set` flags is always safe. Existing presets are backed
 up OUTSIDE the mount root before overwriting.
+Post-install, the host version decides how the preset becomes visible. On **0.1.7+
+(incl. 0.2.x)** the host no longer scans any preset directory — presets are registered
+from `cordis.patch.yml` declarations — so run **dsh-preset-doctor** once after
+installing: its `migrateLegacy` turns `%USERPROFILE%\.dsh\.agent-presets\<id>` into a
+declaration (`.bak`-first, idempotent), then restart. Skipping that step is the usual
+reason a freshly installed preset never appears in the list. On **0.1.6 and earlier**
+the directory IS the mount root, so a restart is enough. Either way, finish by setting
+this plugin's default terminal to the shell the preset anchors — the persona's syntax
+anchor and the real backend must agree. Steps 1 and 3 are also printed in the plugin's
+own settings card ("Preset templates (installed separately)").
 `standard-ptc-niu` is the one **experimental** template and the only one `--all` skips:
 it is `standard-win-niu`'s shell anchor plus a PTC rule section and two host rows —
 `tool-presentation` (`config.mode: ptc`) and `present` — so the model calls tools from

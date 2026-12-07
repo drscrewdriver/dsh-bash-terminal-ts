@@ -238,6 +238,22 @@ for (const id of hostShells) {
   assert.strictEqual(zhDict["shell." + id], enDict["shell." + id], "shell." + id + " is a proper noun and must not be translated");
 }
 assert.strictEqual(zhDict["shell.msys2"], "MSYS2", "MSYS2 label");
+// The card carries the preset-install guidance, because installing this plugin
+// mounts no preset at all. Assert every language renders it and that the command
+// it prints is the installer this package actually ships - a stale path here is
+// worse than no hint, since the user pastes it.
+for (const [lang, dict] of Object.entries(localeRegisters[0].dicts as Record<string, Record<string, string>>)) {
+  for (const key of ["presets.title", "presets.hint", "presets.command"]) {
+    assert.strictEqual(typeof dict[key], "string", `${lang} dictionary missing ${key}`);
+    assert.ok((dict[key] ?? "").length > 0, `${lang} ${key} is empty`);
+  }
+  assert.match(
+    dict["presets.command"] ?? "",
+    /dsh-bash-terminal-ts[\\/]agent-presets[\\/]install-presets\.mjs --name /,
+    `${lang} preset command names the shipped installer`
+  );
+}
+assert.ok(bundle.includes("presets.hint"), "client bundle renders the preset guidance");
 assert.strictEqual(
   Object.keys(enDict).filter((k) => k.startsWith("shell.")).length,
   hostShells.length + 3,

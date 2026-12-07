@@ -74,7 +74,11 @@ if (opt.help || opt.list) {
       "is always safe and machine-neutral (no %% residue can ever be written).",
       "",
       "after installing - keep the layers in agreement:",
-      "  1. restart / hot-reload DSH (the host mounts %USERPROFILE%\\.dsh\\.agent-presets at boot);",
+      "  1. make the preset visible to the host. 0.1.7+ no longer scans this directory:",
+      "     presets are registered from cordis.patch.yml declarations, so run",
+      "     dsh-preset-doctor once (migrateLegacy) to turn .dsh\\.agent-presets\\<id> into",
+      "     one. On 0.1.6- the directory IS the mount root, so restart is enough. If the",
+      "     preset card never appears, that step is the reason - not the copy itself;",
       "  2. pick the preset for the session (subagents inherit it through agentPreset);",
       "  3. set this plugin's default terminal to the SAME shell: Settings -> General ->",
       "     Default terminal (or defaultShell in cordis.patch.yml).",
@@ -113,7 +117,11 @@ for (const kv of opt.set ?? []) {
   sets[kv.slice(0, i).trim()] = kv.slice(i + 1);
 }
 
-const dest = resolve(opt.dest ?? join(process.env.USERPROFILE ?? homedir(), ".dsh", "agent-presets"));
+// The dot matters: `.agent-presets` is the name the host's legacy scanner used and
+// the name dsh-preset-doctor migrates from. Writing the dotless `agent-presets`
+// produced a directory nothing reads - the README already documented the dotted
+// one, so the code was the outlier.
+const dest = resolve(opt.dest ?? join(process.env.USERPROFILE ?? homedir(), ".dsh", ".agent-presets"));
 // Backup lives OUTSIDE the preset directory: .agent-presets is a mount root and
 // every subdirectory of it is treated as a preset by the host.
 const backupRoot = resolve(dest, "..", "_agent-presets-backup");
@@ -178,7 +186,11 @@ for (const name of chosen) {
   }
 }
 console.log(`\ndone (${wrote} files).`);
-console.log("next: 1) restart / hot-reload DSH to mount the presets; 2) pick the preset per session;");
+if (wrote > 0) {
+  console.log(`next: 1) on 0.1.7+ run dsh-preset-doctor once (it migrates ${dest} into cordis.patch.yml`);
+  console.log("      declarations - a directory alone is not mounted by those hosts); on 0.1.6- restart;");
+}
+console.log("next: 2) pick the preset per session;");
 console.log("3) set this plugin's defaultShell (Settings -> General) to the SAME terminal the preset anchors.");
 if (chosen.some((n) => n.startsWith("standard-ptc-"))) {
   console.log("and for a PTC template: it only mounts on a host that ships mode: ptc in");

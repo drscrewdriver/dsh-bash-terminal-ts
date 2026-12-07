@@ -448,6 +448,20 @@ function ShellDockSection() {
       </div>
         </>
       )}
+      {/* ── preset templates: a plugin install does not mount them ──────────
+          The card is where a user goes looking for "how do I switch the shell",
+          so the two facts that bite (a preset is a separate install, and on
+          0.1.7+ a directory is not mounted without a declaration) belong here
+          rather than only in the README the settings page never shows. */}
+      <div className="btRow" style={{ borderBottom: "none" }}>
+        <div className="btRowText" style={{ paddingRight: 0 }}>
+          <div className="btTitle">{translate("presets.title")}</div>
+          <div className="btDesc">{translate("presets.hint")}</div>
+          <div className="btDesc" style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" }}>
+            {translate("presets.command")}
+          </div>
+        </div>
+      </div>
       {pending ? <div className="btNotice">{translate("dock.applying")}</div> : null}
       {error !== "" && error !== "no-route" ? (
         <div className="btNotice btWarn">{translate("dock.failed", { message: error })}</div>

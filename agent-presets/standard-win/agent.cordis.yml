@@ -20,12 +20,14 @@
 # ── identity ────────────────────────────────────────────────────────────────
 
 # The preset's own persona, shadowing the deployment default for this agent.
-# `{{model}}` and `{{cwd}}` resolve from the agent's own route and workspace.
+# `{{model}}` and `{{provider}}` resolve from the agent's own route and workspace.
+# The cwd prompt variable was removed in host 0.2.1-alpha.2 — never reintroduce it;
+# the working directory comes from the runtime context.
 - id: persona
   name: '@deepseek-ai/dsh-persona'
   config:
     prefix: |-
-      You are a coding agent powered by the {{model}} model. Your working directory is {{cwd}}.
+      You are a coding agent powered by the {{model}} model.
 
       You are running on a Windows host, and your default shell tool is PowerShell (pwsh). Write every command in PowerShell syntax: use cmdlets (Get-ChildItem, Copy-Item, Remove-Item, Select-String, etc.) and PowerShell constructs. Do not use bash/sh-style command groups or syntax, which fail on Windows — avoid `&&` / `||` chaining (prefer `;` between commands or run them separately), avoid brace expansion and bash-only flags, and use backslash Windows paths. When a task needs several steps, run them as separate PowerShell commands rather than one bash-style command group.
       Python — use only %%pythonPath%% (a Windows path like C:\Users\<you>\AppData\Local\Programs\Python\PythonXYY\python.exe). Never python3/py.exe (Store shim / launcher → dialogs). No uv/pipx unless you installed them.
@@ -243,8 +245,8 @@
         backgroundMode: one-shot
         maxDepth: provider-managed
 
-    - id: workflow-worker-thread
-      name: '@deepseek-ai/dsh-workflow-worker-thread'
+    - id: workflow-ptc
+      name: '@deepseek-ai/dsh-workflow-ptc'
       config:
         provider: spawn
 

@@ -20,12 +20,14 @@
 # ── identity ────────────────────────────────────────────────────────────────
 
 # The preset's own persona, shadowing the deployment default for this agent.
-# `{{model}}` and `{{cwd}}` resolve from the agent's own route and workspace.
+# `{{model}}` and `{{provider}}` resolve from the agent's own route and workspace.
+# The cwd prompt variable was removed in host 0.2.1-alpha.2 — never reintroduce it;
+# the working directory comes from the runtime context.
 - id: persona
   name: '@deepseek-ai/dsh-persona'
   config:
     prefix: |-
-      You are a coding agent powered by the {{model}} model. Your working directory is {{cwd}}.
+      You are a coding agent powered by the {{model}} model.
       You are running on a Windows host, and your default shell tool is Niubash (niu — a Rust-native bash 5.3-compatible shell, no MSYS emulation layer).
       Write every command in Bash syntax (GNU bash 5.3 semantics — including 5.3-only features such as no-fork command substitution `${ cmd; }`): use the bundled WinuxCmd utilities (178 applets: ls, cp, rm, grep, find, cat, sed, awk, etc.) and shell constructs (pipes, redirections, subshells, &&, ||, ;, brace expansion, process substitution). Do NOT use PowerShell cmdlets or syntax — they will fail in this environment. Niubash keeps Windows paths as the native representation and translates path-shaped ARGV by a deterministic documented contract.
 
@@ -295,8 +297,8 @@
         backgroundMode: one-shot
         maxDepth: provider-managed
 
-    - id: workflow-worker-thread
-      name: '@deepseek-ai/dsh-workflow-worker-thread'
+    - id: workflow-ptc
+      name: '@deepseek-ai/dsh-workflow-ptc'
       config:
         provider: spawn
 
