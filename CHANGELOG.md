@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.11.4-rc.0 (2026-12-07)
+
+**预发布：预设提示词三轮实测修正（路径误用采集 2026-12-07），纯 agent-presets 模板内容，无 src/lib 代码变更。**
+
+数据源：全量 460 个 niu 会话的 60,299 条 tool/result（34,543 次 shell 调用，失败 1,490 次）逐条归因。
+
+- **niu 预设补三条实测提示**（standard-win-niu 模板 + live 两处 niu 管理块）：① pattern/script 位置也会被 argv 翻译（`rg /tmp/x` → 正则错、`sed -n '/tmp/aaa/p'` 静默输出 `aa/p`），用 `rg --regexp=`、`rg -f`、`sed -f`、`awk -v`；② 内嵌代码（node -e / python -c / heredoc）里的 `/c/`、`/tmp/` 字面量不翻译、按当前盘解析成 `E:\c\...`；③ 修正 CRLF 断言——`[ "$a" = "$b" ]` 实测不会被 `\r` 咬（niu 已剥），真正静默失败的是 `grep 'x$'` / `sed 's/x$/y/'` 的 `$` 锚。
+- **glob 锚定提示分发到全部 6 个预设**（原仅 niu 系有）：pattern 始终以工作区根为锚，`path` 只限扫描范围——`a/**` 从根查=假空、`**/x` 配 path=子目录仍可行；无 path 全根扫描 33 次里 29 次 30s 超时。
+- **rg 遍历提示**：工作区根不是 git 仓时 `.gitignore` 被无视（实测 walk 881k 文件）；根放 `.ignore` 无 git 也生效（881k → 285k），或 `rg -g '!node_modules/**'`。
+- **rg flag 形态细化**：`-e 'PAT'` 分离形态也被翻译（实测正则错），`-F'PAT'` 粘连形态报 unrecognized flag——有效规避仅 `--regexp=` 与 `-f`。
+- **pwsh 版本差异指引**（standard-win / gitbash / niu 模板 + README）：插件回落链 `pwsh 7 → PATH pwsh → Windows PowerShell 5.1`，缺 pwsh 7 时 standard-win 预设会静默跑 5.1；README 给出 pwsh 7 安装/检测命令。
+- 模板保证机器中立（无真实本机路径）；live 配置四份 YAML 全部 parse 验证通过。
+
 ## 0.11.3 (2026-12-06)
 
 > 预发布 `0.11.3-rc.0` 同内容转正式（0.2.2-rc.5 农场格无头实机断言通过），此为其正式版。修复正文见下方 rc.0 节。

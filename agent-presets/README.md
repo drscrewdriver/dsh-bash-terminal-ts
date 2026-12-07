@@ -94,6 +94,25 @@ node agent-presets/install-presets.mjs --name standard-win-gitbash --name standa
    选 `standard-win-payload` 还要两步都开：`enablePosixPayload: true`（操作者门，重启生效）
    + 设置页「POSIX payload」行开关 `shellPayload`（默认关）——载荷是双层 opt-in。
 
+## 终端运行时检查与安装（pwsh 7 / Git Bash / Niubash）
+
+模板把默认终端钉在哪个 shell，那个 shell 就必须在盘上——但插件的探测链在目标缺失
+时会**静默回退**（不报错），所以先查版本再下结论。探测链与安装方式：
+
+| 模板 | 探测链（取首个存在者） | 检查 | 安装（任选其一，装完重启 DSH） |
+|---|---|---|---|
+| standard-win | pwsh 7（`Program Files\PowerShell\7`）→ PATH 里的 pwsh → Windows PowerShell 5.1 | shell 里跑 `$PSVersionTable.PSVersion`（5.1.x = 静默回退到了系统自带版，缺 PS7 语法与 UTF-8 默认编码） | `winget install --id Microsoft.PowerShell --source winget`；或 [aka.ms/PSWindows](https://aka.ms/PSWindows) 下载 MSI |
+| standard-win-gitbash | `Program Files\Git\{bin,usr}\bin\bash.exe` → `%LOCALAPPDATA%\Programs\Git\bin\bash.exe` → PATH（System32 里的 WSL 转发器被排除） | `bash --version` | `winget install --id Git.Git -e --source winget`；或 [git-scm.com](https://git-scm.com/download/win) 安装器（机器级/用户级都认） |
+| standard-win-niu | `%LOCALAPPDATA%\Programs\Niubash\niu.exe` → winget Links → `Program Files\Niubash` → PATH | `& "$env:LOCALAPPDATA\Programs\Niubash\niu.exe" --version` | `winget install --id Unixwin.Niubash`；或 [unixwin.dev](https://unixwin.dev) / [GitHub Releases](https://github.com/unixwin/niubash/releases) 的 setup.exe（Releases 永远最新） |
+
+三点注意：
+
+1. **pwsh 落到 5.1 不报错**，但缺 PS7 语法（三元 `? :`、`??`、`-Parallel` 等）和
+   UTF-8 默认编码——standard-win 模板的人格里已写明让模型主动发现并给出安装命令；
+2. Git Bash **用户级安装也会被认到**（`%LOCALAPPDATA%\Programs\Git`），不必非装机器级；
+3. niubash 的 winget 包可能落后 Releases 一个版本，追求最新用 Releases 的 setup.exe
+   （无 MSI 也行，.7z 保留硬链接体积最小）。
+
 ## 配套推荐：dsh-preset-doctor（DSH 预设医生）
 
 装了这组模板后，推荐同时安装 **dsh-preset-doctor**（npm 直接可装）——它是预设层
@@ -170,3 +189,18 @@ for; hit "对齐/align" on drifted ones and use the in-card row switches to tune
 individual tool rows instead of editing YAML by hand. This package writes
 terminal semantics into presets; preset-doctor keeps those presets mountable and
 manageable across generations.
+
+Runtime check & install: whichever shell a template pins must be on disk, and the
+plugin's detection chain falls back SILENTLY — check the version first, then install.
+standard-win: pwsh 7 (`Program Files\PowerShell\7`) → PATH pwsh → Windows PowerShell
+5.1; run `$PSVersionTable.PSVersion` — 5.1.x means the silent fallback; install pwsh 7
+with `winget install --id Microsoft.PowerShell --source winget` or the MSI from
+aka.ms/PSWindows. standard-win-gitbash: `Program Files\Git\{bin,usr}\bin\bash.exe` →
+per-user `%LOCALAPPDATA%\Programs\Git` → PATH (System32 WSL forwarder excluded); run
+`bash --version`; install with `winget install --id Git.Git -e --source winget` or the
+installer at git-scm.com — per-user installs are detected too. standard-win-niu:
+`%LOCALAPPDATA%\Programs\Niubash\niu.exe` → winget Links → `Program Files\Niubash` →
+PATH; run `niu.exe --version` with the full path; install with
+`winget install --id Unixwin.Niubash` or the setup.exe from unixwin.dev / GitHub
+Releases (always the newest build; the winget package may lag one release). Restart
+DSH after installing — the chain picks the new binary up automatically.
