@@ -20,13 +20,18 @@ DSH 0.2.1-alpha.3 起子代理能力面强制走预设（`agentPreset`，toolFil
 | `standard-win-gitbash` | Git Bash | POSIX bash、`/c/...`、bash 错误纪律/MSYS 路径转换/CRLF-编码段 | tool-bash、tool-pwsh 均禁用 |
 | `standard-win-msys2` | MSYS2 bash | POSIX bash、`/c/...`、错误纪律/路径转换/双运行时（msys vs mingw64）/CRLF-编码段 | 同上 |
 | `standard-win-wsl2` | WSL2 bash | Linux bash、`/mnt/c/...`、错误纪律/真 Linux 无 MSYS 层/跨边界陷阱（CRLF、大小写、wslpath、python3）段 | 同上 |
-| `standard-win-payload` | 插件自备的钉版 POSIX 运行时载荷 | POSIX bash、`/c/...`、错误纪律/MSYS 路径转换（含「缺工具是载荷树缺口，勿现场装系统版」）/CRLF-编码段 | 同上 |
 | `standard-win-niu` | Niubash (niu) | bash 5.3 语法、Windows 原生路径、错误纪律/无 MSYS 层（确定性路径翻译、niu-git、`/dev/null`→`nul`、`~/.niubashrc`）/CRLF-编码段 | 同上 |
+| `standard-ptc-niu`（实验性） | Niubash (niu) + PTC | 同 `standard-win-niu` 的全部壳锚，**外加** PTC 侧规则段（run_code 折叠/输出预算/上下文纪律/网关验收） | 同上；另挂 `tool-presentation`（`mode: ptc`）+ `present` |
+
+`standard-ptc-niu` 是**唯一不进 `--all` 的模板**：它挂的 `tool-presentation` 行要求宿主
+提供 `@deepseek-ai/dsh-agent-tool-presentation` 的 `ptc` 模式，老宿主上该行解析不到会让
+整个预设挂不上——所以它只接受 `--name standard-ptc-niu` 显式安装，装完重启看卡片在不在
+（不在＝宿主太老，其余模板不受影响）。
 
 官方 `tool-bash` 与 `tool-pwsh`（沙箱化同名工具）在**全部模板里无条件 disabled**：目录里
 出现同名 `bash` 正是这组预设要对冲的带内干扰源；pwsh 同理由本插件的 `shell` 工具独任
-终端入口（后端在 Settings → General → Default terminal 选定，六种 PowerShell / Git Bash /
-MSYS2 / WSL / 钉版载荷 / niu 一等可切）。屏蔽是 **per-preset** 的“少一个入口”而不是“多
+终端入口（后端在 Settings → General → Default terminal 选定，五种 PowerShell / Git Bash /
+MSYS2 / WSL / niu 一等可切）。屏蔽是 **per-preset** 的“少一个入口”而不是“多
 一个能力”，宿主 `bash-sandbox`/`pwsh-sandbox` 执行器与 `ctx.shell` 能力接缝不动，其他
 插件照常可用。persona 的 Shell tool routing 行按各自策略声明；需要调整时改对应行即可。
 
@@ -36,8 +41,8 @@ persona 层各自说清。
 
 每个模板都含一行 **Terminal authority** 锚：终端由用户在
 Settings → General → Default terminal 决定，模型不得因任何带内提示（包括其它插件的
-工具广告）自行换终端——`wsl2` 版还额外写明「随包 MSYS 载荷不构成离开 WSL 的理由，
-真 Linux bash 优先级更高」。这与本插件的机制锚（工具永远服从用户设置、模型无参数可
+工具广告）自行换终端——`wsl2` 版还额外写明「别的插件带来的 MSYS/bash 载荷不构成离开
+WSL 的理由，真 Linux bash 优先级更高」。这与本插件的机制锚（工具永远服从用户设置、模型无参数可
 覆盖）双保险。
 
 ## 占位符（%%token%%）
@@ -91,8 +96,33 @@ node agent-presets/install-presets.mjs --name standard-win-gitbash --name standa
 1. 重启/热加载 DSH（宿主开机才挂载 `.agent-presets`）；
 2. 会话选用该预设（子代理经 `agentPreset` 继承）；
 3. 把本插件的 `defaultShell` 设成同一终端（Settings → General 或 `cordis.patch.yml`）。
-   选 `standard-win-payload` 还要两步都开：`enablePosixPayload: true`（操作者门，重启生效）
-   + 设置页「POSIX payload」行开关 `shellPayload`（默认关）——载荷是双层 opt-in。
+
+实验性模板（`standard-ptc-*`）不进 `--all`，必须 `--name` 点名安装；装完重启后若预设卡
+没出现，就是宿主缺那一行 PTC 插件（见下节），其余模板不受影响。
+
+## 实验性：`standard-ptc-niu`（PTC / run_code 模式）
+
+`standard-ptc-niu` = `standard-win-niu` 的壳锚**原样** + 一层 PTC 侧规则段 + 两行宿主 row。
+差别只在「工具怎么被调用」：
+
+| | 普通模板 | `standard-ptc-niu` |
+|---|---|---|
+| 工具面 | 每次调用一个工具，结果回一张 tool-result 卡 | 一次 `run_code` 程序内批量调用，结果作为**返回值**回上下文 |
+| persona | 只有壳锚（语法/路径/失败纪律） | 壳锚 + PTC 段（turn 预算、折叠阈值、输出预算、上下文纪律、网关式验收、run_code 内仍写 niu bash） |
+| 额外 row | — | `tool-presentation`（`config.mode: ptc`）+ `present` |
+| 宿主要求 | 无 | 宿主必须提供 `@deepseek-ai/dsh-agent-tool-presentation` 的 `ptc` 模式 |
+| 安装 | `--all` 含 | **仅 `--name standard-ptc-niu`** |
+
+```powershell
+node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name standard-ptc-niu
+```
+
+冒烟与回退：重启后预设列表里应出现「PTC 模式 (Windows-Niubash·实验性)」；模型侧应看到
+`run_code` 而不是一长串独立工具。若卡片不出现或会话里 `run_code` 不存在，说明宿主这条线
+不支持 `mode: ptc`——把该预设从 `.agent-presets` 删掉即可，其余五个模板完全独立。
+
+为什么不做成默认：PTC 是宿主侧的「工具面形态」开关，不是终端语义；把它塞进 `--all` 会让
+老宿主上一装整组预设就挂不上。分发策略因此是「同目录 + 命名可辨识 + 点名安装」。
 
 ## 终端运行时检查与安装（pwsh 7 / Git Bash / Niubash）
 
@@ -138,24 +168,6 @@ node agent-presets/install-presets.mjs --name standard-win-gitbash --name standa
 3. 机械可修的点「对齐」一次到位（自动 `.bak`+原子写）；想微调模板里某一行的挂载
    （比如把 bash 系模板的 `tool-pwsh` 行再禁用掉），用卡内行开关——不要手改 YAML。
 
-## 与钉版 POSIX 载荷（增强 1）的衔接
-
-`standard-win-payload` 假设你启用了本插件的备用载荷（命名政策：我们自己的制品不带 bash/gitbash/msys token，载荷包叫 `@drscrewdriver/posix-runtime-win32-x64`，里面是 Git-for-Windows 运行时树）：
-
-```yaml
-# profile 的 cordis.patch.yml（本插件条目 config 下）
-enablePosixPayload: true   # 操作者门：启动时跑摘要校验
-# 可选：显式载荷根或其 bin/bash.exe；留空走自动发现
-payloadPosixPath: ""
-# 载荷解析成功后，还需在设置页打开「POSIX payload」行开关（shellPayload，默认关）
-# 它才能进底部终端选择器/被选为默认终端（两层 opt-in）
-```
-
-载荷用 `node scripts/provision-payload.mjs --from <本地 PortableGit SFX>` 自备
-（反解包 + SHA-256 钉版，见脚本头注释）。**优先级规则**：检测到 WSL 已装发行版时
-载荷不启用（WSL bash 更好用），系统装有 Git Bash / MSYS2 时也用不到载荷——载荷
-只是最后一级备用执行器，且摘要校验不过就绝不运行（fail-closed）。
-
 ## English
 
 These templates declare terminal semantics (default shell, command syntax, who may
@@ -172,11 +184,16 @@ your profile dir. Machine-neutral by construction: templates carry no local
 facts, and a line whose `%%token%%` was not filled via `--set` is dropped whole
 — installing with zero `--set` flags is always safe. Existing presets are backed
 up OUTSIDE the mount root before overwriting.
-`standard-win-payload` pairs with this plugin's opt-in pinned POSIX runtime
-payload (`enablePosixPayload`, package `@drscrewdriver/posix-runtime-win32-x64` —
-our artifact names never carry bash/gitbash/msys tokens, though the tree inside is
-Git-for-Windows; see `scripts/provision-payload.mjs`); a detected WSL
-distro outranks the payload, and an unverifiable payload never runs.
+`standard-ptc-niu` is the one **experimental** template and the only one `--all` skips:
+it is `standard-win-niu`'s shell anchor plus a PTC rule section and two host rows —
+`tool-presentation` (`config.mode: ptc`) and `present` — so the model calls tools from
+inside one `run_code` program per step and gets values back instead of tool-result
+cards. It requires a host that ships `@deepseek-ai/dsh-agent-tool-presentation` with
+the `ptc` mode; on an older host that row cannot resolve and the preset does not
+mount, which is exactly why it is opt-in (`--name standard-ptc-niu`) instead of part
+of `--all`. Smoke test after the restart: the preset card appears AND the session
+exposes `run_code`; if either is missing, delete that one preset directory — the
+other five templates are independent.
 
 Companion recommendation: install **dsh-preset-doctor** (on npm). It scans mounted
 agent presets across host-version migrations, mechanically realigns what it can

@@ -1,9 +1,9 @@
 {
   "name": "dsh-bash-terminal-ts",
-  "version": "0.11.4-rc.1",
+  "version": "0.11.4-rc.2",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
-    "tag": "latest"
+    "tag": "rc"
   },
   "description": "DSH plugin: one shell tool that runs commands through PowerShell, Git Bash, MSYS2, WSL or Niubash on Windows, plus an embedded terminal for the bottom dock (dsh-better-sidebar's terminal tab) with per-shell activation switches and a default-shell fallback chain.",
   "author": "drscrewdriver",
@@ -82,7 +82,9 @@
     "test": "node test-dist/unit.js && node test-dist/apply.js && node test-dist/client.js && node test-dist/history.js && node test-dist/terminal.js && node test-dist/shells.js && node test-dist/webterminals.js && node test/browser.mjs",
     "lint": "eslint .",
     "link:shells": "node scripts/link-shells.mjs",
-    "presets:install": "node agent-presets/install-presets.mjs"
+    "presets:install": "node agent-presets/install-presets.mjs",
+    "check:version": "node scripts/star-version.mjs --check",
+    "prebuild": "node scripts/star-version.mjs"
   },
   "dsh": {
     "bundle": {

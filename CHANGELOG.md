@@ -1,3 +1,16 @@
+## 0.11.4-rc.2 (2026-12-07)
+
+> 预发布：PTC 模板首次以插件分发形态发布，走 rc 线验收；内容确认后同内容转 0.11.4 正式。
+
+**新增实验性 PTC 预设模板 `standard-ptc-niu`（首个 PTC / `run_code` 形态的可分发预设），并把安装器的「幽灵模板」清掉。**
+
+- **`agent-presets/standard-ptc-niu/`（新模板，含 `agent.cordis.yml` + `preset.yml`）**：= `standard-win-niu` 的全部壳锚（bash 5.3 语法 / 确定性路径翻译 / pattern 位置风险 / glob 锚定 / rg 遍历 / workdir 形态 / 无 MSYS 层 / CRLF）**原样保留**，另加 13 条 PTC 侧规则段（turn 预算、折叠阈值「3+ 次独立调用折成一个 run_code 程序」、输出预算、上下文纪律、网关式一次验收、run_code 内仍写 niu bash 而非宿主示例的 PowerShell），并挂两行宿主 row：`tool-presentation`（`config.mode: ptc`）+ `present`。persona 用 `prefix`（壳锚、宿主渲染 `{{model}}`/`{{cwd}}`）+ `suffix`（PTC 段）分工，与 live 的 flash PTC 块同构但不带 flash 品牌词。
+- **分发策略：opt-in 点名安装**。`install-presets.mjs` 以 `standard-ptc-` 前缀识别实验模板：`--list` 分两行列出 stable / experimental，`--all` 只装 stable（老宿主缺 `@deepseek-ai/dsh-agent-tool-presentation` 的 `ptc` 模式时该行解析不到会让预设挂不上，整组 `--all` 便全军覆没），`--name standard-ptc-niu` 仍可显式安装；`--help` 增加实验模板小节与「宿主太老＝卡片不出现，其余模板不受影响」的回退说明，安装完成提示对 PTC 选择加一条宿主要求提醒。
+- **清掉已删模板的残留文档/文案**：`--help` 仍在列 `standard-win-payload`（该模板与载荷后端已于 0.8.x 移除，`SHELLS` = powershell/gitbash/msys2/wsl/niu/cmd），`--all` 处的 payload 双层 opt-in 收尾提示、README 模板表 payload 行、README「与钉版 POSIX 载荷的衔接」整节、中英文 README 的「钉版载荷」变体措辞一并删除/改写为现状。
+- **README（`agent-presets/README.md` 中英双语 + 顶层 `README.md`/`README.en.md`）**：模板表补 `standard-ptc-niu` 行，新增「实验性：`standard-ptc-niu`（PTC / run_code 模式）」小节（与普通模板的差异对照表、点名安装命令、重启后冒烟判据、不做的原因）。
+- **版本字面量自愈钩子补齐**：本仓此前缺 `scripts/star-version.mjs` 与 `prebuild`/`check:version` 挂钩（version-guard 的 wiring 检查此前报 NOWIRE），STAR_VERSION 只能靠人工跑 `_tools/star-row/sync.mjs` 派生；本次补上后，任何 `npm run build` / `npm pack` / `npm publish` 之前都会自动从 `package.json.version` 重烘字面量，与其余各仓同构。
+- **验证**：`--list` / `--all --dry-run` 输出正确（`--all` 恰为 5 个 stable，PTC 不在其中）；`--name standard-ptc-niu --dest <tmp>` 渲染后 `js-yaml` 解析 18 行、`tool-presentation`/`present` 行正确、占位符零残留、未传 `--set` 时 python 行整行删除；模板与 `standard-win-niu` 共用同一份壳锚（`diff` 只多出 suffix 段与两行 PTC row）；`npm run build` + 全量 `npm test`（unit/apply/client/history/terminal/shells/webterminals/browser）全绿；`verify-package.mjs` V1-V6 全过（V4 因预发布要求 `publishConfig.tag=rc`）。
+
 ## 0.11.4-rc.1 (2026-12-07)
 
 **预发布：版本字面量门禁落地 —— STAR_VERSION 页脚此前停在 0.11.3，与 package.json 0.11.4-rc.0 漂移；本次同步并纳入集中门禁 `_tools/star-row/version-guard.mjs`。**
