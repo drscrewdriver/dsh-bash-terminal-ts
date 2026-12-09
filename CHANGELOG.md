@@ -1,3 +1,11 @@
+## 0.11.5 (2026-12-09)
+
+> 预发布 `0.11.5-rc.2` 同内容转正式（构建与全量测试通过、`npm pack` 解包后文件结构核对通过），此为其正式版。内容见下方 rc.2 / rc.1 节。
+
+- 分发预设的 `{{cwd}}` 死引用与 `@deepseek-ai/dsh-workflow-worker-thread` 退役包名修复随正式版发布：6 份模板装下来即拒载的问题消除，并新增 `test/presets.ts` 护栏防止六份复制再次漂移。
+- 安装器目标目录改为 `.agent-presets`（与 README/`--help` 一致，`dsh-preset-doctor` 的 `migrateLegacy` 能扫到），安装完成提示按宿主世代分叉，设置卡新增「预设模板（单独安装）」段。
+- 版本字面量单源化钩子（`prebuild`/`prepack` → `scripts/star-version.mjs`）继续生效，正式版 `STAR_VERSION` 与 `package.json` 一致。
+
 ## 0.11.5-rc.2 (2026-12-07)
 
 **把 rc.1 漏在同一份文件里的错信息清掉。**

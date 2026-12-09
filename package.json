@@ -1,9 +1,9 @@
 {
   "name": "dsh-bash-terminal-ts",
-  "version": "0.11.5-rc.2",
+  "version": "0.11.5",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
-    "tag": "rc"
+    "tag": "latest"
   },
   "description": "DSH plugin: one shell tool that runs commands through PowerShell, Git Bash, MSYS2, WSL or Niubash on Windows, plus an embedded terminal for the bottom dock (dsh-better-sidebar's terminal tab) with per-shell activation switches and a default-shell fallback chain.",
   "author": "drscrewdriver",
