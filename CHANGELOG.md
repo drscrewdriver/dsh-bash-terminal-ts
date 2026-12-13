@@ -1,3 +1,30 @@
+## 0.11.6 (2026-12-13)
+
+**0.3.0-rc.1 兼容声明：宿主上界与 React peer 一并放宽。**
+
+- 声明面：engines.dsh 上界统一到 <0.4.0-0（0.3.0-alpha.1 / 0.3.0-rc.1 放行，0.4 明确不承诺）。
+- React peer 按实测判据放宽为 ^18.2.0 || ^19.0.0（无自带副本，无 ReactDOM.render / hydrate / findDOMNode / 字符串 ref / 函数组件 defaultProps 命中）。
+
+## Unreleased
+
+**文档与设置卡：五种终端运行时的安装指引补齐，预设模板「默认不启用」说清并给出一句提示词。**
+
+- `agent-presets/README.md` 的「终端运行时检查与安装」由三行表扩成五种后端逐节说明（pwsh 7+ /
+  Git Bash / MSYS2 / WSL2 / Niubash）：探测链、自检命令、官方下载地址（winget 包 id、官方安装器、
+  Releases、官方文档、国内镜像）、安装步骤、验证方法与各自的坑（`msys2.exe` 不能用、
+  `System32\bash.exe` 是 WSL 转发器、pwsh 5.1 静默回退、Cygwin 系受限沙箱知情同意）。中英双语同步。
+- 主 README（中/英）新增「终端运行时（前置条件）」表：一条 winget 命令 + 官方下载/文档 + 自检，
+  并链到逐节说明。
+- **预设模板默认不启用**这一事实补进三处：设置卡新增「默认不启用」一行与一句可直接发给模型的
+  注册提示词（`presets.off` / `presets.prompt`，10 语言）；`agent-presets/README.md` 安装节开头
+  写明「装插件不会出现预设卡」并给出同一句提示词；主 README 预设段落同步。
+- 其余 7 个语言 README（fr/de/it/ru/es/pt）同步新增「终端运行时」表，并补上此前缺失的 `niu` 后端行；
+  pt 版预设段补「默认不启用」。
+- 设置卡提示词从一条普通灰字改为独立的等宽底纹块（`.btPrompt`），窄面板下不横向溢出
+  （320/480/760 px 实测 `scrollWidth == clientWidth`）。
+- `test/client.ts` 增护栏：10 语言都必须有 `presets.off` / `presets.prompt`，提示词必须点名
+  `install-presets.mjs --name <模板>` 与 `dsh-preset-doctor`，且 `client.tsx` 必须真实渲染这两个键。
+
 ## 0.11.5 (2026-12-09)
 
 > 预发布 `0.11.5-rc.2` 同内容转正式（构建与全量测试通过、`npm pack` 解包后文件结构核对通过），此为其正式版。内容见下方 rc.2 / rc.1 节。
