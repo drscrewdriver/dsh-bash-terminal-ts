@@ -33,6 +33,7 @@ import {
   hostRouteUrl,
   hostWebSocketUrl,
 } from "../test-dist/browserkit.js";
+import * as kit from "../test-dist/browserkit.js";
 
 // ---- stub globals -----------------------------------------------------------
 // (`self` for xterm's UMD wrapper is installed by the kit's build banner, because ESM
@@ -314,5 +315,81 @@ assert.deepStrictEqual(switchableRows([]), [], "no catalog, no controls");
 // mount with "missed the module table" (measured on a live desktop host).
 assert.ok(readFileSync(new URL("../test-dist/browserkit.js", import.meta.url), "utf8").includes("xterm-helper-textarea"), "xterm is bundled into the client artifact, not left external");
 assert.strictEqual(typeof EmbeddedTerminal.create, "function", "the embedded controller exposes a create()");
+
+// ---- the re-export kit, the route bases, the star row -----------------------
+// src/webterminals/browser/testkit.ts is the shared surface these browser tests
+// import (the bundle entry); src/webterminals/browser/url.ts is where the
+// proxy-prefix assertions above live; src/webterminals/browser/star-row-copy.ts
+// is the bundled star fast-track row asserted below.
+for (const name of [
+  "BridgeTerminalView", "BridgeTerminals", "Store", "initialViewState",
+  "looksLikeTerminals", "readConfig", "post", "terminalSocketUrl",
+  "writeDefaultShell", "hostRouteUrl", "hostWebSocketUrl", "hostTransportBase",
+  "EmbeddedTerminal", "pickableRows", "switchableRows", "mountStarRow",
+]) {
+  assert.ok(name in kit, "testkit re-exports " + name);
+}
+
+// A fake DOM just rich enough for the star row. Passing it in proves the row is
+// built from the document it is HANDED (the React host mounts it through a ref),
+// never from a module-level global.
+function fakeDom() {
+  const all = [];
+  const make = (tag) => {
+    const el = {
+      tag, children: [], attrs: {}, dataset: {}, className: "", textContent: "",
+      id: "", type: "", href: "", target: "", rel: "", parentNode: null,
+      appendChild(child) { this.children.push(child); child.parentNode = this; return child; },
+      setAttribute(key, value) { this.attrs[key] = value; },
+      addEventListener() {},
+      replaceChild(next, old) { const i = this.children.indexOf(old); if (i >= 0) this.children[i] = next; next.parentNode = this; return old; },
+    };
+    all.push(el);
+    return el;
+  };
+  return {
+    documentElement: { lang: "en" },
+    head: { children: [], appendChild(child) { this.children.push(child); child.parentNode = this; } },
+    createElement: make,
+    createElementNS: (_ns, tag) => make(tag),
+    getElementById: (id) => all.find((el) => el.id === id) ?? null,
+  };
+}
+
+{
+  const doc = fakeDom();
+  const row = kit.mountStarRow(doc);
+  assert.strictEqual(row.className, "dsh-star-foot", "the S variant builds the two-line footer, not a bare link");
+  assert.strictEqual(row.children.length, 2, "two lines: version/question/star/support, then issue");
+  const ver = row.children[0].children.find((el) => el.className === "dsh-star-ver");
+  assert.ok(ver, "the version capsule exists");
+  assert.match(ver.textContent, /^v\d+\.\d+\.\d+/, "the capsule bakes a real version: " + ver.textContent);
+  const hrefs = [];
+  const walk = (el) => { if (el.href) hrefs.push(el.href); for (const child of el.children) walk(child); };
+  walk(row);
+  assert.ok(hrefs.includes("https://github.com/drscrewdriver/dsh-bash-terminal-ts"), "the star action links the repo");
+  assert.ok(hrefs.includes("https://github.com/drscrewdriver/dsh-bash-terminal-ts/issues/new"), "the issue action opens the issue form");
+  assert.strictEqual(doc.head.children.filter((el) => el.id === "dsh-star-foot-style").length, 1, "the footer styles are injected once");
+  kit.mountStarRow(doc);
+  assert.strictEqual(doc.head.children.filter((el) => el.id === "dsh-star-foot-style").length, 1, "a second mount reuses the injected style");
+}
+
+{
+  // The support confirmation converges the row under the v4 key only.
+  const doc = fakeDom();
+  const settings = new Map([["dsh.star.bash-terminal.v4.supported", "1"]]);
+  globalThis.localStorage = { getItem: (k) => settings.get(k) ?? null, setItem: (k, v) => settings.set(k, v), removeItem: (k) => settings.delete(k) };
+  try {
+    const collapsed = kit.mountStarRow(doc);
+    assert.strictEqual(collapsed.className, "dsh-star-foot-collapsed", "an already-supported mount renders the collapsed footer");
+    const flat = [];
+    const collect = (el) => { flat.push(el); for (const child of el.children) collect(child); };
+    collect(collapsed);
+    assert.ok(!flat.some((el) => el.className.includes("dsh-star-support")), "the support button is gone once confirmed");
+    assert.ok(flat.some((el) => el.attrs && el.href && el.href.endsWith("/issues/new")), "the issue capsule stays");
+  } finally {
+    delete globalThis.localStorage;
+  }
+}
 
 console.log("ALL BROWSER-HALF TESTS PASSED");

@@ -194,4 +194,150 @@ assert.ok(!toolDescription(false, "gitbash").includes("run_in_background"), "bac
 // Unknown backend falls back to the default lead without throwing.
 assert.ok(toolDescription(true, "fish").includes("is powershell"), "unknown backend falls back to default");
 
+// ---- the seam modules shared with the browser half ---------------------------
+// confine-spawn.ts is the ONE confine entry (T2/T5): the assertions below pin the
+// dispatch order, because a silent bypass of the sandbox boundary is the failure
+// the module exists to prevent.
+import { CYGWIN_SHELLS, confineSpawn, resolveCallPolicy } from "../lib/confine-spawn.js";
+import { SandboxUnavailableError } from "../lib/dsh.js";
+import { setTranslator, tr } from "../lib/browser-i18n.js";
+import { dictionaries, fallbackDict } from "../lib/locales.js";
+import { createUiSpawner, detectBackend } from "../lib/webterminals/pty.js";
+import type { ShellId } from "../lib/shell-id.js";
+
+const noSeams = { get: () => undefined } as never;
+assert.deepStrictEqual(
+  resolveCallPolicy(noSeams, {} as never),
+  { mode: "danger-full-access" },
+  "a composition with no sandbox policy answers honestly unconfined",
+);
+const policySeam = {
+  resolve: (scope: { session?: unknown }) => ({
+    mode: "workspace-write",
+    ...(scope.session === undefined ? {} : { sessionId: "s1" }),
+  }),
+};
+const ctxWithPolicy = { get: (key: string) => (key === "sandboxPolicy" ? policySeam : undefined) } as never;
+assert.deepStrictEqual(
+  resolveCallPolicy(ctxWithPolicy, { agent: { session: { header: { cwd: "/work" } } } } as never),
+  { mode: "workspace-write", sessionId: "s1" },
+  "the session is handed to the host policy seam",
+);
+assert.deepStrictEqual(resolveCallPolicy(ctxWithPolicy, {} as never), { mode: "workspace-write" }, "no agent means no session scope");
+
+assert.ok(
+  CYGWIN_SHELLS.has("gitbash") && CYGWIN_SHELLS.has("msys2") && !CYGWIN_SHELLS.has("powershell"),
+  "the consent set is the Cygwin family only",
+);
+
+const untouched = await confineSpawn(noSeams, ["pwsh", "-c", "echo"], { mode: "danger-full-access" }, "powershell");
+assert.deepStrictEqual(untouched.argv, ["pwsh", "-c", "echo"], "danger-full-access leaves argv untouched");
+assert.deepStrictEqual(untouched.sandbox, { mode: "danger-full-access", enforcement: "unconfined" }, "and reports itself unconfined");
+
+const wsl = await confineSpawn(noSeams, ["wsl", "-e", "bash"], { mode: "read-only" }, "wsl");
+assert.deepStrictEqual(
+  wsl.sandbox,
+  { mode: "read-only", enforcement: "wsl-isolation" },
+  "wsl's VM isolation IS the sandbox: unchanged argv, honest facts",
+);
+
+await assert.rejects(
+  () => confineSpawn(noSeams, ["bash"], { mode: "read-only" }, "gitbash"),
+  /no consent channel is wired/,
+  "a Cygwin shell never passes silently: without a consent channel it refuses",
+);
+
+{
+  const asks: string[] = [];
+  const cygwin = await confineSpawn(noSeams, ["bash"], { mode: "read-only" }, "msys2", undefined, async (shell: string) => {
+    asks.push(shell);
+  });
+  assert.deepStrictEqual(asks, ["msys2"], "consent is asked once, for the shell being spawned");
+  assert.deepStrictEqual(
+    cygwin.sandbox,
+    { mode: "read-only", enforcement: "msys2-unconfined-consented" },
+    "a consented Cygwin run is labelled as such, never as enforced",
+  );
+}
+
+await assert.rejects(
+  () => confineSpawn(noSeams, ["pwsh"], { mode: "read-only" }, "powershell"),
+  (error: unknown) => error instanceof SandboxUnavailableError,
+  "confining without a provider fails closed instead of spawning unconfined",
+);
+
+{
+  const seen: Array<{ argv: string[]; mode: string }> = [];
+  const ctxWithSandbox = {
+    get: (key: string) =>
+      key === "sandbox"
+        ? {
+            confine: async (argv: string[], policy: { mode: string }) => {
+              seen.push({ argv, mode: policy.mode });
+              return { argv: ["sandbox-runner", ...argv], enforcement: "acl", denialSignatures: ["Access is denied."] };
+            },
+          }
+        : undefined,
+  } as never;
+  const confined = await confineSpawn(ctxWithSandbox, ["pwsh", "-c", "dir"], { mode: "read-only" }, "powershell");
+  assert.deepStrictEqual(seen, [{ argv: ["pwsh", "-c", "dir"], mode: "read-only" }], "the enforcing path awaits the host seam");
+  assert.deepStrictEqual(confined.argv, ["sandbox-runner", "pwsh", "-c", "dir"], "the confined argv is what the caller spawns");
+  assert.deepStrictEqual(
+    confined.sandbox,
+    { mode: "read-only", enforcement: "acl", denialSignatures: ["Access is denied."] },
+    "denial signatures are carried into the result",
+  );
+}
+
+// shell-id.ts is type-only; this pins the six ids both halves name, so an id added
+// on one side alone goes red here.
+const SHELL_IDS: ShellId[] = ["powershell", "gitbash", "msys2", "wsl", "niu", "cmd"];
+assert.deepStrictEqual(SHELL_IDS, [...SHELLS], "shell-id names the same six backends SHELLS builds");
+
+// locales.ts: one complete dictionary per registered language, and the no-bind
+// fallback is the Chinese one (0.1.0/0.1.1 hosts expose no locale.bind at all).
+const LANG_KEYS = ["zh", "en", "ja", "ko", "fr", "de", "it", "ru", "es", "pt"];
+assert.deepStrictEqual(Object.keys(dictionaries), LANG_KEYS, "one dictionary per registered host language");
+const zhKeys = Object.keys(dictionaries.zh!).sort();
+for (const lang of LANG_KEYS) {
+  assert.deepStrictEqual(Object.keys(dictionaries[lang]!).sort(), zhKeys, lang + " carries exactly the zh key set");
+}
+assert.deepStrictEqual(fallbackDict, dictionaries.zh, "the fallback IS the zh dictionary");
+
+// browser-i18n.ts: tr starts on the fallback, then calls whatever the host bound.
+// One process per suite, so installing a translator here cannot leak into client.ts.
+assert.strictEqual(tr("tab.new"), dictionaries.zh!["tab.new"], "before binding, tr answers from the zh fallback");
+assert.strictEqual(tr("no.such.key"), "no.such.key", "an unknown key falls back to the key itself");
+setTranslator((key: string, params?: Record<string, string | number>) => key + "/" + String(params?.count ?? 0));
+assert.strictEqual(tr("tab.limit", { count: 6 }), "tab.limit/6", "the host-bound translator is what tr calls");
+setTranslator((key: string) => "default:" + key);
+assert.strictEqual(tr("tab.new"), "default:tab.new", "a second bind replaces the first");
+
+// pty.ts: which allocator a deployment gets, and that a missing backend refuses
+// instead of handing the registry a dead terminal.
+assert.strictEqual(detectBackend({ platform: "win32", seam: undefined }), "node-pty", "win32 goes direct: the seam inspector is POSIX-only");
+assert.strictEqual(detectBackend({ platform: "linux", seam: undefined }), undefined, "no seam outside win32 means no backend, so the browser hears no-pty-backend");
+assert.strictEqual(
+  detectBackend({ platform: "linux", seam: { spawnTerminal: async () => Promise.reject(new Error("unused")) } }),
+  "seam",
+  "a composed seam is the POSIX allocator",
+);
+assert.throws(() => createUiSpawner({ platform: "linux", seam: undefined }), /no PTY backend/, "createUiSpawner refuses when detection found nothing");
+
+const seamSpecs: Array<Record<string, unknown>> = [];
+const seamSpawner = createUiSpawner({
+  platform: "linux",
+  seam: {
+    spawnTerminal: async (spec) => {
+      seamSpecs.push(spec as unknown as Record<string, unknown>);
+      return { pid: 7, output: { on() {} } as never, done: Promise.resolve({ exitCode: 0 }), write() {}, terminate() {} };
+    },
+  },
+});
+assert.strictEqual(seamSpawner.backend, "seam", "the seam spawner names its backend");
+const seamHandle = await seamSpawner.spawn({ argv: ["bash", "-lc", "ls"], cwd: "/work", env: { TERM: "xterm-256color" }, rows: 24, cols: 80 } as never);
+assert.strictEqual(seamHandle.pid, 7, "the seam's handle is returned to the registry");
+assert.strictEqual(seamSpecs[0]!.terminalType, "xterm-256color", "the seam is told the emulator style (UI_PTY_STYLE, not the tool style)");
+assert.strictEqual(seamSpecs[0]!.graceMs, 5000, "and the default TERM->SIGKILL grace");
+
 console.log("ALL UNIT TESTS PASSED");

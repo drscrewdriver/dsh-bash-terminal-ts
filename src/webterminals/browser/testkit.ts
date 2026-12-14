@@ -19,3 +19,4 @@ export { hostRouteUrl, hostWebSocketUrl, hostTransportBase } from "./url";
 export { EmbeddedTerminal, pickableRows, switchableRows } from "./xterm";
 export type { EmbeddedPhase } from "./xterm";
 export type { TerminalViewState, WebTerminalsFace } from "./face";
+export { mountStarRow } from "./star-row-copy";
