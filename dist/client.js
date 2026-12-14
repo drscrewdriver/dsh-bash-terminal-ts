@@ -7764,6 +7764,9 @@ function ShellPicker(props) {
 // src/webterminals/browser/tab.tsx
 var import_jsx_runtime2 = require("react/jsx-runtime");
 var MAX_SLOTS = 6;
+function newSlotKey() {
+  return `slot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
 var PHASE_KEYS = {
   allocating: "tab.phase.allocating",
   connecting: "tab.phase.connecting",
@@ -7795,14 +7798,10 @@ function MultiShellTerminal(props) {
   (0, import_react2.useEffect)(() => {
     reload();
   }, [reload]);
-  (0, import_react2.useEffect)(() => {
-    if (sessionId === void 0 || shell === "" || slots.length > 0 || creatingRef.current) return;
-    void createSlot(shell);
-  }, [sessionId, shell]);
   async function createSlot(shellId) {
     if (sessionId === void 0 || creatingRef.current) return;
     creatingRef.current = true;
-    const slotKey = `slot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const slotKey = newSlotKey();
     const newSlot = {
       slotKey,
       terminalId: "",
@@ -7844,6 +7843,10 @@ function MultiShellTerminal(props) {
     }
     creatingRef.current = false;
   }
+  (0, import_react2.useEffect)(() => {
+    if (sessionId === void 0 || shell === "" || slots.length > 0 || creatingRef.current) return;
+    void createSlot(shell);
+  }, [sessionId, shell]);
   function closeSlot(idx) {
     const slot = slots[idx];
     if (slot === void 0) return;
