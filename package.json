@@ -72,19 +72,23 @@
     "CHANGELOG.md",
     "cordis.patch.yml",
     "dsh.plugin.json",
-    "screenshots.json"
+    "screenshots.json",
+    "bdd"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.client.json && node scripts/build-client.mjs && tsc -p tsconfig.test.json && node scripts/build-browser-tests.mjs && node scripts/check-artifacts.mjs",
     "check:artifacts": "node scripts/check-artifacts.mjs",
     "prepack": "npm run build",
     "build:client": "node scripts/build-client.mjs",
-    "test": "node test-dist/unit.js && node test-dist/apply.js && node test-dist/presets.js && node test-dist/client.js && node test-dist/history.js && node test-dist/terminal.js && node test-dist/shells.js && node test-dist/webterminals.js && node test/browser.mjs",
+    "test": "node test-dist/unit.js && node test-dist/apply.js && node test-dist/presets.js && node test-dist/client.js && node test-dist/history.js && node test-dist/terminal.js && node test-dist/shells.js && node test-dist/webterminals.js && node test/browser.mjs && node scripts/check-bdd-anchors.mjs",
     "lint": "eslint .",
     "link:shells": "node scripts/link-shells.mjs",
     "presets:install": "node agent-presets/install-presets.mjs",
     "check:version": "node scripts/star-version.mjs --check",
-    "prebuild": "node scripts/star-version.mjs"
+    "prebuild": "node scripts/star-version.mjs",
+    "bdd:gen": "node scripts/gen-bdd-shadow.mjs --write",
+    "bdd:check": "node scripts/gen-bdd-shadow.mjs --check",
+    "test:shadow": "node scripts/test-shadow.mjs --check"
   },
   "dsh": {
     "bundle": {
