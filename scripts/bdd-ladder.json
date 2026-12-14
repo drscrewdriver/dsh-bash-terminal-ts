@@ -105,7 +105,7 @@
       "rcVersion": "0.11.13-rc.1",
       "type": "B",
       "published": {
-        "rc": false,
+        "rc": true,
         "release": false
       }
     },
