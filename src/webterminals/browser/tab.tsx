@@ -47,6 +47,11 @@ interface TerminalSlot {
 /** The hard ceiling from the backend (mount.ts MAX_PER_SESSION). */
 const MAX_SLOTS = 6;
 
+/** A fresh slot key. Generated outside the component so the render body stays pure. */
+function newSlotKey(): string {
+  return `slot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
 /** Phase keys for the badge label. */
 const PHASE_KEYS: Record<EmbeddedPhase, string> = {
   allocating: "tab.phase.allocating",
@@ -83,18 +88,11 @@ export function MultiShellTerminal(props: MultiShellTabProps) {
 
   useEffect(() => { reload(); }, [reload]);
 
-  // ── auto-create first slot on mount ────────────────────────────────────────
-  useEffect(() => {
-    if (sessionId === undefined || shell === "" || slots.length > 0 || creatingRef.current) return;
-    void createSlot(shell);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId, shell]);
-
   // ── slot lifecycle ─────────────────────────────────────────────────────────
   async function createSlot(shellId: string): Promise<void> {
     if (sessionId === undefined || creatingRef.current) return;
     creatingRef.current = true;
-    const slotKey = `slot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const slotKey = newSlotKey();
     const newSlot: TerminalSlot = {
       slotKey,
       terminalId: "",
@@ -139,6 +137,13 @@ export function MultiShellTerminal(props: MultiShellTabProps) {
     }
     creatingRef.current = false;
   }
+
+  // ── auto-create first slot on mount ────────────────────────────────────────
+  useEffect(() => {
+    if (sessionId === undefined || shell === "" || slots.length > 0 || creatingRef.current) return;
+    void createSlot(shell);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, shell]);
 
   function closeSlot(idx: number): void {
     const slot = slots[idx];

@@ -48,7 +48,6 @@ import {
   HarnessError
 } from "./dsh.js";
 import { createConsent } from "./sandbox-consent.js";
-import type { ConsentFn } from "./sandbox-consent.js";
 import { confineSpawn, resolveCallPolicy, CYGWIN_SHELLS } from "./confine-spawn.js";
 import type {
   BashTerminalContext,

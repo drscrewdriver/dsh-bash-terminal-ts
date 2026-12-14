@@ -18,7 +18,6 @@
 //      as Administrator: same command, to also create the Git one.
 
 import { existsSync, linkSync, statSync } from "node:fs";
-import { join } from "node:path";
 
 /** Each alias: the link to create and the shell it must point at. */
 const ALIASES = [

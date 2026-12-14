@@ -90,7 +90,7 @@ const REDACT_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   // Environment-variable assignments: FOO_SECRET=bar / API_KEY=xyz / TOKEN=xyz
   [/\b([A-Z0-9_]*(?:SECRET|TOKEN|APIKEY|API_KEY|PASSWORD|PASSWD|ACCESS_KEY|PRIVATE_KEY|AUTH_TOKEN|CLIENT_SECRET)[A-Z0-9_]*)=(\S+)/g, "$1=***"],
   // HTTP Bearer tokens (case-insensitive, tolerant of trailing punctuation)
-  [/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/gi, "Bearer ***"],
+  [/\bBearer\s+[A-Za-z0-9._~+/-]+=*/gi, "Bearer ***"],
   // Common prefixed tokens: GitHub PAT (ghp/gho/ghu/ghs/ghr), OpenAI (sk-, sk-proj-,
   // sk-svcacct-, sk-admin-), Slack (xox[baprs]-), AWS access key, GitLab PAT,
   // Discord bot (MT.xxx.yyy), npm _authToken (npm_ + 20+), PyPI (pypi-AgEIcHlwaS5vcmc
@@ -106,7 +106,7 @@ const REDACT_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   // closing quote and any following argv intact.
   [/\bAuthorization\s*:\s*[^'"\r\n;,]+/gi, "Authorization: ***"],
   // Basic-auth URL form: https://user:pass@host
-  [/(\b[a-z][a-z0-9+.-]*:\/\/[^:\/\s@]+:)([^@\s]+)(@)/gi, "$1***$3"],
+  [/(\b[a-z][a-z0-9+.-]*:\/\/[^:/\s@]+:)([^@\s]+)(@)/gi, "$1***$3"],
 ];
 
 /**
@@ -675,17 +675,18 @@ export class ScreenHistoryStore {
       return;
     }
     this.persistInFlight = this.doPersist();
+    let wasQueued: boolean;
     try {
       await this.persistInFlight;
     } finally {
       this.persistInFlight = null;
-      const wasQueued = this.persistQueued;
+      wasQueued = this.persistQueued;
       this.persistQueued = false;
-      if (wasQueued && !this.disposed) {
-        // A caller asked us to write while we were mid-flight — flush the
-        // latest in-memory view again.
-        return this.persist();
-      }
+    }
+    if (wasQueued && !this.disposed) {
+      // A caller asked us to write while we were mid-flight — flush the
+      // latest in-memory view again.
+      return this.persist();
     }
   }
 
