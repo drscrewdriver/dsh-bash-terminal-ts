@@ -5,7 +5,7 @@
 # @bdd-anchor: DEFAULT_SHELL
 # @bdd-anchor: ConfigValues
 # @bdd-anchor: Config
-# @bdd-hash: 8a6f4ce4958d
+# @bdd-hash: afe30a04ab06
 
 Feature: index
   作为本仓维护者

@@ -5,7 +5,7 @@
 # @bdd-anchor: ShellHistoryLine
 # @bdd-anchor: ScreenHistoryEntry
 # @bdd-anchor: redactCommand
-# @bdd-hash: c0ddc637369d
+# @bdd-hash: 8fcb71c63140
 
 Feature: history
   作为本仓维护者

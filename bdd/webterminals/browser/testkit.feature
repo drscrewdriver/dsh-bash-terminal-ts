@@ -5,7 +5,7 @@
 # @bdd-anchor: initialViewState
 # @bdd-anchor: looksLikeTerminals
 # @bdd-anchor: readConfig
-# @bdd-hash: 0ec37738092d
+# @bdd-hash: 922b65ef62f2
 
 Feature: webterminals/browser/testkit
   作为本仓维护者

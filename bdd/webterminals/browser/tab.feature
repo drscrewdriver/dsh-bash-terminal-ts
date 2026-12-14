@@ -1,7 +1,7 @@
 # @bdd-source: src/webterminals/browser/tab.tsx
 # @bdd-anchor: MultiShellTabProps
 # @bdd-anchor: MultiShellTerminal
-# @bdd-hash: 9a35b270662c
+# @bdd-hash: c54be6cc1b32
 
 Feature: webterminals/browser/tab
   作为本仓维护者
