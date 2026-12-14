@@ -243,7 +243,7 @@ assert.strictEqual(zhDict["shell.msys2"], "MSYS2", "MSYS2 label");
 // it prints is the installer this package actually ships - a stale path here is
 // worse than no hint, since the user pastes it.
 for (const [lang, dict] of Object.entries(localeRegisters[0].dicts as Record<string, Record<string, string>>)) {
-  for (const key of ["presets.title", "presets.hint", "presets.command"]) {
+  for (const key of ["presets.title", "presets.hint", "presets.off", "presets.prompt", "presets.command"]) {
     assert.strictEqual(typeof dict[key], "string", `${lang} dictionary missing ${key}`);
     assert.ok((dict[key] ?? "").length > 0, `${lang} ${key} is empty`);
   }
@@ -251,6 +251,18 @@ for (const [lang, dict] of Object.entries(localeRegisters[0].dicts as Record<str
     dict["presets.command"] ?? "",
     /dsh-bash-terminal-ts[\\/]agent-presets[\\/]install-presets\.mjs --name /,
     `${lang} preset command names the shipped installer`
+  );
+  // The templates are NOT installed by the plugin, so the card must say so and hand
+  // the user a prompt that finishes the whole registration in one message: the
+  // installer, the host-side migration, and what to pick after the restart.
+  assert.match(
+    dict["presets.prompt"] ?? "",
+    /install-presets\.mjs --name <[^>]+>/,
+    `${lang} preset prompt names the shipped installer with a template placeholder`
+  );
+  assert.ok(
+    (dict["presets.prompt"] ?? "").includes("dsh-preset-doctor"),
+    `${lang} preset prompt includes the host-side migration step`
   );
 }
 assert.ok(bundle.includes("presets.hint"), "client bundle renders the preset guidance");
@@ -329,6 +341,19 @@ assert.ok(html.includes("默认终端"), "row renders the zh title (the module f
 assert.ok(html.includes("btSelector"), "selector uses the official capsule class");
 assert.ok(!html.includes("AI 无法更改"), "removed the 'AI cannot change' phrase");
 assert.ok(html.includes("宿主尚未挂载终端路由"), "the dock section reports an unmounted route instead of going blank");
+// This mock has no host routes, so the component stops at its degraded body and never
+// reaches the preset block below it. Guard the wiring at the source instead: a key that
+// exists in ten languages and is drawn by nothing is the dead-copy failure this suite
+// exists to catch, and the real card is checked by the settings-card smoke.
+const clientSource = readFileSync("src/client.tsx", "utf8");
+assert.ok(
+  clientSource.includes('{translate("presets.off")}'),
+  "the preset card draws the off-by-default line"
+);
+assert.ok(
+  clientSource.includes('{translate("presets.prompt")}'),
+  "and draws the one-message registration prompt"
+);
 
 // The overlay stays silent while the host reports a settings page (the probe has not
 // answered in this mock, which is the same "do not show a second surface" default).

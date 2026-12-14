@@ -33,7 +33,33 @@ Um plugin de DSH (DeepSeek Harness): uma única ferramenta `shell` que executa c
 - **Terminal interativo**: a ferramenta `terminal` abre sessões persistentes em PTY real via node-pty — fora do Windows pela costura oficial `ctx.subprocess.spawnTerminal`, no Windows diretamente pelo node-pty, porque o inspetor de processos dessa costura a montante é exclusivo de POSIX. Ações `open` / `send` / `read` / `signal` / `close`; o estado do shell persiste entre chamadas; as sessões são gerenciadas como jobs em segundo plano e se fecham sozinhas quando ociosas.
 - **Execução em segundo plano** pelo registro genérico de jobs (`run_in_background` / `job_output` / `job_kill`).
 - **Carga de tempo de execução POSIX com versão pinada (quinto backend de primeira classe, desligado por padrão)**: pacote `@drscrewdriver/posix-runtime-win32-x64` (política de nomenclatura: nossos nomes de artefato nunca carregam os tokens bash/gitbash/msys - a árvore interna é o Git-for-Windows). Duas camadas opt-in: `enablePosixPayload: true` (porta do operador - roda a checagem de resumo na inicialização) mais o interruptor da linha “POSIX payload” `shellPayload` nos Configurações (padrão desligado - decide se uma carga provisionada pode entrar nos seletores ou ser escolhida como terminal padrão). Tem sua própria linha de catálogo, descrição de ferramenta (`bash -lc`), terminal interativo e fatos de fiscalização `payload-unconfined` - nunca substitui o slot do Git Bash. Nada é baixado na instalação - provisione você mesmo a partir de um SFX PortableGit LOCAL (`node scripts/provision-payload.mjs --from <sfx>`: descompacta ao contrário, pin SHA-256, totalmente autogerenciado; nenhum pacote de carga de terceiros é consumido). Uma distribuição WSL detectada registra uma dica informativa (um bash WSL real costuma ser o melhor shell), mas não esconde a linha da carga - a porta de resumo é o único veto duro, e uma carga que falha nela nunca é executada, nunca é trocada em silêncio.
-- **Modelos preset de semântica de terminal (`agent-presets/`)**: Agent Presets distribuíveis que declaram o terminal padrão, a sintaxe de comandos e uma âncora de “Autoridade do terminal” na camada de preset (variantes PowerShell / Git Bash / MSYS2 / WSL2 / carga pinada), instalados com `npm run presets:install` - a réplica ao estilo benchmark contra plugins que reescrevem a semântica do terminal padrão no momento da instalação: a mesma experiência bash-first, escolhida por você em uma camada auditável e reproduzível.
+- **Modelos preset de semântica de terminal (`agent-presets/`)**: Agent Presets distribuíveis que declaram o terminal padrão, a sintaxe de comandos e uma âncora de “Autoridade do terminal” na camada de preset (variantes PowerShell / Git Bash / MSYS2 / WSL2 / carga pinada), instalados com `npm run presets:install` (**não vêm ativados por padrão**: instalar o plugin não adiciona cartão de preset; use o script ou o prompt pronto da carta de ajustes) - a réplica ao estilo benchmark contra plugins que reescrevem a semântica do terminal padrão no momento da instalação: a mesma experiência bash-first, escolhida por você em uma camada auditável e reproduzível.
+
+## Tempos de execução (pré-requisito: instalar os cinco backends)
+
+A ferramenta `shell` só executa o backend escolhido, e a cadeia de detecção recorre a um
+**repliegue silencioso**: leia primeiro o caminho e o motivo na linha «Terminal padrão»
+(Configurações → Geral) — `not-installed` / `no-distro` / `launcher-only` — e só então instale.
+**Reinicie o DSH** depois (o PATH é sondado na inicialização do processo).
+
+| Backend | Comando winget | Download oficial / documentação | Verificação |
+|---------|----------------|----------------------------------|-------------|
+| PowerShell 7+ | `winget install --id Microsoft.PowerShell -e --source winget` | [Releases (MSI / ZIP / ARM64)](https://github.com/PowerShell/PowerShell/releases) · [documentação de instalação](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) | `$PSVersionTable.PSVersion` (5.1.x = sem PS7) |
+| Git Bash | `winget install --id Git.Git -e --source winget` | [git-scm.com/download/win](https://git-scm.com/download/win) · [Releases](https://github.com/git-for-windows/git/releases) | `bash --version` |
+| MSYS2 | `winget install --id MSYS2.MSYS2 -e --source winget` | [msys2.org](https://www.msys2.org/) · [Releases do instalador](https://github.com/msys2/msys2-installer/releases) · [documentação do instalador](https://www.msys2.org/docs/installer/) | `C:\msys64\usr\bin\bash.exe --version` |
+| WSL2 | `wsl --install` (PowerShell de administrador) | [Microsoft Learn · Instalar WSL](https://learn.microsoft.com/windows/wsl/install) · [instalação manual](https://learn.microsoft.com/windows/wsl/install-manual) | `wsl -l -v` |
+| Niubash | `winget install --id Unixwin.Niubash -e --source winget` | [unixwin.dev](https://unixwin.dev) · [Releases](https://github.com/unixwin/niubash/releases) | `niu --version` |
+
+Cadeias de detecção detalhadas, comandos de verificação, substituição de caminhos (`pwshPath` /
+`gitBashPath` / `msys2Path` / `wslPath` / `niuPath`) e armadilhas (`msys2.exe` inutilizável,
+`System32\bash.exe` é o encaminhador do WSL, pwsh 5.1 = repliegue silencioso, a família Cygwin exige
+consentimento informado no sandbox restrito): veja `agent-presets/README.md`.
+
+Os modelos de preset incluídos **não vêm ativados por padrão**: instalar o plugin não adiciona
+nenhum cartão de preset. Instale um à mão
+(`node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name <modelo>` e depois
+`dsh-preset-doctor`) ou envie ao modelo o prompt pronto do cartão de ajustes para que ele faça tudo
+de uma vez.
 
 ## Capturas de tela
 

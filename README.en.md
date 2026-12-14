@@ -33,7 +33,28 @@ A DeepSeek Harness (DSH) plugin: one `shell` tool that runs commands through **P
 - **Interactive terminal**: the `terminal` tool opens persistent real-PTY sessions over node-pty — on non-Windows via the official `ctx.subprocess.spawnTerminal` seam, on Windows directly through node-pty because the upstream seam's process inspector is POSIX-only. Actions `open` / `send` / `read` / `signal` / `close`; shell state persists across calls; sessions are managed as background jobs and auto-close when idle.
 - **Background execution** via the generic jobs registry (`run_in_background` / `job_output` / `job_kill`).
 - **Pinned POSIX runtime payload (a first-class fifth backend, off by default)**: package `@drscrewdriver/posix-runtime-win32-x64` (naming policy: our artifact names never carry bash/gitbash/msys tokens - the tree inside is Git-for-Windows). Two opt-in layers: `enablePosixPayload: true` (operator gate - runs the digest check at startup) plus a "POSIX payload" row switch `shellPayload` in Settings (default off - decides whether a provisioned payload may enter pickers or be chosen as the default terminal). It has its own catalog row, tool description (`bash -lc`), interactive terminal and `payload-unconfined` enforcement facts - it never substitutes for the Git Bash slot. Nothing is downloaded at install - provision it yourself from a LOCAL PortableGit SFX (`node scripts/provision-payload.mjs --from <sfx>`: reverse-unpack, SHA-256 pin, fully self-managed; no third-party payload packages are consumed). A detected WSL distro logs an advisory hint (a real WSL bash is usually the better shell) but does not hide the payload row - the digest gate is the only hard no, and a payload that fails it is never run, never silently replaced.
-- **Terminal-semantics preset templates (`agent-presets/`)**: distributable Agent Presets that declare default terminal, command syntax and a "Terminal authority" anchor at the preset layer (PowerShell / Git Bash / MSYS2 / WSL2 / Niubash variants), installed via `npm run presets:install` (on 0.1.7+ hosts the preset directory is no longer scanned: run `dsh-preset-doctor` once afterwards to migrate it into `cordis.patch.yml` declarations, then restart and pick the preset - see `agent-presets/README.md`) - the benchmark-style hedge against plugins that rewrite default-terminal semantics at install time: the same bash-first experience, chosen by you in a layer that is auditable and reproducible. There is also one experimental template, `standard-ptc-niu`: the same Niubash shell anchor over a PTC / `run_code` tool surface, installed by name only (never part of `--all`).
+- **Terminal-semantics preset templates (`agent-presets/`)**: distributable Agent Presets that declare default terminal, command syntax and a "Terminal authority" anchor at the preset layer (PowerShell / Git Bash / MSYS2 / WSL2 / Niubash variants), installed via `npm run presets:install` (**off by default**: the plugin install adds no preset card; on 0.1.7+ hosts run `dsh-preset-doctor` once afterwards to migrate the directory into `cordis.patch.yml` declarations, then restart and pick the preset - the settings card carries a one-shot prompt you can send to the model; see `agent-presets/README.md`) - the benchmark-style hedge against plugins that rewrite default-terminal semantics at install time: the same bash-first experience, chosen by you in a layer that is auditable and reproducible. There is also one experimental template, `standard-ptc-niu`: the same Niubash shell anchor over a PTC / `run_code` tool surface, installed by name only (never part of `--all`).
+
+## Terminal runtimes (prerequisites: installing the five backends)
+
+The `shell` tool only runs the backend you picked, and its detection chain falls back
+**silently**: read the resolved path and reason on the Settings -> General -> Default terminal row
+(`not-installed` / `no-distro` / `launcher-only`) first, then install. **Restart DSH** afterwards
+(PATH is probed at process start).
+
+| Backend | One-liner (winget) | Official download / docs | Check |
+|---------|--------------------|--------------------------|-------|
+| PowerShell 7+ | `winget install --id Microsoft.PowerShell -e --source winget` | [Releases (MSI / ZIP / ARM64)](https://github.com/PowerShell/PowerShell/releases) · [install docs](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) | `$PSVersionTable.PSVersion` (5.1.x = no PS7) |
+| Git Bash | `winget install --id Git.Git -e --source winget` | [git-scm.com/download/win](https://git-scm.com/download/win) · [Releases](https://github.com/git-for-windows/git/releases) | `bash --version` |
+| MSYS2 | `winget install --id MSYS2.MSYS2 -e --source winget` | [msys2.org](https://www.msys2.org/) · [installer Releases](https://github.com/msys2/msys2-installer/releases) · [installer docs](https://www.msys2.org/docs/installer/) | `C:\msys64\usr\bin\bash.exe --version` |
+| WSL2 | `wsl --install` (admin PowerShell) | [Microsoft Learn · Install WSL](https://learn.microsoft.com/windows/wsl/install) · [manual install](https://learn.microsoft.com/windows/wsl/install-manual) | `wsl -l -v` |
+| Niubash | `winget install --id Unixwin.Niubash -e --source winget` | [unixwin.dev](https://unixwin.dev) · [Releases](https://github.com/unixwin/niubash/releases) | `niu --version` |
+
+Per-backend detection chains, verification commands, path overrides (`pwshPath` / `gitBashPath` /
+`msys2Path` / `wslPath` / `niuPath`) and traps (`msys2.exe` is not usable, `System32\bash.exe` is
+the WSL forwarder, pwsh 5.1 is the silent fallback, Cygwin-family backends need informed consent
+under the restricted sandbox) are in
+[`agent-presets/README.md` — "Terminal runtime check & install"](agent-presets/README.md).
 
 ## Screenshots
 

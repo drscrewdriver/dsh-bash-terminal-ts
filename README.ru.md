@@ -4,7 +4,7 @@
 
 ![test](https://github.com/drscrewdriver/dsh-bash-terminal-ts/actions/workflows/test.yml/badge.svg)
 
-Плагин DSH (DeepSeek Harness): инструмент `shell`, единообразно выполняющий в Windows команды **четырёх** терминалов — **PowerShell / Git Bash / MSYS2 / WSL**.
+Плагин DSH (DeepSeek Harness): инструмент `shell`, единообразно выполняющий в Windows команды **пяти** терминалов — **PowerShell / Git Bash / MSYS2 / WSL / Niubash**.
 
 > **Этот репозиторий — переписанный на TypeScript вариант `MAXeaglet/dsh-bash-terminal`** с работающей поддержкой MSYS2/MINGW64. Линии совместимости выделяются по сегменту версии хоста DSH; все линии используют одно имя пакета `dsh-bash-terminal-ts` и различаются npm dist-tag'ами:
 >
@@ -24,8 +24,35 @@
 | `gitbash` | `bash -lc <cmd>` из Git for Windows | POSIX; `/d/workspace`; PATH включает `/usr/bin` и `/mingw64/bin` | `$NAME` |
 | `msys2` | `bash -lc <cmd>` MSYS2 (`C:\msys64\usr\bin\bash.exe`) | POSIX; `/c/...`; PATH включает `/usr/bin` и `/mingw64/bin` (gcc / make) | `$NAME` (автоматически подставляется `MSYSTEM=MINGW64`) |
 | `wsl` | `wsl [-d <distro>] -e bash -lc <cmd>` | Linux; `/mnt/d/...` | `$NAME` (через WSLENV) |
+| `niu` | [Niubash](https://github.com/unixwin/niubash) `niu -lc <cmd>` (bash 5.3 на Rust, без слоя эмуляции MSYS) | POSIX; детерминированное преобразование путей для `C:\...` и `/c/...`; слой команд WinuxCmd (178 applet) | `$NAME` |
 
 Каждый вызов запускает совершенно новую оболочку: **состояние не сохраняется** (cwd / переменные / алиасы) — передавайте `workdir`, а не используйте `cd`.
+
+## Терминалы выполнения (предусловие: установить пять бэкендов)
+
+Инструмент `shell` выполняет команды только в выбранном бэкенде, а цепочка его обнаружения
+откатывается **молча**: сначала посмотрите путь и причину в строке «Терминал по умолчанию»
+(Настройки → Общие) — `not-installed` / `no-distro` / `launcher-only` — и только потом ставьте.
+**Перезапустите DSH** после установки (PATH проверяется при старте процесса).
+
+| Бэкенд | Команда winget | Официальная загрузка / документация | Проверка |
+|--------|----------------|-------------------------------------|----------|
+| PowerShell 7+ | `winget install --id Microsoft.PowerShell -e --source winget` | [Releases (MSI / ZIP / ARM64)](https://github.com/PowerShell/PowerShell/releases) · [документация по установке](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) | `$PSVersionTable.PSVersion` (5.1.x = нет PS7) |
+| Git Bash | `winget install --id Git.Git -e --source winget` | [git-scm.com/download/win](https://git-scm.com/download/win) · [Releases](https://github.com/git-for-windows/git/releases) | `bash --version` |
+| MSYS2 | `winget install --id MSYS2.MSYS2 -e --source winget` | [msys2.org](https://www.msys2.org/) · [Releases установщика](https://github.com/msys2/msys2-installer/releases) · [документация установщика](https://www.msys2.org/docs/installer/) | `C:\msys64\usr\bin\bash.exe --version` |
+| WSL2 | `wsl --install` (PowerShell администратора) | [Microsoft Learn · Установка WSL](https://learn.microsoft.com/windows/wsl/install) · [ручная установка](https://learn.microsoft.com/windows/wsl/install-manual) | `wsl -l -v` |
+| Niubash | `winget install --id Unixwin.Niubash -e --source winget` | [unixwin.dev](https://unixwin.dev) · [Releases](https://github.com/unixwin/niubash/releases) | `niu --version` |
+
+Подробные цепочки обнаружения, команды проверки, переопределения путей (`pwshPath` /
+`gitBashPath` / `msys2Path` / `wslPath` / `niuPath`) и подводные камни (`msys2.exe` непригоден,
+`System32\bash.exe` — это форвардер WSL, pwsh 5.1 = молчаливый откат, семейству Cygwin нужно
+информированное согласие в ограниченной песочнице): см. `agent-presets/README.md`.
+
+Поставляемые шаблоны пресетов **по умолчанию выключены**: установка плагина не добавляет карточку
+пресета. Поставьте шаблон вручную
+(`node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name <шаблон>`, затем
+`dsh-preset-doctor`) или отправьте модели готовый промпт из карточки настроек, чтобы она сделала
+всё за один раз.
 
 ## Предпросмотр интерфейса
 

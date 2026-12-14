@@ -59,6 +59,19 @@ WSL 的理由，真 Linux bash 优先级更高」。这与本插件的机制锚�
 
 ## 安装
 
+**模板默认不启用**：装插件不会带来任何预设卡——六份模板只是随包分发的文件，`--all` 也要你自己跑。
+两条路，任选：
+
+1. **自己跑脚本**（下面 A/B 两种拿到脚本的方式），或
+2. **把这段提示词整段发给模型**——它手上有 `shell` 工具，能一次做完「按终端选模板 → 安装 →
+   `dsh-preset-doctor` 迁移 → 告诉你重启后怎么选」：
+
+```text
+把随插件分发的终端语义预设注册到当前 profile：按我的默认终端选模板（PowerShell=standard-win、Git Bash=standard-win-gitbash、MSYS2=standard-win-msys2、WSL=standard-win-wsl2、Niubash=standard-win-niu），跑 node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name <模板> 装上它，再跑一次 dsh-preset-doctor（没装就先在同 profile 执行 npm install dsh-preset-doctor）迁移成 cordis.patch.yml 声明，最后告诉我重启后选哪个预设、默认终端设成哪个 shell。
+```
+
+模板清单与 persona 差异见文首表格；每份模板装完只需三步对齐（见下），不要手改 YAML。
+
 脚本随插件分发。两种拿到它的方式：
 
 ```powershell
@@ -135,24 +148,127 @@ node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name 
 为什么不做成默认：PTC 是宿主侧的「工具面形态」开关，不是终端语义；把它塞进 `--all` 会让
 老宿主上一装整组预设就挂不上。分发策略因此是「同目录 + 命名可辨识 + 点名安装」。
 
-## 终端运行时检查与安装（pwsh 7 / Git Bash / Niubash）
+## 终端运行时检查与安装（pwsh 7+ / Git Bash / MSYS2 / WSL2 / Niubash）
 
 模板把默认终端钉在哪个 shell，那个 shell 就必须在盘上——但插件的探测链在目标缺失
-时会**静默回退**（不报错），所以先查版本再下结论。探测链与安装方式：
+时会**静默回退**（不报错），所以永远先看「设置 → 通用 → 默认终端」那一行给出的
+**解析路径与原因**，再按下表补装：
 
-| 模板 | 探测链（取首个存在者） | 检查 | 安装（任选其一，装完重启 DSH） |
-|---|---|---|---|
-| standard-win | pwsh 7（`Program Files\PowerShell\7`）→ PATH 里的 pwsh → Windows PowerShell 5.1 | shell 里跑 `$PSVersionTable.PSVersion`（5.1.x = 静默回退到了系统自带版，缺 PS7 语法与 UTF-8 默认编码） | `winget install --id Microsoft.PowerShell --source winget`；或 [aka.ms/PSWindows](https://aka.ms/PSWindows) 下载 MSI |
-| standard-win-gitbash | `Program Files\Git\{bin,usr}\bin\bash.exe` → `%LOCALAPPDATA%\Programs\Git\bin\bash.exe` → PATH（System32 里的 WSL 转发器被排除） | `bash --version` | `winget install --id Git.Git -e --source winget`；或 [git-scm.com](https://git-scm.com/download/win) 安装器（机器级/用户级都认） |
-| standard-win-niu | `%LOCALAPPDATA%\Programs\Niubash\niu.exe` → winget Links → `Program Files\Niubash` → PATH | `& "$env:LOCALAPPDATA\Programs\Niubash\niu.exe" --version` | `winget install --id Unixwin.Niubash`；或 [unixwin.dev](https://unixwin.dev) / [GitHub Releases](https://github.com/unixwin/niubash/releases) 的 setup.exe（Releases 永远最新） |
+| 原因 | 含义 | 看哪一节 |
+|---|---|---|
+| `installed` | 探到了可执行文件 | 不用管 |
+| `not-installed` | 探测链一个候选都不存在 | 该后端的「安装」 |
+| `no-distro` | WSL 本体在，但一个发行版都没装 | 第 4 节 WSL2 |
+| `launcher-only` | 探到的是启动器而不是 shell（`msys2.exe`、`System32\bash.exe` 这个 WSL 转发器） | 第 3 / 4 节 |
 
-三点注意：
+五种后端都要**装完重启 DSH**：探测在进程启动时读 PATH 与固定路径，重启前设置页不会变。
+下面每条 winget 包 id 都在 2026-12 实测存在（`winget search <id> --exact`）。
 
-1. **pwsh 落到 5.1 不报错**，但缺 PS7 语法（三元 `? :`、`??`、`-Parallel` 等）和
-   UTF-8 默认编码——standard-win 模板的人格里已写明让模型主动发现并给出安装命令；
-2. Git Bash **用户级安装也会被认到**（`%LOCALAPPDATA%\Programs\Git`），不必非装机器级；
-3. niubash 的 winget 包可能落后 Releases 一个版本，追求最新用 Releases 的 setup.exe
-   （无 MSI 也行，.7z 保留硬链接体积最小）。
+### 1. PowerShell 7+（`standard-win`，也是全局兜底）
+
+- **探测链**：`%ProgramFiles%\PowerShell\7\pwsh.exe` → PATH 里的 `pwsh.exe` →
+  `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`（5.1）。
+- **自检**：shell 里跑 `$PSVersionTable.PSVersion`，或新开终端 `pwsh -v`。
+  `5.1.x` = 静默落到了系统自带版。
+- **官方下载**：
+  - winget：`winget install --id Microsoft.PowerShell -e --source winget`
+  - MSI / ZIP / ARM64 全部资产：[PowerShell Releases](https://github.com/PowerShell/PowerShell/releases)
+    （要双击安装就下 `PowerShell-<版本>-win-x64.msi`）
+  - 安装文档：[Microsoft Learn · Installing PowerShell on Windows](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows)
+- **安装**：任一方式装到默认位置即被第一档命中；ZIP 手装则把解压目录加进 PATH（第二档）。
+  安装器里的「Add to PATH」保持勾选。
+- **验证**：`where.exe pwsh` 指向 `...\PowerShell\7\pwsh.exe`，设置页 PowerShell 行显示该路径。
+- **坑**：5.1 不报错，但缺 PS7 语法（三元 `? :`、`??`、`-Parallel`）和 UTF-8 默认编码；
+  要钉死就用 `pwshPath`（见主 README 配置表）。
+
+### 2. Git for Windows · Git Bash（`standard-win-gitbash`）
+
+- **探测链**：`%ProgramFiles%\Git\bin\bash.exe` → `%ProgramFiles%\Git\usr\bin\bash.exe` →
+  `%LOCALAPPDATA%\Programs\Git\bin\bash.exe`（用户级安装也认）→ PATH 里的 `bash.exe`
+  （`%SystemRoot%` 下的 WSL 转发器被排除）。
+- **自检**：`& "C:\Program Files\Git\bin\bash.exe" --version`；交互终端里 `uname -s`
+  应得 `MINGW64_NT-...`。
+- **官方下载**：
+  - winget：`winget install --id Git.Git -e --source winget`
+  - 官方安装器（自动选 x64 / ARM64）：[git-scm.com/download/win](https://git-scm.com/download/win)
+  - 全部版本 + PortableGit：[git-for-windows/git Releases](https://github.com/git-for-windows/git/releases)
+- **安装**：组件页保持勾选「Git Bash」；PATH 选项用默认的
+  「Git from the command line and also from 3rd-party software」即可。机器级/用户级都行。
+- **验证**：`bash --version` 输出 `GNU bash, version 5.x`。
+- **坑**：`C:\Windows\System32\bash.exe` 是 WSL 转发器，不是 Git Bash；PATH 里若别的
+  `bash.exe` 排在前面会先中。Git Bash 用 Cygwin 运行时，无法在 DSH 的 Windows ACL 受限令牌
+  runner 下运行——受限模式下**每个会话首次**命令弹一次知情同意，同意后结果报
+  `enforcement: gitbash-unconfined-consented`。Git Bash **不需要** `~/.bashrc` 的 PATH 守卫
+  （它自己注入 `/usr/bin`、`/mingw64/bin`）。
+
+### 3. MSYS2（`standard-win-msys2`）
+
+- **探测链**：`C:\msys64\usr\bin\bash.exe` → `C:\msys64\bin\bash.exe` → PATH 里含
+  `msys64` / `mingw64` 的目录下的 `bash.exe` → `C:\msys64\msys2.exe`（**仅最后兜底**）。
+- **自检**：`C:\msys64\usr\bin\bash.exe --version`；shell 工具里 `uname -s` 应得
+  `MINGW64_NT-...`。
+- **官方下载**：
+  - winget：`winget install --id MSYS2.MSYS2 -e --source winget`
+  - 官方站点（首页按钮即最新安装器）：[msys2.org](https://www.msys2.org/)
+  - 全部安装器版本：[msys2/msys2-installer Releases](https://github.com/msys2/msys2-installer/releases)
+    （`msys2-x86_64-<日期>.exe`）
+  - 安装器文档（静默安装参数、签名校验）：[msys2.org/docs/installer](https://www.msys2.org/docs/installer/)
+  - 国内换源：[清华 TUNA · MSYS2 镜像帮助](https://mirrors.tuna.tsinghua.edu.cn/help/msys2/)
+- **安装**：安装器默认 `C:\msys64`——**保持默认**，探测链第一档直接命中。用 winget 装完先
+  `where.exe bash` 看落点；若既不在 `C:\msys64` 也不在 PATH 的 msys64 目录里，用 `msys2Path`
+  指过去。然后在「MSYS2 MINGW64」终端跑一次 `pacman -Syu`（提示重开就重开，再 `pacman -Su`）；
+  要 gcc / make：`pacman -S --needed mingw-w64-x86_64-gcc make`。
+- **验证**：shell 工具选 MSYS2 跑 `gcc --version`，应命中 `C:\msys64\mingw64\bin\gcc.exe`。
+- **坑**：`msys2.exe` 是控制台启动器，管道 stdio 下返回 0 且 stdout/stderr 全空——所以它在
+  探测链最后，设置页显示 `launcher-only` 就是探到了它，装 `usr\bin\bash.exe` 才是正解。
+  插件自动注入 `MSYSTEM=MINGW64`（少了它 `/mingw64/bin` 不在 PATH）；但**宿主官方终端**那一行
+  起的是交互式非登录 shell，还要 `~/.bashrc` 里的 PATH 守卫（见主 README「shell 别名」节）。
+  受限沙箱同 Git Bash，需知情同意。
+
+### 4. WSL2（`standard-win-wsl2`）
+
+- **探测链**：固定 `%SystemRoot%\System32\wsl.exe`（Win10 1803+ 自带，可用 `wslPath` 覆盖）；
+  发行版列表取自 `wsl -l -q`，列表为空 → `no-distro`。
+- **自检**：`wsl -l -v`（有发行版且 `VERSION` 为 2）；`wsl -e bash -lc 'uname -sr'`。
+- **官方安装**：
+  - 一条命令（**管理员** PowerShell，装 WSL + 虚拟化平台 + 默认 Ubuntu）：
+    `wsl --install` —— [Microsoft Learn · Install WSL](https://learn.microsoft.com/windows/wsl/install)
+  - 旧版 Windows / 需手动分步：
+    [Install WSL manually](https://learn.microsoft.com/windows/wsl/install-manual)
+  - 可用发行版：`wsl --list --online`；指定发行版如 `wsl --install -d Ubuntu-24.04`
+  - 内核与默认版本：`wsl --update`、`wsl --set-default-version 2`
+- **安装**：`wsl --install` → 重启 → 首次启动设 Linux 用户名/密码 → `wsl --set-default-version 2`。
+  企业机若卡在虚拟化，先在「启用或关闭 Windows 功能」勾上 `Virtual Machine Platform` 与
+  `Windows Subsystem for Linux` 再重启。
+- **验证**：shell 工具选 WSL 跑 `ls -la /mnt/c/`；要固定发行版设 `wslDistro`（留空 = WSL 默认）。
+- **坑**：`System32\bash.exe` 是 WSL 转发器且是 legacy 入口——填进 `gitBashPath` 只会得到
+  `launcher-only`。WSL 在受限模式下**不包装**（独立 Linux VM 本身就是隔离，结果报
+  `wsl-isolation`）。ConPTY 交互终端偶发 `0x8007072c` RPC 错误（一次性命令正常）；
+  跨边界注意 CRLF、大小写敏感与 `wslpath`。
+
+### 5. Niubash · niu（`standard-win-niu` / `standard-ptc-niu`）
+
+- **探测链**：`%LOCALAPPDATA%\Programs\Niubash\niu.exe` →
+  `%LOCALAPPDATA%\Microsoft\WinGet\Links\niu.exe` → `%ProgramFiles%\Niubash\niu.exe` → PATH。
+- **自检**：`& "$env:LOCALAPPDATA\Programs\Niubash\niu.exe" --version`。
+- **官方下载**：
+  - winget：`winget install --id Unixwin.Niubash -e --source winget`
+  - 官网：[unixwin.dev](https://unixwin.dev)
+  - 全部版本（**永远最新**，winget 包常落后一版）：
+    [unixwin/niubash Releases](https://github.com/unixwin/niubash/releases)
+- **安装**：winget 或 Releases 的 `setup.exe`（无 MSI 也行）；`.7z` 体积最小，解压后把目录加进
+  PATH 也能被探测链末档命中。
+- **验证**：shell 工具选 Niubash 跑 `niu --version`（应得 1.x）与 `echo $BASH_VERSION`
+  （应得 `5.3.x`）；可执行名是 `niu.exe`，用完整路径调用最稳。
+- **坑**：winget 包会落后 Releases，追求最新用 setup.exe；`~/.niubashrc` 是它唯一的启动文件；
+  niu 走宿主沙箱 `ctx.sandbox.confine`（受限模式 fail-closed，不是知情同意那种放行）。
+
+### 装完三件事（五种后端通用）
+
+1. **重启 DSH**——PATH 探测在进程启动时完成，重启前设置页仍是旧结论；
+2. **在设置页逐行确认**「默认终端」候选的路径与原因；落点非标准就用同名配置覆盖
+   （`pwshPath` / `gitBashPath` / `msys2Path` / `wslPath` / `niuPath`，语义见主 README 配置表）；
+3. **预设 persona 与实际后端一致**（见上文「安装后三层对齐」），否则模型会按错误语法写命令。
 
 ## 配套推荐：dsh-preset-doctor（DSH 预设医生）
 
@@ -186,7 +302,17 @@ change the terminal) **in the Agent Preset layer**, as a benchmark-style hedge
 against harness plugins that silently rewrite default-terminal semantics at install
 time. Same bash-first outcome, chosen by you, auditable, reproducible — and every
 template carries a "Terminal authority" line telling the model not to switch
-terminals because of in-band tool advertising. Install with
+terminals because of in-band tool advertising. **Off by default:** installing the plugin adds no preset card — the six templates are just files
+shipped in the package, and even `--all` only runs when you run it. Two ways in, either one is
+enough: run the script yourself (A/B below), or hand the model this whole prompt — it has the
+`shell` tool and can do "pick the template for my terminal -> install -> `dsh-preset-doctor`
+migration -> tell me what to select after the restart" in one go:
+
+```text
+Register the terminal-semantics preset that ships with this plugin into the current profile: pick the template matching my default terminal (PowerShell=standard-win, Git Bash=standard-win-gitbash, MSYS2=standard-win-msys2, WSL=standard-win-wsl2, Niubash=standard-win-niu), run node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name <template> to install it, run dsh-preset-doctor once (npm install dsh-preset-doctor in the same profile first if missing) to migrate it into a cordis.patch.yml declaration, then tell me which preset to pick after the restart and which shell the default terminal should be.
+```
+
+Install with
 `node agent-presets/install-presets.mjs --name <preset> [--set key=value]` (run
 `--help` for the full walkthrough: template semantics table, placeholder rules,
 the three post-install alignment steps). From an installed plugin the script sits
@@ -228,17 +354,114 @@ individual tool rows instead of editing YAML by hand. This package writes
 terminal semantics into presets; preset-doctor keeps those presets mountable and
 manageable across generations.
 
-Runtime check & install: whichever shell a template pins must be on disk, and the
-plugin's detection chain falls back SILENTLY — check the version first, then install.
-standard-win: pwsh 7 (`Program Files\PowerShell\7`) → PATH pwsh → Windows PowerShell
-5.1; run `$PSVersionTable.PSVersion` — 5.1.x means the silent fallback; install pwsh 7
-with `winget install --id Microsoft.PowerShell --source winget` or the MSI from
-aka.ms/PSWindows. standard-win-gitbash: `Program Files\Git\{bin,usr}\bin\bash.exe` →
-per-user `%LOCALAPPDATA%\Programs\Git` → PATH (System32 WSL forwarder excluded); run
-`bash --version`; install with `winget install --id Git.Git -e --source winget` or the
-installer at git-scm.com — per-user installs are detected too. standard-win-niu:
-`%LOCALAPPDATA%\Programs\Niubash\niu.exe` → winget Links → `Program Files\Niubash` →
-PATH; run `niu.exe --version` with the full path; install with
-`winget install --id Unixwin.Niubash` or the setup.exe from unixwin.dev / GitHub
-Releases (always the newest build; the winget package may lag one release). Restart
-DSH after installing — the chain picks the new binary up automatically.
+### Terminal runtime check & install (pwsh 7+ / Git Bash / MSYS2 / WSL2 / Niubash)
+
+Whichever shell a template pins must be on disk, and the plugin's detection chain falls back
+SILENTLY — so always read the resolved **path and reason** on the Default terminal row
+(Settings -> General) first:
+
+| Reason | Meaning | Go to |
+|---|---|---|
+| `installed` | an executable was resolved | nothing to do |
+| `not-installed` | no candidate along the chain exists | that backend's "install" |
+| `no-distro` | wsl.exe is there, but no distro is installed | 4. WSL2 |
+| `launcher-only` | a console launcher, not a shell (`msys2.exe`, the `System32\bash.exe` WSL forwarder) | 3 / 4 |
+
+Every backend needs a **DSH restart** afterwards: PATH and fixed locations are probed at process
+start. All winget ids below were verified to exist in 2026-12 (`winget search <id> --exact`).
+
+**1. PowerShell 7+ (`standard-win`, also the global floor)**
+
+- Chain: `%ProgramFiles%\PowerShell\7\pwsh.exe` -> `pwsh.exe` on PATH ->
+  `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` (5.1).
+- Check: `$PSVersionTable.PSVersion`, or `pwsh -v`; `5.1.x` means the silent fallback.
+- Install: `winget install --id Microsoft.PowerShell -e --source winget`; MSI / ZIP / ARM64
+  assets at [PowerShell Releases](https://github.com/PowerShell/PowerShell/releases) (grab
+  `PowerShell-<version>-win-x64.msi` to double-click-install); docs at
+  [Microsoft Learn](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows).
+  A ZIP install must add its folder to PATH; keep "Add to PATH" checked in the installer.
+- Verify: `where.exe pwsh` points at `...\PowerShell\7\pwsh.exe`; the Settings row shows it.
+- Trap: 5.1 fails silently but lacks PS7 syntax (`? :`, `??`, `-Parallel`) and UTF-8 defaults;
+  pin it with `pwshPath`.
+
+**2. Git for Windows · Git Bash (`standard-win-gitbash`)**
+
+- Chain: `%ProgramFiles%\Git\bin\bash.exe` -> `%ProgramFiles%\Git\usr\bin\bash.exe` ->
+  `%LOCALAPPDATA%\Programs\Git\bin\bash.exe` (per-user installs count) -> `bash.exe` on PATH
+  (the System32 WSL forwarder is excluded).
+- Check: `& "C:\Program Files\Git\bin\bash.exe" --version`; `uname -s` in the interactive
+  terminal should print `MINGW64_NT-...`.
+- Install: `winget install --id Git.Git -e --source winget`; the official installer (auto
+  x64/ARM64 pick) at [git-scm.com/download/win](https://git-scm.com/download/win); all versions
+  and PortableGit at [git-for-windows/git Releases](https://github.com/git-for-windows/git/releases).
+  Keep the "Git Bash" component; the default PATH option is fine. Machine- and user-level both work.
+- Verify: `bash --version` prints `GNU bash, version 5.x`.
+- Trap: `C:\Windows\System32\bash.exe` is the WSL forwarder, not Git Bash. Git Bash runs on the
+  Cygwin runtime and cannot execute under DSH's Windows ACL restricted-token runner — in
+  restricted mode the first command of each session asks for informed consent, and an approved
+  run reports `enforcement: gitbash-unconfined-consented`. Git Bash needs **no** `~/.bashrc`
+  PATH guard (it injects `/usr/bin` and `/mingw64/bin` itself).
+
+**3. MSYS2 (`standard-win-msys2`)**
+
+- Chain: `C:\msys64\usr\bin\bash.exe` -> `C:\msys64\bin\bash.exe` -> `bash.exe` in any PATH
+  entry containing `msys64` / `mingw64` -> `C:\msys64\msys2.exe` (last resort only).
+- Check: `C:\msys64\usr\bin\bash.exe --version`; `uname -s` should print `MINGW64_NT-...`.
+- Install: `winget install --id MSYS2.MSYS2 -e --source winget`; the official site
+  ([msys2.org](https://www.msys2.org/)) links the newest installer; all installers at
+  [msys2/msys2-installer Releases](https://github.com/msys2/msys2-installer/releases)
+  (`msys2-x86_64-<date>.exe`); installer docs (silent flags, signature checks) at
+  [msys2.org/docs/installer](https://www.msys2.org/docs/installer/). China mirror help:
+  [TUNA](https://mirrors.tuna.tsinghua.edu.cn/help/msys2/).
+- The installer defaults to `C:\msys64` — **keep it**, the first candidate then hits. With winget,
+  run `where.exe bash` and point `msys2Path` at the result if it is outside `C:\msys64` and outside
+  PATH entries containing msys64. Then run `pacman -Syu` once in the "MSYS2 MINGW64" terminal
+  (reopen when asked, then `pacman -Su`); for gcc / make:
+  `pacman -S --needed mingw-w64-x86_64-gcc make`.
+- Verify: pick MSYS2 and run `gcc --version` — it should hit `C:\msys64\mingw64\bin\gcc.exe`.
+- Trap: `msys2.exe` is a console-allocating launcher that returns exit 0 with zero bytes on piped
+  stdio, which is why it sits last; a `launcher-only` reason in Settings means it was picked —
+  install `usr\bin\bash.exe` instead. The plugin injects `MSYSTEM=MINGW64` (without it
+  `/mingw64/bin` never reaches PATH), but the **official host terminal** starts an interactive
+  non-login shell and still needs the `~/.bashrc` PATH guard (see the main README's shell-alias
+  section). Same consent rule as Git Bash under the restricted sandbox.
+
+**4. WSL2 (`standard-win-wsl2`)**
+
+- Chain: the fixed `%SystemRoot%\System32\wsl.exe` (bundled since Win10 1803, override with
+  `wslPath`); the distro list comes from `wsl -l -q`, and an empty list means `no-distro`.
+- Check: `wsl -l -v` (a distro with `VERSION` 2) and `wsl -e bash -lc 'uname -sr'`.
+- Install: from an **administrator** PowerShell run `wsl --install` (WSL + Virtual Machine
+  Platform + a default Ubuntu) — [Microsoft Learn · Install WSL](https://learn.microsoft.com/windows/wsl/install);
+  older Windows / step-by-step: [Install WSL manually](https://learn.microsoft.com/windows/wsl/install-manual);
+  list distros with `wsl --list --online` and pick one with `wsl --install -d Ubuntu-24.04`;
+  kernel and default version via `wsl --update` / `wsl --set-default-version 2`.
+- Then reboot, set the Linux user/password on first launch. On managed machines where the
+  virtualization check sticks, enable `Virtual Machine Platform` and `Windows Subsystem for Linux`
+  in "Turn Windows features on or off" and reboot.
+- Verify: pick WSL and run `ls -la /mnt/c/`; set `wslDistro` to pin a distro (empty = WSL default).
+- Trap: `System32\bash.exe` is the legacy WSL forwarder — pointing `gitBashPath` at it only yields
+  `launcher-only`. WSL is **not** wrapped under the restricted sandbox (its own VM is the
+  isolation; results report `wsl-isolation`). The ConPTY interactive terminal occasionally hits
+  the `0x8007072c` RPC error (one-shot commands are fine); mind CRLF, case sensitivity and
+  `wslpath` across the boundary.
+
+**5. Niubash · niu (`standard-win-niu` / `standard-ptc-niu`)**
+
+- Chain: `%LOCALAPPDATA%\Programs\Niubash\niu.exe` ->
+  `%LOCALAPPDATA%\Microsoft\WinGet\Links\niu.exe` -> `%ProgramFiles%\Niubash\niu.exe` -> PATH.
+- Check: `& "$env:LOCALAPPDATA\Programs\Niubash\niu.exe" --version`.
+- Install: `winget install --id Unixwin.Niubash -e --source winget`; the site
+  [unixwin.dev](https://unixwin.dev); always-newest builds at
+  [unixwin/niubash Releases](https://github.com/unixwin/niubash/releases) (the winget package
+  usually lags one release). The `.7z` is smallest — unpacking it and adding the folder to PATH
+  also satisfies the chain's last candidate.
+- Verify: pick Niubash and run `--version` (expect 1.x) plus `echo $BASH_VERSION` (expect
+  `5.3.x`); the executable is `niu.exe`, so calling it by full path is safest.
+- Trap: the winget build lags; `~/.niubashrc` is the only startup file; niu goes through the host's
+  `ctx.sandbox.confine` (fail-closed in restricted mode, not the consent path).
+
+**Three things after any install:** restart DSH (PATH is probed at process start); confirm each
+candidate's path and reason on the Settings row and override a non-standard location with the
+matching `pwshPath` / `gitBashPath` / `msys2Path` / `wslPath` / `niuPath` config key; and keep the
+preset persona's shell anchor equal to the real backend (step 3 of "post-install alignment").

@@ -28,6 +28,25 @@ DSH（DeepSeek Harness）插件：一个 `shell` 工具，在 Windows 上统一�
 
 每次调用都启动全新 shell：**不保留状态**（cwd / 变量 / 别名）——请传 `workdir` 而不是用 `cd`。
 
+## 终端运行时（前置条件：五种后端怎么装）
+
+`shell` 只在你选的后端上执行，探测链是**静默**的：先看「设置 → 通用 → 默认终端」行给出的
+解析路径与原因（`not-installed` / `no-distro` / `launcher-only`），再按下面补装。装完**重启 DSH**
+（PATH 在进程启动时探测）。
+
+| 后端 | 一条命令（winget） | 官方下载 / 文档 | 自检 |
+|------|--------------------|-----------------|------|
+| PowerShell 7+ | `winget install --id Microsoft.PowerShell -e --source winget` | [Releases（MSI / ZIP / ARM64）](https://github.com/PowerShell/PowerShell/releases) · [安装文档](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) | `$PSVersionTable.PSVersion`（5.1.x = 未装 7） |
+| Git Bash | `winget install --id Git.Git -e --source winget` | [git-scm.com/download/win](https://git-scm.com/download/win) · [Releases](https://github.com/git-for-windows/git/releases) | `bash --version` |
+| MSYS2 | `winget install --id MSYS2.MSYS2 -e --source winget` | [msys2.org](https://www.msys2.org/) · [安装器 Releases](https://github.com/msys2/msys2-installer/releases) · [安装文档](https://www.msys2.org/docs/installer/) | `C:\msys64\usr\bin\bash.exe --version` |
+| WSL2 | `wsl --install`（管理员 PowerShell） | [Microsoft Learn · Install WSL](https://learn.microsoft.com/windows/wsl/install) · [手动安装](https://learn.microsoft.com/windows/wsl/install-manual) | `wsl -l -v` |
+| Niubash | `winget install --id Unixwin.Niubash -e --source winget` | [unixwin.dev](https://unixwin.dev) · [Releases](https://github.com/unixwin/niubash/releases) | `niu --version` |
+
+逐项的探测链、验证命令、落点覆盖（`pwshPath` / `gitBashPath` / `msys2Path` / `wslPath` /
+`niuPath`）与坑位（`msys2.exe` 不能用、`System32\bash.exe` 是 WSL 转发器、pwsh 5.1 静默回退、
+Cygwin 系的受限沙箱知情同意）见
+[`agent-presets/README.md` 的「终端运行时检查与安装」](agent-presets/README.md)。
+
 ## 界面预览
 
 设置 → 通用 里的「默认终端」行：用户在 PowerShell / Git Bash / MSYS2 / WSL 之间选择，`shell` 工具只按这个设置执行，模型无法覆盖：
@@ -42,7 +61,7 @@ DSH（DeepSeek Harness）插件：一个 `shell` 工具，在 Windows 上统一�
 - 后台任务注册进通用 `jobs` registry，支持 `run_in_background` / `job_output` / `job_kill`。
 - 前端设置页的「默认终端」是枚举（UI 自动渲染为下拉），模型每次调用都只按该设置执行，无法自行切换终端。
 - **钉版 POSIX 运行时载荷（第五个一等终端后端，默认关）**：载荷包 `@drscrewdriver/posix-runtime-win32-x64`（命名政策：我们的制品不带 bash/gitbash/msys token；里面是 Git-for-Windows 运行时树）。两层开关：`enablePosixPayload: true`（操作者门，启动时跑摘要校验）+ 设置页里的「POSIX payload」行开关 `shellPayload`（默认关，决定已装载载荷能否进选择器/被选为默认终端）；它有自己的目录行、专属工具描述（bash -lc）、交互终端与 `payload-unconfined` 执法面，**不顶替 Git Bash 槽位**。载荷不随包下载，用 `node scripts/provision-payload.mjs --from <本地 PortableGit SFX>` 自备（反解包 + SHA-256 钉版，自管不取用任何第三方载荷包）；**检测到已装 WSL 发行版时只记一条建议日志**（WSL 里的 bash 通常更好用，拿不准选 `wsl`），不屏蔽载荷行——硬门只有摘要校验一条；校验不过即 fail-closed，绝不裸跑、绝不静默换执行器。详见 `src/payload.ts` 头注释。
-- **终端语义预设模板（`agent-presets/`）**：把「默认终端 + 命令语法 + 终端归属权」显式声明在 Agent Preset 层的可分发模板（PowerShell / Git Bash / MSYS2 / WSL2 / Niubash 五变体，含 Terminal authority 锚；另有实验性的 `standard-ptc-niu`——同一份 niu 壳锚 + PTC/`run_code` 工具面，点名安装不进 `--all`），用 `npm run presets:install` 装机（0.1.7+ 宿主不再扫描预设目录，装完须跑一次 `dsh-preset-doctor` 把目录迁移成 `cordis.patch.yml` 声明，再重启选择；详见 `agent-presets/README.md`）——对标那些「安装即改写默认终端语义」的插件：同一份 bash-first 体验，由你在预设层自己选，可审计、可复现。
+- **终端语义预设模板（`agent-presets/`）**：把「默认终端 + 命令语法 + 终端归属权」显式声明在 Agent Preset 层的可分发模板（PowerShell / Git Bash / MSYS2 / WSL2 / Niubash 五变体，含 Terminal authority 锚；另有实验性的 `standard-ptc-niu`——同一份 niu 壳锚 + PTC/`run_code` 工具面，点名安装不进 `--all`），用 `npm run presets:install` 装机（**默认不启用**：装插件不会出现预设卡，装完须跑一次 `dsh-preset-doctor` 把目录迁移成 `cordis.patch.yml` 声明，再重启选择；设置卡里有一句可直接发给模型的提示词，让它一次完成注册；详见 `agent-presets/README.md`）——对标那些「安装即改写默认终端语义」的插件：同一份 bash-first 体验，由你在预设层自己选，可审计、可复现。
 - **终端历史回顾（`terminal {action:"history"}`）**：新开动作，惰性读取两类历史源——人类在 PSReadLine / `.bash_history` 里手敲过的命令，与刚关闭的终端会话屏幕尾部。默认 `historyShell:false`（因为 PSReadLine 含明文 token/口令）；`source:"screen"` 无需开关，任何会话 `close` 后自动进入 `ScreenHistoryStore`（内存 LRU 30 项 + 可选落盘）。既六动作行为与返回完全不变。
 
 ## 安装（web profile）

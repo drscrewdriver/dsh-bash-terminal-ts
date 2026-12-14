@@ -4,7 +4,7 @@
 
 ![test](https://github.com/drscrewdriver/dsh-bash-terminal-ts/actions/workflows/test.yml/badge.svg)
 
-Plugin DSH (DeepSeek Harness): uno strumento `shell` che esegue in modo unificato su Windows i comandi di **quattro** terminali — **PowerShell / Git Bash / MSYS2 / WSL**.
+Plugin DSH (DeepSeek Harness): uno strumento `shell` che esegue in modo unificato su Windows i comandi di **cinque** terminali — **PowerShell / Git Bash / MSYS2 / WSL / Niubash**.
 
 > **Questo repository è la riscrittura TypeScript di `MAXeaglet/dsh-bash-terminal`**, con supporto MSYS2/MINGW64 funzionante. Le linee di compatibilità sono ricavate per segmento di versione dell'host DSH; tutte le linee condividono il nome di pacchetto `dsh-bash-terminal-ts` e si distinguono tramite dist-tag npm:
 >
@@ -24,8 +24,35 @@ Plugin DSH (DeepSeek Harness): uno strumento `shell` che esegue in modo unificat
 | `gitbash` | `bash -lc <cmd>` di Git for Windows | POSIX; `/d/workspace`; PATH con `/usr/bin` e `/mingw64/bin` | `$NAME` |
 | `msys2` | `bash -lc <cmd>` di MSYS2 (`C:\msys64\usr\bin\bash.exe`) | POSIX; `/c/...`; PATH con `/usr/bin` e `/mingw64/bin` (gcc / make) | `$NAME` (injection automatica di `MSYSTEM=MINGW64`) |
 | `wsl` | `wsl [-d <distro>] -e bash -lc <cmd>` | Linux; `/mnt/d/...` | `$NAME` (tramite WSLENV) |
+| `niu` | [Niubash](https://github.com/unixwin/niubash) `niu -lc <cmd>` (bash 5.3 nativo in Rust, senza livello di emulazione MSYS) | POSIX; traduzione deterministica dei percorsi per `C:\...` e `/c/...`; livello comandi WinuxCmd (178 applet) | `$NAME` |
 
 Ogni chiamata avvia una shell completamente nuova: **nessuno stato viene conservato** (cwd / variabili / alias) — passa `workdir` invece di usare `cd`.
+
+## Terminal di esecuzione (prerequisiti: installare i cinque backend)
+
+Lo strumento `shell` esegue solo il backend scelto, e la sua catena di rilevamento ripiega
+**silenziosamente**: leggi prima percorso e motivo nella riga «Terminale predefinito»
+(Impostazioni → Generale) — `not-installed` / `no-distro` / `launcher-only` — poi installa.
+**Riavvia DSH** dopo (il PATH viene sondato all'avvio del processo).
+
+| Backend | Comando winget | Download ufficiale / documentazione | Verifica |
+|---------|----------------|-------------------------------------|----------|
+| PowerShell 7+ | `winget install --id Microsoft.PowerShell -e --source winget` | [Releases (MSI / ZIP / ARM64)](https://github.com/PowerShell/PowerShell/releases) · [documentazione di installazione](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) | `$PSVersionTable.PSVersion` (5.1.x = niente PS7) |
+| Git Bash | `winget install --id Git.Git -e --source winget` | [git-scm.com/download/win](https://git-scm.com/download/win) · [Releases](https://github.com/git-for-windows/git/releases) | `bash --version` |
+| MSYS2 | `winget install --id MSYS2.MSYS2 -e --source winget` | [msys2.org](https://www.msys2.org/) · [release dell'installer](https://github.com/msys2/msys2-installer/releases) · [documentazione installer](https://www.msys2.org/docs/installer/) | `C:\msys64\usr\bin\bash.exe --version` |
+| WSL2 | `wsl --install` (PowerShell amministratore) | [Microsoft Learn · Installare WSL](https://learn.microsoft.com/windows/wsl/install) · [installazione manuale](https://learn.microsoft.com/windows/wsl/install-manual) | `wsl -l -v` |
+| Niubash | `winget install --id Unixwin.Niubash -e --source winget` | [unixwin.dev](https://unixwin.dev) · [Releases](https://github.com/unixwin/niubash/releases) | `niu --version` |
+
+Catene di rilevamento dettagliate, comandi di verifica, override dei percorsi (`pwshPath` /
+`gitBashPath` / `msys2Path` / `wslPath` / `niuPath`) e trappole (`msys2.exe` inutilizzabile,
+`System32\bash.exe` è il forwarder WSL, pwsh 5.1 = ripiego silenzioso, la famiglia Cygwin richiede
+consenso informato nella sandbox ristretta): vedi `agent-presets/README.md`.
+
+I modelli di preset inclusi **non sono attivi per impostazione predefinita**: installare il plugin
+non aggiunge alcuna scheda preset. Installane uno a mano
+(`node node_modules/dsh-bash-terminal-ts/agent-presets/install-presets.mjs --name <modello>`, poi
+`dsh-preset-doctor`) oppure invia al modello il prompt pronto nella scheda delle impostazioni perché
+faccia tutto in un colpo solo.
 
 ## Anteprima dell'interfaccia
 
