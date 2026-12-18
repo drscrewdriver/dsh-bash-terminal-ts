@@ -71,6 +71,10 @@ assert.ok(bridgeRoutes.includes("/api/bash-terminal/terminals"), "browser termin
 const reg = registered as ToolDefinition;
 assert.strictEqual(reg.name, "shell");
 assert.strictEqual(reg.parameters.properties.shell, undefined, "model-facing shell param removed");
+// rc.4 alignment: the registered copy still tells the model description is required...
+assert.deepStrictEqual(reg.parameters.required, ["description", "command"], "model-facing required list stays in rc4 order");
+assert.strictEqual(reg.parameters.properties.description?.type, "string", "description stays a string on the model schema");
+assert.strictEqual(reg.parameters.properties.description?.required, undefined, "defineTool compiled description as optional for execution");
 
 // ---- mock subprocess + execute() ----
 const fakeHandle = {
@@ -86,6 +90,30 @@ ctx.subprocess = {
 };
 
 const exec: ToolRunContext = { signal: new AbortController().signal, agent: { id: "agent-s1", session: { header: { cwd: "D:/WorkSpace" } } }, callId: "c1" };
+
+// rc.4 alignment: execution through the real defineTool accepts an omitted description.
+userDefaultShell = "powershell";
+const omittedExecResult = await reg.execute({ command: "Get-Date" }, exec) as ForegroundResult;
+assert.strictEqual(omittedExecResult.kind, "foreground", "omitted description still executes");
+spawnCalls.length = 0;
+
+// rc.4 alignment: presenter output omits the absent keys instead of emitting undefined/empty values.
+assert.deepStrictEqual(reg.presentCall!({ command: "ls" }), { card: "terminal", title: "ls" }, "foreground call without description has no description/cwd keys");
+assert.deepStrictEqual(reg.presentCall!({ command: "ls", description: "list" }), { card: "terminal", title: "ls", description: "list" }, "foreground call with description unchanged");
+assert.deepStrictEqual(
+  reg.presentCall!({ command: "sleep 1", run_in_background: true }),
+  { card: "generic", title: "sleep 1", kind: "execute", rawInput: "sleep 1" },
+  "background call without description has no content key"
+);
+assert.deepStrictEqual(
+  reg.presentCall!({ command: "sleep 1", description: "t", run_in_background: true }),
+  { card: "generic", title: "sleep 1", kind: "execute", rawInput: "sleep 1", content: [{ type: "text", text: "t" }] },
+  "background call with description unchanged"
+);
+assert.strictEqual(reg.presentCall!({ command: "ls", description: null }), undefined, "invalid description falls back to the generic row");
+const omittedPresent = reg.presentResult!({ command: "ls" }, { content: [{ type: "text", text: "ok\n[exit code: 0]" }] });
+assert.strictEqual(omittedPresent?.card, "terminal", "presentResult still renders terminal card without description");
+assert.strictEqual(omittedPresent?.output, "ok");
 
 // 1) user setting = powershell (default) -> powershell argv
 userDefaultShell = "powershell";

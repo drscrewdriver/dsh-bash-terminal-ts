@@ -690,7 +690,7 @@ export function toolDescription(backgroundEnabled: boolean, shell: string = DEFA
 /** The shell tool's arguments after runtime validation. */
 export type ValidatedShellArgs = {
   command: string;
-  description: string;
+  description?: string;
   timeoutMs?: number;
   distro?: string;
   sandbox_permissions?: string;
@@ -704,7 +704,7 @@ export function validateArgs(args: Record<string, unknown>): ValidatedShellArgs 
   if (typeof args.command !== "string" || args.command.trim().length === 0) {
     throw new Error("invalid command: expected a non-empty string");
   }
-  if (typeof args.description !== "string" || args.description.trim().length === 0) {
+  if (args.description !== undefined && (typeof args.description !== "string" || args.description.trim().length === 0)) {
     throw new Error("invalid description: expected a non-empty string");
   }
   if (args.timeoutMs !== undefined && (typeof args.timeoutMs !== "number" || !Number.isFinite(args.timeoutMs) || args.timeoutMs <= 0)) {
@@ -1134,7 +1134,7 @@ export function apply(ctx: BashTerminalContext, config: Partial<ConfigValues> = 
     return { ...assembled, tools };
   });
 
-  ctx.tools.register(defineTool<ShellToolResult>({
+  const shellTool = defineTool<ShellToolResult>({
     name: toolName,
     description: toolDescription(backgroundEnabled, currentShell()),
     parameters: {
@@ -1145,7 +1145,6 @@ export function apply(ctx: BashTerminalContext, config: Partial<ConfigValues> = 
       },
       description: {
         type: "string",
-        required: true,
         description: "Clear, concise description of what this command does in active voice, 5-10 words (shown in the UI). Examples: \"ls\" -> \"List files in current directory\"; \"git status\" -> \"Show working tree status\"; \"npm install\" -> \"Install package dependencies\"."
       },
       distro: {
@@ -1343,13 +1342,15 @@ export function apply(ctx: BashTerminalContext, config: Partial<ConfigValues> = 
           title: args.command as string,
           kind: "execute",
           rawInput: args.command,
-          content: [{ type: "text", text: args.description as string }]
+          ...(args.description !== undefined
+            ? { content: [{ type: "text", text: args.description as string }] }
+            : {})
         };
       }
       return {
         card: "terminal",
         title: args.command as string,
-        description: args.description as string,
+        ...(args.description !== undefined ? { description: args.description as string } : {}),
         ...(args.workdir !== undefined ? { cwd: args.workdir } : {})
       };
     },
@@ -1363,7 +1364,12 @@ export function apply(ctx: BashTerminalContext, config: Partial<ConfigValues> = 
       const { body, ...exit } = parseExitStatus(raw);
       return { card: "terminal", output: body, ...exit };
     }
-  }));
+  });
+  // Keep the model's required fields separate from the schema defineTool uses for execution and replay.
+  ctx.tools.register({
+    ...shellTool,
+    parameters: { ...shellTool.parameters, required: ["description", "command"] }
+  });
 }
 
 //#region internals for tests

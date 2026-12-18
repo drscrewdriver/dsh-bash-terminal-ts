@@ -213,7 +213,7 @@ export declare function toolDescription(backgroundEnabled: boolean, shell?: stri
 /** The shell tool's arguments after runtime validation. */
 export type ValidatedShellArgs = {
     command: string;
-    description: string;
+    description?: string;
     timeoutMs?: number;
     distro?: string;
     sandbox_permissions?: string;

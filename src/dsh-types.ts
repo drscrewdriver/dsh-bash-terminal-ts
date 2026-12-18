@@ -53,6 +53,7 @@ export interface ToolParameterProperty {
 export interface ToolParameters {
   type: "object";
   properties: Record<string, ToolParameterProperty>;
+  required?: string[];
 }
 
 /** Flat parameter map as accepted by defineTool (wrapped into `ToolParameters` by the runtime). */
@@ -111,6 +112,8 @@ export interface ToolDefinition {
   parameters: ToolParameters;
   output: ToolOutputDefinition;
   execute: (args: Record<string, unknown>, exec: ToolRunContext) => Promise<unknown>;
+  presentCall?: (args: Record<string, unknown>) => CallView | undefined;
+  presentResult?: (args: Record<string, unknown>, result: ToolResult) => CallView | undefined;
 }
 
 // ---- ctx services ------------------------------------------------------------

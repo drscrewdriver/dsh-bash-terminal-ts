@@ -122,6 +122,13 @@ assert.throws(() => validateArgs({ command: "  ", description: "x" }));
 validateArgs({ command: "ls", description: "x", shell: "fish" });
 assert.throws(() => validateArgs({ command: "ls", description: "x", timeoutMs: -5 }));
 
+// rc.4 alignment: execution/replay tolerates an omitted description, but an
+// explicit null / non-string / empty / whitespace value is still rejected.
+assert.strictEqual(validateArgs({ command: "ls" }).description, undefined, "omitted description passes through as undefined");
+for (const bad of [null, 42, "", "   "]) {
+  assert.throws(() => validateArgs({ command: "ls", description: bad }), /invalid description/, `description ${JSON.stringify(bad)} is rejected`);
+}
+
 // ---- backend-aware tool description -----------------------------------------
 
 // Every backend is covered by its own lead sentence. This list is derived from
