@@ -171,6 +171,11 @@ After restarting DSH, the official “New” dropdown should list `msys-bash.exe
 
 `terminal` actions: `open` (start a session on the configured default terminal), `send` (write input + read new output), `read`, `signal` (SIGINT = Ctrl+C etc.), `close`, `list` (enumerate live sessions). Reads wait for output to settle (quiet 300ms, cap 5s) so `send` returns the complete reply; buffer overflow reports a `truncated` notice. State (cwd / variables / aliases) persists across calls; end input with `\\n`. Sessions are background jobs (`job_kill` works) and auto-close after 10 idle minutes (`idleMs` overrides on open).
 
+## Model usage
+
+- One-shot command (default terminal): `shell(command: "git status", description: "Show git status")`
+- Keep passing `description` as the tool schema still requires it; omitting it is tolerated only at execution/replay time (old logs, hand-written calls), and an explicit `null` or blank value is still rejected.
+
 ## Terminal history review (0.9.6+)
 
 - **Two sources, one action**: `terminal {action:"history"}` accepts `source:"shell"` (human-entered commands from PSReadLine / `.bash_history`), `source:"screen"` (the tail of recently closed sessions from the plugin's own `ScreenHistoryStore`), or `source:"auto"` (default: merge shell first then screen). What the agent itself ran is left to the host's `ctx.sessionQuery`; this plugin deliberately does not mirror that axis.

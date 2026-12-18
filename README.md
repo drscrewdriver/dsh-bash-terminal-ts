@@ -210,6 +210,7 @@ Git 那条**绕不开提权**，两个独立原因：`CreateHardLink` 要求对*
 ## 模型使用示例
 
 - 一次性命令（默认终端）：`shell(command: "git status", description: "查看 git 状态")`
+- 仍应按工具 schema 传 `description`（模型面仍为必填）；省略只用于执行容错（回放旧日志、自写调用），显式传 `null` / 空白仍会被拒。
 - 跨轮保持状态（交互式）：`terminal(action: "open")` → 记下 `sessionId` → `terminal(action: "send", sessionId, input: "cd /d/project\n")` → `terminal(action: "send", sessionId, input: "npm run dev\n")` → `terminal(action: "close", sessionId)`
 - 中断正在运行的程序：`terminal(action: "signal", sessionId, signal: "SIGINT")`
 - 查看活动会话：`terminal(action: "list")`

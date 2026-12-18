@@ -7,6 +7,12 @@
 
 ## Unreleased
 
+**对齐 DSH 0.3.0-rc.4：`shell` 工具执行/回放接受省略 `description`，模型 schema 仍必填。**
+
+- 执行/回放面：`defineTool` 以非必填的 `description` 编译，注册副本把 `required: ["description", "command"]` 补回模型面；`validateArgs` 对 `undefined` 放行，显式 `null` / 非字符串 / 空串 / 纯空白仍报 `invalid description: expected a non-empty string`。
+- 呈现面：省略时前景 `terminal` CallView 不带 `description` 键（仍带 `title` / `cwd`），后台 `generic` CallView 不带 `content` 键；带值时输出逐字段不变。
+- 测试：`test/unit.ts` 覆盖 `validateArgs` 的省略与非法分支；`test/apply.ts` 覆盖注册面 `required`、无 description 的 `execute`、四种 `presentCall` 与省略 description 的 `presentResult`。
+
 **文档与设置卡：五种终端运行时的安装指引补齐，预设模板「默认不启用」说清并给出一句提示词。**
 
 - `agent-presets/README.md` 的「终端运行时检查与安装」由三行表扩成五种后端逐节说明（pwsh 7+ /
