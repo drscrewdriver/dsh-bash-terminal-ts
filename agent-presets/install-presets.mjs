@@ -18,10 +18,10 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = readdirSync(HERE, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-// Experimental templates are opt-in ONLY: they need a host release that ships an
-// extra plugin row (PTC needs `@deepseek-ai/dsh-agent-tool-presentation`), so a
-// blanket `--all` on an older host would break the whole install. Naming prefix
-// keeps the rule visible in the directory listing; `--name` still installs them.
+// Experimental templates are opt-in ONLY: they rely on the PTC projection row
+// (`@deepseek-ai/dsh-tool-registry-ptc`), so a blanket `--all` on an older/unknown
+// host could break the whole install. Naming prefix keeps the rule visible in the
+// directory listing; `--name` still installs them.
 const EXPERIMENTAL = TEMPLATES.filter((t) => t.startsWith("standard-ptc-"));
 const STABLE = TEMPLATES.filter((t) => !EXPERIMENTAL.includes(t));
 
@@ -63,9 +63,9 @@ if (opt.help || opt.list) {
       "  standard-ptc-niu      Niubash + PTC     - the same shell anchor over run_code: tools are called",
       "                                           from inside one program per step, not one call each.",
       "                                           REQUIRES a host that ships",
-      "                                           @deepseek-ai/dsh-agent-tool-presentation with mode: ptc.",
-      "                                           On an older host the preset does not mount, so install",
-      "                                           it on purpose and check the card after a restart.",
+      "                                           @deepseek-ai/dsh-tool-registry-ptc.",
+      "                                           If the preset card is missing after a restart, check",
+      "                                           that host package; install it on purpose.",
       "",
       "placeholders (%%token%% lines in the persona):",
       "  --set pythonPath=<path>         Windows interpreter; bash templates want /c/... form",
@@ -193,9 +193,9 @@ if (wrote > 0) {
 console.log("next: 2) pick the preset per session;");
 console.log("3) set this plugin's defaultShell (Settings -> General) to the SAME terminal the preset anchors.");
 if (chosen.some((n) => n.startsWith("standard-ptc-"))) {
-  console.log("and for a PTC template: it only mounts on a host that ships mode: ptc in");
-  console.log("@deepseek-ai/dsh-agent-tool-presentation - if the preset card is missing after the");
-  console.log("restart, the host is too old for it (nothing else in the preset set is affected).");
+  console.log("and for a PTC template: it relies on the host's tool-registry-ptc row");
+  console.log("@deepseek-ai/dsh-tool-registry-ptc - if the preset card is missing after the");
+  console.log("restart, check that host package (nothing else in the preset set is affected).");
 }
 if (Object.keys(sets).length === 0) {
   console.log("note: no --set was passed, so machine-specific sentences (python path) were dropped;");

@@ -9,9 +9,9 @@
 //      `unknown prompt variable "{{cwd}}"` and the WHOLE preset is refused
 //      (the panel shows a red "load failed" card). The working directory now
 //      comes from the host runtime context, so nothing is lost by removing it.
-//   2. `@deepseek-ai/dsh-workflow-worker-thread` — renamed to
-//      `@deepseek-ai/dsh-workflow-ptc` in host 0.1.6-alpha.1. A preset that
-//      still names the old package installs but cannot resolve it.
+//   2. retired host packages — the old workflow family, the removed list-agents
+//      subpath and agent-tool-presentation. A preset that still names one installs
+//      but cannot resolve (or mounts a row the current host no longer has).
 //
 // This file is a zero-dependency text scan on purpose: the repo has no `yaml`
 // dependency, and a raw scan can also see comments — which is exactly where the
@@ -29,10 +29,27 @@ const PRESETS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "agent-p
 const ALLOWED_PROMPT_VARS = ["model", "provider"];
 
 /** Packages that were renamed or removed; naming one installs a preset that cannot load. */
-const RETIRED_PACKAGES = ["@deepseek-ai/dsh-workflow-worker-thread"];
+const RETIRED_PACKAGES = [
+  "@deepseek-ai/dsh-workflow-worker-thread",
+  "@deepseek-ai/dsh-workflow-ptc",
+  "@deepseek-ai/dsh-tool-workflow",
+  "@deepseek-ai/dsh-tool-ralph",
+  "@deepseek-ai/dsh-tool-subagent-control/list-agents",
+  "@deepseek-ai/dsh-agent-tool-presentation",
+];
 
-/** Every preset directory must name this package instead of the retired one. */
-const REQUIRED_PACKAGES = ["@deepseek-ai/dsh-workflow-ptc"];
+/** Old row ids / isolation keys / engine names that current hosts no longer expose. */
+const RETIRED_ROW_TOKENS = [
+  "workflowEngine",
+  "workflow-ptc",
+  "tool-workflow",
+  "tool-ralph",
+  "tool-subagent-list-agents",
+  "tool-presentation",
+];
+
+/** The opt-in PTC template uses the current registry-projection row. */
+const PTC_PACKAGE = "@deepseek-ai/dsh-tool-registry-ptc";
 
 const VAR_RE = /\{\{\s*([A-Za-z_][\w-]*)\s*\}\}/g;
 
@@ -51,6 +68,7 @@ function templates(): string[] {
 
 const files = templates();
 assert.ok(files.length >= 6, `expected at least six preset templates, found ${files.length}`);
+let ptcTemplates = 0;
 
 for (const file of files) {
   const label = file.slice(PRESETS_DIR.length + 1).replace(/[\\/]agent\.cordis\.yml$/, "");
@@ -73,15 +91,28 @@ for (const file of files) {
     `${label}: references the removed {{cwd}} prompt variable — the whole preset will fail to load`,
   );
 
-  // 3. No retired package names; the replacement must be present.
+  // 3. No retired package names/rows; the PTC template uses tool-registry-ptc.
   for (const retired of RETIRED_PACKAGES) {
     assert.ok(
       !text.includes(retired),
       `${label}: still names the retired package ${retired} — the installed preset cannot resolve it`,
     );
   }
-  for (const required of REQUIRED_PACKAGES) {
-    assert.ok(text.includes(required), `${label}: is missing ${required}`);
+  for (const token of RETIRED_ROW_TOKENS) {
+    assert.ok(
+      !text.includes(token),
+      `${label}: still contains retired row/token ${token} — the current host does not provide it`,
+    );
+  }
+  if (label.startsWith("standard-ptc-")) {
+    ptcTemplates += 1;
+    assert.ok(text.includes("- id: tool-registry-ptc"), `${label}: PTC template must name the tool-registry-ptc row`);
+    assert.ok(text.includes(PTC_PACKAGE), `${label}: PTC template is missing ${PTC_PACKAGE}`);
+  } else {
+    assert.ok(
+      !text.includes("tool-registry-ptc"),
+      `${label}: only the opt-in PTC template may mount tool-registry-ptc`,
+    );
   }
 
   // 4. Every plugin row names a resolvable package. This catches a hand-edited
@@ -100,4 +131,5 @@ for (const file of files) {
   });
 }
 
+assert.ok(ptcTemplates >= 1, "expected at least one standard-ptc-* preset template");
 console.log(`PRESET TEMPLATE GUARD PASSED (${files.length} templates)`);

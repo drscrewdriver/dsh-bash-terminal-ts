@@ -233,17 +233,13 @@
         headChars: 4096
         tailChars: 1024
 
-# ── delegation and workflows ────────────────────────────────────────────────
+# ── delegation ──────────────────────────────────────────────────────────────
 
 # The `subagents` registry and its spawn/fork backends live in the HOST
 # composition: the registry is a process singleton whose cross-session queries
 # the api-proxy serves to the browser, and a provider name may only be
 # registered once. This preset contributes the delegation TOOLS, which resolve
 # that host registry.
-#
-# `workflows` is different — nothing outside an agent reads it — so every row
-# that reaches it shares one entry-local realm here, and a consumer left
-# outside would resolve a host registry this preset does not populate.
 #
 # `tool-subagent-report` is host-plane for the same reason as the registry,
 # not because a preset may not want it: it registers a CONTINUABLE SETUP on
@@ -253,14 +249,9 @@
 - id: delegation
   name: cordis:group
   group: true
-  isolate:
-    workflowEngine: true
   config:
     - id: tool-subagent-control
       name: '@deepseek-ai/dsh-tool-subagent-control'
-
-    - id: tool-subagent-list-agents
-      name: '@deepseek-ai/dsh-tool-subagent-control/list-agents'
 
     - id: tool-subagent
       name: '@deepseek-ai/dsh-tool-subagent'
@@ -297,20 +288,6 @@
         backgroundMode: one-shot
         maxDepth: provider-managed
 
-    - id: workflow-ptc
-      name: '@deepseek-ai/dsh-workflow-ptc'
-      config:
-        provider: spawn
-
-    - id: tool-workflow
-      name: '@deepseek-ai/dsh-tool-workflow'
-
-    - id: tool-ralph
-      name: '@deepseek-ai/dsh-tool-ralph'
-      config:
-        subagentProvider: spawn
-        maxRounds: 64
-
 # ── remaining model-facing rows ─────────────────────────────────────────────
 
 - id: tool-ask-user
@@ -332,18 +309,11 @@
 # ── programmatic tool calling (PTC) ─────────────────────────────────────────
 
 # This is the row that makes the template different from the standard set:
-# `mode: ptc` replaces the per-call catalog with `run_code`, so tools are called
+# `tool-registry-ptc` exposes the registry's PTC projection: tools are called
 # from inside one program per step and results come back as values instead of
 # tool-result cards. The persona suffix above is written for it.
-#
-# Host requirement: a release that ships
-# `@deepseek-ai/dsh-agent-tool-presentation` with the PTC mode. On an older host
-# the row cannot resolve and the preset does not mount — which is why this
-# template is opt-in and deliberately NOT part of `--all`.
-- id: tool-presentation
-  name: '@deepseek-ai/dsh-agent-tool-presentation'
-  config:
-    mode: ptc
+- id: tool-registry-ptc
+  name: '@deepseek-ai/dsh-tool-registry-ptc'
 
 - id: present
   name: '@deepseek-ai/dsh-tool-present'

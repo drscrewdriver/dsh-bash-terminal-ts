@@ -21,12 +21,12 @@ DSH 0.2.1-alpha.3 起子代理能力面强制走预设（`agentPreset`，toolFil
 | `standard-win-msys2` | MSYS2 bash | POSIX bash、`/c/...`、错误纪律/路径转换/双运行时（msys vs mingw64）/CRLF-编码段 | 同上 |
 | `standard-win-wsl2` | WSL2 bash | Linux bash、`/mnt/c/...`、错误纪律/真 Linux 无 MSYS 层/跨边界陷阱（CRLF、大小写、wslpath、python3）段 | 同上 |
 | `standard-win-niu` | Niubash (niu) | bash 5.3 语法、Windows 原生路径、错误纪律/无 MSYS 层（确定性路径翻译、niu-git、`/dev/null`→`nul`、`~/.niubashrc`）/CRLF-编码段 | 同上 |
-| `standard-ptc-niu`（实验性） | Niubash (niu) + PTC | 同 `standard-win-niu` 的全部壳锚，**外加** PTC 侧规则段（run_code 折叠/输出预算/上下文纪律/网关验收） | 同上；另挂 `tool-presentation`（`mode: ptc`）+ `present` |
+| `standard-ptc-niu`（实验性） | Niubash (niu) + PTC | 同 `standard-win-niu` 的全部壳锚，**外加** PTC 侧规则段（run_code 折叠/输出预算/上下文纪律/网关验收） | 同上；另挂 `tool-registry-ptc` + `present` |
 
-`standard-ptc-niu` 是**唯一不进 `--all` 的模板**：它挂的 `tool-presentation` 行要求宿主
-提供 `@deepseek-ai/dsh-agent-tool-presentation` 的 `ptc` 模式，老宿主上该行解析不到会让
-整个预设挂不上——所以它只接受 `--name standard-ptc-niu` 显式安装，装完重启看卡片在不在
-（不在＝宿主太老，其余模板不受影响）。
+`standard-ptc-niu` 是**唯一不进 `--all` 的模板**：它挂的 `tool-registry-ptc` 行要求宿主
+提供 `@deepseek-ai/dsh-tool-registry-ptc`，缺少该行时解析不到会让整个预设挂不上——所以它
+只接受 `--name standard-ptc-niu` 显式安装，装完重启看卡片在不在（不在＝宿主未提供该 row，
+其余模板不受影响）。
 
 官方 `tool-bash` 与 `tool-pwsh`（沙箱化同名工具）在**全部模板里无条件 disabled**：目录里
 出现同名 `bash` 正是这组预设要对冲的带内干扰源；pwsh 同理由本插件的 `shell` 工具独任
@@ -133,8 +133,8 @@ node agent-presets/install-presets.mjs --name standard-win-gitbash --name standa
 |---|---|---|
 | 工具面 | 每次调用一个工具，结果回一张 tool-result 卡 | 一次 `run_code` 程序内批量调用，结果作为**返回值**回上下文 |
 | persona | 只有壳锚（语法/路径/失败纪律） | 壳锚 + PTC 段（turn 预算、折叠阈值、输出预算、上下文纪律、网关式验收、run_code 内仍写 niu bash） |
-| 额外 row | — | `tool-presentation`（`config.mode: ptc`）+ `present` |
-| 宿主要求 | 无 | 宿主必须提供 `@deepseek-ai/dsh-agent-tool-presentation` 的 `ptc` 模式 |
+| 额外 row | — | `tool-registry-ptc` + `present` |
+| 宿主要求 | 无 | 宿主必须提供 `@deepseek-ai/dsh-tool-registry-ptc` |
 | 安装 | `--all` 含 | **仅 `--name standard-ptc-niu`** |
 
 ```powershell
@@ -333,10 +333,9 @@ anchor and the real backend must agree. Steps 1 and 3 are also printed in the pl
 own settings card ("Preset templates (installed separately)").
 `standard-ptc-niu` is the one **experimental** template and the only one `--all` skips:
 it is `standard-win-niu`'s shell anchor plus a PTC rule section and two host rows —
-`tool-presentation` (`config.mode: ptc`) and `present` — so the model calls tools from
-inside one `run_code` program per step and gets values back instead of tool-result
-cards. It requires a host that ships `@deepseek-ai/dsh-agent-tool-presentation` with
-the `ptc` mode; on an older host that row cannot resolve and the preset does not
+`tool-registry-ptc` and `present` — so the model calls tools from inside one `run_code`
+program per step and gets values back instead of tool-result cards. It requires a host
+that ships `@deepseek-ai/dsh-tool-registry-ptc`; without that row the preset does not
 mount, which is exactly why it is opt-in (`--name standard-ptc-niu`) instead of part
 of `--all`. Smoke test after the restart: the preset card appears AND the session
 exposes `run_code`; if either is missing, delete that one preset directory — the
