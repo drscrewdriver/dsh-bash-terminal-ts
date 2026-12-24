@@ -1,9 +1,10 @@
-## 0.11.37 (2026-12-13)
+## 0.11.39-rc.1 (2026-12-24)
 
-**0.3.0-rc.1 兼容声明：宿主上界与 React peer 一并放宽。**
+**适配 DSH 0.4.0-alpha.1：预设模板去失效行与宿主声明上界 `<0.5.0-0`。**
 
-- 声明面：engines.dsh 上界统一到 <0.4.0-0（0.3.0-alpha.1 / 0.3.0-rc.1 放行，0.4 明确不承诺）。
-- React peer 按实测判据放宽为 ^18.2.0 || ^19.0.0（无自带副本，无 ReactDOM.render / hydrate / findDOMNode / 字符串 ref / 函数组件 defaultProps 命中）。
+- 6 个 `agent-presets/standard-*/agent.cordis.yml` 删除 alpha.1 已不存在的 `workflow-ptc`、`tool-workflow`、`tool-ralph`、`tool-subagent-list-agents` 行与 `isolate.workflowEngine`；相关注释/文档同步。
+- `standard-ptc-niu` 改用 `tool-registry-ptc`（`@deepseek-ai/dsh-tool-registry-ptc`）；`test/presets.ts` 加退休包/旧行/PTC 行护栏。
+- `engines.dsh` 与 `@deepseek-ai/dsh-*` peer 上界同步为 `<0.5.0-0`；验证：build + 8 组测试 + browser 全过，preset guard 6 templates，BDD anchors 4/4；rc 通道发布不改变 `latest`。
 
 ## 0.11.38 (2026-12-18)
 
@@ -30,6 +31,13 @@
   （320/480/760 px 实测 `scrollWidth == clientWidth`）。
 - `test/client.ts` 增护栏：10 语言都必须有 `presets.off` / `presets.prompt`，提示词必须点名
   `install-presets.mjs --name <模板>` 与 `dsh-preset-doctor`，且 `client.tsx` 必须真实渲染这两个键。
+
+## 0.11.37 (2026-12-13)
+
+**0.3.0-rc.1 兼容声明：宿主上界与 React peer 一并放宽。**
+
+- 声明面：engines.dsh 上界统一到 <0.4.0-0（0.3.0-alpha.1 / 0.3.0-rc.1 放行，0.4 明确不承诺）。
+- React peer 按实测判据放宽为 ^18.2.0 || ^19.0.0（无自带副本，无 ReactDOM.render / hydrate / findDOMNode / 字符串 ref / 函数组件 defaultProps 命中）。
 
 ## 0.11.5 (2026-12-09)
 
