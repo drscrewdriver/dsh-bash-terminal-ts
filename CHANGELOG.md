@@ -5,7 +5,7 @@
 - 声明面：engines.dsh 上界统一到 <0.4.0-0（0.3.0-alpha.1 / 0.3.0-rc.1 放行，0.4 明确不承诺）。
 - React peer 按实测判据放宽为 ^18.2.0 || ^19.0.0（无自带副本，无 ReactDOM.render / hydrate / findDOMNode / 字符串 ref / 函数组件 defaultProps 命中）。
 
-## 0.11.38-rc.1 (2026-12-18)
+## 0.11.38 (2026-12-18)
 
 **对齐 DSH 0.3.0-rc.4：`shell` 工具执行/回放接受省略 `description`，模型 schema 仍必填。**
 
