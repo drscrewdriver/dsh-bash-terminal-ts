@@ -428,14 +428,42 @@ function sectionArms(ledger: { options: { id?: string } }[]): Record<string, unk
   assert.strictEqual(own!.Component, Component, "and the same settings body");
 }
 
-// The arrival path. A one-shot `ctx.get('betterSidebar')` would register the tab only
-// when dsh-better-sidebar's client happens to run first; on the other order the tab is
-// silently absent - the kind of failure that never shows up in a log. So the client
-// must also ask to be told when the service arrives.
+// The arrival path + service replacement. A one-shot `ctx.get('betterSidebar')` would
+// register the tab only when dsh-better-sidebar's client happens to run first; on the
+// other order the tab is silently absent. So the client must ask to be told when the
+// service arrives, bind the registration to that inject scope, and re-register when
+// better-sidebar rebuilds its service (HMR / plugin update) in the same page.
 {
   const lateTabs: Record<string, unknown>[] = [];
-  let arrival: ((ctx: unknown) => void) | undefined;
-  const lateCtx: ClientTestContext & { inject: (deps: string[], cb: (ctx: unknown) => void) => void } = {
+  const lateDisposed: string[] = [];
+  let arrival: ((scope: unknown) => unknown) | undefined;
+  const makeService = (tag: string) => ({
+    registerTab: (descriptor: Record<string, unknown>) => {
+      lateTabs.push(descriptor);
+      return () => { lateDisposed.push(tag); };
+    },
+  });
+  let disposeScope: (() => void) | undefined;
+  const makeScope = (svc: unknown) => {
+    const cleanups: (() => void)[] = [];
+    let disposed = false;
+    const runCleanups = () => {
+      if (disposed) return;
+      disposed = true;
+      for (const cleanup of cleanups.splice(0).reverse()) cleanup();
+    };
+    disposeScope = runCleanups;
+    return {
+      betterSidebar: svc,
+      get: (name: string) => (name === "betterSidebar" ? svc : undefined),
+      effect: (fn: () => unknown, _label?: string) => {
+        const disposer = fn();
+        if (typeof disposer === "function") cleanups.push(disposer as () => void);
+        return runCleanups;
+      },
+    };
+  };
+  const lateCtx: ClientTestContext & { inject: (deps: string[], cb: (scope: unknown) => unknown) => void } = {
     slots: { inject: () => {}, register: () => ({}) },
     locale: { register: () => undefined },
     effect: (fn: () => unknown) => fn(),
@@ -447,10 +475,29 @@ function sectionArms(ledger: { options: { id?: string } }[]): Record<string, unk
   exported!.apply(lateCtx);
   assert.ok(arrival !== undefined, "the client subscribed to betterSidebar's arrival");
   assert.strictEqual(registeredTabs.length, 1, "nothing registered before the service showed up");
-  arrival!({ betterSidebar: { registerTab: (descriptor: Record<string, unknown>) => { lateTabs.push(descriptor); return () => {}; } } });
+
+  // 1) first arrival: the tab registers on svc1.
+  const svc1 = makeService("svc1");
+  arrival!(makeScope(svc1));
   assert.strictEqual(lateTabs.length, 1, "the tab registers the moment it arrives");
   assert.strictEqual(lateTabs[0].bottomOnly, undefined, "sidebar+bottom on the arrival path too");
   assert.strictEqual(lateTabs[0].id, "dsh-bash-terminal-ts:multi", "same identity as the eager path");
+
+  // 2) service withdrawn (inject scope disposed): svc1's disposer is called.
+  assert.ok(disposeScope !== undefined, "the arrival scope exposes its effect disposer");
+  disposeScope!();
+  assert.deepStrictEqual(lateDisposed, ["svc1"], "withdrawing betterSidebar disposes the old tab registration");
+
+  // 3) replacement service arrives: registers on svc2 again, one active registration.
+  const svc2 = makeService("svc2");
+  arrival!(makeScope(svc2));
+  assert.strictEqual(lateTabs.length, 2, "a replacement service re-registers the tab");
+  assert.strictEqual(lateTabs[1].id, "dsh-bash-terminal-ts:multi", "same identity on the second binding");
+  assert.deepStrictEqual(lateDisposed, ["svc1"], "svc2 stays live until its own scope is disposed");
+
+  // 4) withdrawing svc2 disposes its own registration too.
+  disposeScope!();
+  assert.deepStrictEqual(lateDisposed, ["svc1", "svc2"], "the new registration is disposed with its own scope");
 }
 
 console.log("CLIENT LOGIC TESTS PASSED");

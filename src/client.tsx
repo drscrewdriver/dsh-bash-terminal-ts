@@ -497,6 +497,18 @@ interface BetterSidebarService {
   registerTab(descriptor: Record<string, unknown>): () => void;
 }
 
+/**
+ * What the inject callback receives when betterSidebar arrives. The service can be
+ * read through `get('betterSidebar')` or the arrival property; `effect` ties the
+ * registration to this inject scope, so withdrawing or replacing the service disposes
+ * the old tab and the callback runs again for the next service instance.
+ */
+interface BetterSidebarScope {
+  betterSidebar?: BetterSidebarService;
+  get?(name: string): unknown;
+  effect?(fn: () => unknown, label?: string): unknown;
+}
+
 interface ClientContext {
   effect(fn: () => unknown, name?: string): unknown;
   /** Soft read: the ONLY legal way to look at a service missing from `inject`. */
@@ -527,7 +539,7 @@ interface ClientContext {
    * throws "cannot get property 'betterSidebar' without inject". Keeping the key out of
    * this type is what turns that runtime trap into a compile error.
    */
-  inject?(deps: string[], callback: (arrived: { betterSidebar?: BetterSidebarService }) => void): void;
+  inject?(deps: string[], callback: (scope: BetterSidebarScope) => unknown): void;
 }
 
 /**
@@ -720,44 +732,61 @@ export function apply(ctx: ClientContext): void {
   // arrives; if that plugin is not installed the callback simply never runs - which is
   // also why `betterSidebar` stays out of the declared `inject` list: without it this
   // plugin's settings row and terminal shim must still load.
-  let tabRegistered = false;
-  const registerMultiShellTab = (service: BetterSidebarService | undefined): void => {
-    if (service?.registerTab === undefined || tabRegistered) return;
-    tabRegistered = true;
-    ctx.effect(
-      () =>
-        service.registerTab({
-          id: "dsh-bash-terminal-ts:multi",
-          title: () => translate("tab.title"),
-          description: () => translate("tab.description"),
-          // Guide-card glyph: the host's contract draws a placeholder cube when a
-          // descriptor ships no icon (the 0.11.2 field: "终端（多 shell）" sat
-          // iconless next to every other card). Size comes from the host -
-          // better-sidebar's descriptorIcon forwards props.size.
-          icon: (size: number) => <TerminalTabIcon size={size || 16} />,
-          // 0.10.1: registers in BOTH the bottom dock and the right sidebar.
-          // (Old `bottomOnly: true` suppressed the sidebar capsule; the user
-          // wants multi-shell slots reachable from the right panel too.)
-          order: 41,
-          single: false,
-          // Reads the cached master switch: the + menu asks synchronously, and a
-          // greyed-out entry is a far better answer than a tab that refuses to open.
-          available: () => bottomTerminalEnabled,
-          component: (props: unknown) => <MultiShellTerminal {...(props as object)} />,
-        }),
-      "bash-terminal: multi-shell bottom tab",
-    );
+  //
+  // The registration is bound to the inject scope (not the plugin root) and there is no
+  // permanent `tabRegistered` latch: dsh-better-sidebar re-provides its service on
+  // every client activation (HMR / plugin update), which disposes this scope (releasing
+  // the old tab) and re-runs the callback with the new service.
+  const multiShellTab = {
+    id: "dsh-bash-terminal-ts:multi",
+    title: () => translate("tab.title"),
+    description: () => translate("tab.description"),
+    // Guide-card glyph: the host's contract draws a placeholder cube when a
+    // descriptor ships no icon (the 0.11.2 field: "终端（多 shell）" sat
+    // iconless next to every other card). Size comes from the host -
+    // better-sidebar's descriptorIcon forwards props.size.
+    icon: (size: number) => <TerminalTabIcon size={size || 16} />,
+    // 0.10.1: registers in BOTH the bottom dock and the right sidebar.
+    // (Old `bottomOnly: true` suppressed the sidebar capsule; the user
+    // wants multi-shell slots reachable from the right panel too.)
+    order: 41,
+    single: false,
+    // Reads the cached master switch: the + menu asks synchronously, and a
+    // greyed-out entry is a far better answer than a tab that refuses to open.
+    available: () => bottomTerminalEnabled,
+    component: (props: unknown) => <MultiShellTerminal {...(props as object)} />,
   };
   safe("betterSidebar.registerTab", () => {
-    // Arrival-driven: dsh-better-sidebar's client may run after ours, and a one-shot
-    // read would then leave the tab silently absent.
     if (typeof ctx.inject === "function") {
-      ctx.inject(["betterSidebar"], (arrived) => registerMultiShellTab(arrived.betterSidebar));
+      // Arrival-driven and scope-bound: cordis invokes the callback whenever
+      // betterSidebar is provided (immediately when it already exists) and disposes the
+      // effect registered here when the service is withdrawn or replaced. Returning the
+      // effect disposer also lets cordis tear the tab down through the callback result.
+      ctx.inject(["betterSidebar"], (sidebarCtx) => {
+        const svc = ((typeof sidebarCtx.get === "function" ? sidebarCtx.get("betterSidebar") : undefined) ??
+          sidebarCtx.betterSidebar) as BetterSidebarService | undefined;
+        if (svc?.registerTab === undefined) return;
+        if (typeof sidebarCtx.effect === "function") {
+          return sidebarCtx.effect(
+            () => svc.registerTab(multiShellTab),
+            "bash-terminal: multi-shell tab",
+          );
+        }
+        return svc.registerTab(multiShellTab);
+      });
+      return;
     }
-    // Soft read for the case where the service is already published. `ctx.get` is the
-    // ONLY legal way to look at an undeclared service: the client context is a Proxy
-    // and `ctx.betterSidebar` throws "cannot get property \"betterSidebar\" without
-    // inject" (measured on 0.2.0-rc.2), which used to kill this whole block.
-    registerMultiShellTab(ctx.get?.("betterSidebar") as BetterSidebarService | undefined);
+    // Legacy hosts without ctx.inject (0.1.x): the only lifetime they offer is the
+    // plugin root, so the one-shot soft read keeps a local disposer on that effect.
+    // `ctx.get` is the ONLY legal way to look at an undeclared service: the client
+    // context is a Proxy and `ctx.betterSidebar` throws (measured on 0.2.0-rc.2).
+    // New hosts never take this path - `ctx.inject` fires immediately when the service
+    // already exists, so a parallel one-shot read would double-register on re-arrival.
+    const legacy = ctx.get?.("betterSidebar") as BetterSidebarService | undefined;
+    if (legacy?.registerTab === undefined) return;
+    const disposeLegacy = legacy.registerTab(multiShellTab);
+    if (typeof disposeLegacy === "function") {
+      ctx.effect(() => disposeLegacy, "bash-terminal: multi-shell bottom tab");
+    }
   });
 }
