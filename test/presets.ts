@@ -129,6 +129,37 @@ for (const file of files) {
       `${label}:${index + 1}: plugin name "${value}" is not a resolvable package`,
     );
   });
+
+  // 5. Remote workspaces bind the official host-bound `bash` to the remote
+  //    execution host. A template without that row leaves a remote session with
+  //    only the local `shell`, which the host rejects with HOST_UNSUPPORTED.
+  //    Both niu templates mount it; every other template and tool-pwsh stay disabled.
+  const rowBlock = (id: string): string => {
+    const start = text.indexOf(`- id: ${id}`);
+    assert.ok(start >= 0, `${label}: missing row ${id}`);
+    const rest = text.slice(start + 1);
+    const next = rest.search(/^\s*- id: /m);
+    return next < 0 ? text.slice(start) : text.slice(start, start + 1 + next);
+  };
+  assert.ok(
+    /^\s*disabled:\s*true\s*$/m.test(rowBlock("tool-pwsh")),
+    `${label}: tool-pwsh must stay disabled (shell is the local terminal entry)`,
+  );
+  if (label === "standard-win-niu" || label === "standard-ptc-niu") {
+    assert.ok(
+      !/^\s*disabled:\s*true\s*$/m.test(rowBlock("tool-bash")),
+      `${label}: tool-bash must stay mounted for remote execution hosts`,
+    );
+    assert.ok(
+      text.includes("host-bound `bash` tool") && text.includes("HOST_UNSUPPORTED"),
+      `${label}: persona must route remote sessions to bash and local sessions to shell`,
+    );
+  } else {
+    assert.ok(
+      /^\s*disabled:\s*true\s*$/m.test(rowBlock("tool-bash")),
+      `${label}: tool-bash must stay disabled (shell is the only terminal entry)`,
+    );
+  }
 }
 
 assert.ok(ptcTemplates >= 1, "expected at least one standard-ptc-* preset template");

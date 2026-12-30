@@ -1,3 +1,12 @@
+## 0.11.40 (2026-12-30)
+
+**Niubash 预设挂载 host-bound `bash`：远程工作区会话的终端命令直通远端执行主机。**
+
+- `standard-win-niu` 与实验性 `standard-ptc-niu` 删除 `tool-bash` 行的 `disabled: true`。远程工作区（dsh-remote-workspace）把 host-bound 的 `bash` 绑定到远端执行主机，而插件的 `shell` 只在本地主机运行，远程调用会返回 `HOST_UNSUPPORTED`。
+- persona 的 Shell tool routing 改为分段指引：本地会话继续用 `shell`（Niubash）；绑定非本地执行主机后所有终端命令改用 `bash`（远端 Linux bash，cwd 为会话远程根）。`tool-pwsh` 在全部模板保持禁用。
+- 测试：`test/presets.ts` 增加护栏——两个 niu 模板必须挂载 `tool-bash` 且带远程指引，其余模板 `tool-bash` 与全部模板 `tool-pwsh` 仍为 disabled；`agent-presets/README.md` 同步说明。
+- 实测（2026-12-30）：重启后 remote-coding 会话 `request/header` 工具数 80→81 且含 `bash`，模型首步即调用 `bash` 执行 `uname -s; whoami; pwd` → Linux / joshua / /data/remote-workspace/coding。
+
 ## 0.11.39 (2026-12-26)
 
 **0.11.39-rc.1 转正式，并带上底部工作台多 shell 页签的 betterSidebar 作用域重绑修复。**

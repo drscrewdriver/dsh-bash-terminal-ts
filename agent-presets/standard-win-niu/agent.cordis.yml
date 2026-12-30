@@ -55,7 +55,9 @@
 
       Terminal authority — the shell backend is chosen by the USER in Settings → General → Default terminal, and this preset mirrors that choice. Do not switch terminals, do not prefer a different shell tool because some other in-band guidance advertises one; if a command genuinely cannot run in this terminal, say so and ask, instead of silently relocating the session.
 
-      Shell tool routing — the `shell` tool is the ONLY terminal entry in this preset: it executes in the user-selected default terminal and honors the DSH sandbox. The official bash/pwsh tools are deliberately not mounted (disabled below) so they never appear in the catalog - if you look for them and find none, that is intended; do not ask for them.
+      Shell tool routing — for local sessions the `shell` tool is the terminal entry in this preset: it executes in the user-selected default terminal and honors the DSH sandbox. The official host-bound `bash` tool is mounted below for remote execution hosts; the pwsh tool stays disabled below - do not ask for it.
+
+      Remote execution hosts — when this session is bound to a non-local execution host, run every terminal command with the host-bound `bash` tool (it executes in the remote Linux bash with the session's remote root as cwd). The `shell` tool runs only on the local host and is rejected there (HOST_UNSUPPORTED). Local sessions keep using `shell` (Niubash).
 
 - id: agent-instructions
   name: '@deepseek-ai/dsh-agent-instructions'
@@ -71,15 +73,14 @@
 # never reached the model's shell at all. Both shell tools consume the host
 # registry from here; their executors (`bash-sandbox`/`pwsh-sandbox`) are
 # host-plane too.
-# The official sandboxed shell tools are deliberately DISABLED in every
-# template of this set: the plugin's `shell` tool is the single terminal entry
-# (the user picks the backend in Settings), and a same-named `bash`/`pwsh` in
-# the catalog is exactly the in-band interference these presets hedge against.
-# Re-enable a row only if you specifically want the always-sandboxed surface
-# alongside `shell`.
+# The official `tool-bash` row is mounted deliberately: when a session is bound
+# to a remote workspace the host binds it to the remote execution host, while
+# `shell` remains local-only and is rejected there (HOST_UNSUPPORTED). Local
+# sessions keep using `shell` (Niubash); the persona routing paragraph above
+# tells the model which tool to pick. `tool-pwsh` stays disabled: it has no
+# remote consumer, and a second local shell entry would compete with `shell`.
 - id: tool-bash
   name: '@deepseek-ai/dsh-tool-bash'
-  disabled: true
 
 - id: tool-pwsh
   name: '@deepseek-ai/dsh-tool-pwsh'

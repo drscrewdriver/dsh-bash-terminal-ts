@@ -20,20 +20,24 @@ DSH 0.2.1-alpha.3 起子代理能力面强制走预设（`agentPreset`，toolFil
 | `standard-win-gitbash` | Git Bash | POSIX bash、`/c/...`、bash 错误纪律/MSYS 路径转换/CRLF-编码段 | tool-bash、tool-pwsh 均禁用 |
 | `standard-win-msys2` | MSYS2 bash | POSIX bash、`/c/...`、错误纪律/路径转换/双运行时（msys vs mingw64）/CRLF-编码段 | 同上 |
 | `standard-win-wsl2` | WSL2 bash | Linux bash、`/mnt/c/...`、错误纪律/真 Linux 无 MSYS 层/跨边界陷阱（CRLF、大小写、wslpath、python3）段 | 同上 |
-| `standard-win-niu` | Niubash (niu) | bash 5.3 语法、Windows 原生路径、错误纪律/无 MSYS 层（确定性路径翻译、niu-git、`/dev/null`→`nul`、`~/.niubashrc`）/CRLF-编码段 | 同上 |
-| `standard-ptc-niu`（实验性） | Niubash (niu) + PTC | 同 `standard-win-niu` 的全部壳锚，**外加** PTC 侧规则段（run_code 折叠/输出预算/上下文纪律/网关验收） | 同上；另挂 `tool-registry-ptc` + `present` |
+| `standard-win-niu` | Niubash (niu) | bash 5.3 语法、Windows 原生路径、错误纪律/无 MSYS 层（确定性路径翻译、niu-git、`/dev/null`→`nul`、`~/.niubashrc`）/CRLF-编码段 | tool-bash 挂载（远程工作区经它执行）；tool-pwsh 禁用；本地仍用 `shell` |
+| `standard-ptc-niu`（实验性） | Niubash (niu) + PTC | 同 `standard-win-niu` 的全部壳锚，**外加** PTC 侧规则段（run_code 折叠/输出预算/上下文纪律/网关验收） | 同 `standard-win-niu`（tool-bash 挂载、tool-pwsh 禁用）；另挂 `tool-registry-ptc` + `present` |
 
 `standard-ptc-niu` 是**唯一不进 `--all` 的模板**：它挂的 `tool-registry-ptc` 行要求宿主
 提供 `@deepseek-ai/dsh-tool-registry-ptc`，缺少该行时解析不到会让整个预设挂不上——所以它
 只接受 `--name standard-ptc-niu` 显式安装，装完重启看卡片在不在（不在＝宿主未提供该 row，
 其余模板不受影响）。
 
-官方 `tool-bash` 与 `tool-pwsh`（沙箱化同名工具）在**全部模板里无条件 disabled**：目录里
-出现同名 `bash` 正是这组预设要对冲的带内干扰源；pwsh 同理由本插件的 `shell` 工具独任
-终端入口（后端在 Settings → General → Default terminal 选定，五种 PowerShell / Git Bash /
-MSYS2 / WSL / niu 一等可切）。屏蔽是 **per-preset** 的“少一个入口”而不是“多
-一个能力”，宿主 `bash-sandbox`/`pwsh-sandbox` 执行器与 `ctx.shell` 能力接缝不动，其他
-插件照常可用。persona 的 Shell tool routing 行按各自策略声明；需要调整时改对应行即可。
+除两个 niu 模板（`standard-win-niu` 与实验性的 `standard-ptc-niu`）外，官方 `tool-bash` 与
+`tool-pwsh`（沙箱化同名工具）在各模板里保持 disabled：目录里出现同名 `bash` 是本插件 `shell`
+之外的带内干扰源。两个 niu 模板例外地挂载 `tool-bash`，因为远程工作区（dsh-remote-workspace 等）
+把 host-bound 的 `bash` 绑定到远端执行主机，而 `shell` 只在本地主机运行、在远端会被拒
+（HOST_UNSUPPORTED）；它们的 persona 说明「本地用 `shell`（Niubash），绑定远程执行主机后用
+`bash`」。`tool-pwsh` 没有远端消费者，仍在全部模板里禁用（包括两个 niu 模板）：本地终端入口
+仍由本插件的 `shell` 独任，后端在
+Settings → General → Default terminal 选定（五种 PowerShell / Git Bash / MSYS2 / WSL / niu
+一等可切）。宿主 `bash-sandbox`/`pwsh-sandbox` 执行器与 `ctx.shell` 能力接缝不动，其他插件
+照常可用。persona 的 Shell tool routing 行按各自策略声明；需要调整时改对应行即可。
 
 bash 族四份预设的错误处理段与 `standard-win` 的 pwsh 六条陷阱清单对位：每个终端
 的失败形态不一样（MSYS 静默改写参数 / WSL 大小写分裂 / pwsh null 管道），锚在
