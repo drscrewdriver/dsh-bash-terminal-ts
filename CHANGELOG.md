@@ -1,3 +1,8 @@
+## 0.12.0 (2027-01-02)
+
+- **`dsh.dataDirs` 协议 v2 声明**：`package.json` 的 `dsh` 字段新增 `dsh-bash-terminal-ts-data`（`root: "osHome"`、`path: ".dsh/dsh-bash-terminal-ts"`、`role: "config"`），声明终端命令历史 `history.json`（该路径硬编码 `homedir()/.dsh`，不跟随 `DSH_HOME`）。仅静态元数据，不新增运行时依赖。
+- 验证：`dsh-data-dirs validate` ok（v2，1 area，0 error / 0 warning）；typecheck / lint / test / build 全绿。
+
 ## 0.11.40 (2026-12-30)
 
 **Niubash 预设挂载 host-bound `bash`：远程工作区会话的终端命令直通远端执行主机。**
