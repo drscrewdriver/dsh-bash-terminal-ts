@@ -47,6 +47,12 @@ export interface ScreenHistoryEntry {
  * Replace credential-shaped substrings with `***`. Idempotent — running
  * twice on already-redacted text produces the same output. Never throws.
  */
+/**
+ * Default path of the screen-history JSON. A non-empty, trimmed `DSH_HOME`
+ * wins; otherwise the legacy `~/.dsh` root is used. The explicit
+ * `historyPath` config (handled by the caller) still takes precedence.
+ */
+export declare function defaultScreenHistoryPath(env?: NodeJS.ProcessEnv, home?: string): string;
 export declare function redactCommand(command: string): string;
 /** Strip xterm escape sequences so the tail is plain text. */
 export declare function stripAnsi(input: string): string;

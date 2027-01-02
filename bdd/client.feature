@@ -1,7 +1,7 @@
 # @bdd-source: src/client.tsx
 # @bdd-anchor: inject
 # @bdd-anchor: apply
-# @bdd-hash: 8572fad2c657
+# @bdd-hash: 6acd9dad2d9a
 
 Feature: client
   作为本仓维护者

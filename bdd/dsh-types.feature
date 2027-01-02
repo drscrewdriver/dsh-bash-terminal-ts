@@ -5,7 +5,7 @@
 # @bdd-anchor: ToolParameterProperty
 # @bdd-anchor: ToolParameters
 # @bdd-anchor: ToolParameterMap
-# @bdd-hash: a89a26d8066c
+# @bdd-hash: 38aa8db803fe
 
 Feature: dsh-types
   作为本仓维护者

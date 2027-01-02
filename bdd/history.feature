@@ -4,8 +4,8 @@
 # @bdd-anchor: ShellHistorySource
 # @bdd-anchor: ShellHistoryLine
 # @bdd-anchor: ScreenHistoryEntry
-# @bdd-anchor: redactCommand
-# @bdd-hash: 8fcb71c63140
+# @bdd-anchor: defaultScreenHistoryPath
+# @bdd-hash: e66b025c27a8
 
 Feature: history
   作为本仓维护者
@@ -14,7 +14,7 @@ Feature: history
 
   Scenario: 【现状】history 的导出面与锚点一致
     Given 源码文件 "src/history.ts" 存在于当前工作树
-    And 其导出面包含 `SpawnResult`、`SpawnFn`、`ShellHistorySource`、`ShellHistoryLine`、`ScreenHistoryEntry`、`redactCommand`
+    And 其导出面包含 `SpawnResult`、`SpawnFn`、`ShellHistorySource`、`ShellHistoryLine`、`ScreenHistoryEntry`、`defaultScreenHistoryPath`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/history.feature 的锚点与源码导出一一对应
 

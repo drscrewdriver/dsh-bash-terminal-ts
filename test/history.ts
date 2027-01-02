@@ -5,7 +5,7 @@
 
 import assert from "node:assert";
 import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
@@ -16,6 +16,7 @@ import {
   readShellHistory,
   groupByCwd,
   ScreenHistoryStore,
+  defaultScreenHistoryPath,
   stripAnsi,
 } from "../lib/history.js";
 
@@ -385,6 +386,43 @@ console.log("[history] stripAnsi: 1 case OK");
   assert.strictEqual(exists, false, "dispose() blocks persist()");
   await rm(dir, { recursive: true, force: true });
 }
+{
+  // DSH_HOME-aware default location: non-empty wins, blank falls back to ~/.dsh.
+  const prev = process.env.DSH_HOME;
+  const dir = await mkdtemp(join(tmpdir(), "hist-dsh-home-"));
+  try {
+    process.env.DSH_HOME = dir;
+    assert.strictEqual(
+      defaultScreenHistoryPath(),
+      join(dir, "dsh-bash-terminal-ts", "history.json"),
+      "DSH_HOME wins over homedir for the default history file"
+    );
+    process.env.DSH_HOME = "   ";
+    assert.strictEqual(
+      defaultScreenHistoryPath(),
+      join(homedir(), ".dsh", "dsh-bash-terminal-ts", "history.json"),
+      "blank DSH_HOME falls back to ~/.dsh"
+    );
+    process.env.DSH_HOME = "";
+    assert.strictEqual(
+      defaultScreenHistoryPath(),
+      join(homedir(), ".dsh", "dsh-bash-terminal-ts", "history.json"),
+      "empty DSH_HOME falls back to ~/.dsh"
+    );
+    delete process.env.DSH_HOME;
+    assert.strictEqual(
+      defaultScreenHistoryPath(),
+      join(homedir(), ".dsh", "dsh-bash-terminal-ts", "history.json"),
+      "missing DSH_HOME falls back to ~/.dsh"
+    );
+  } finally {
+    if (prev === undefined) delete process.env.DSH_HOME;
+    else process.env.DSH_HOME = prev;
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+console.log("[history] defaultScreenHistoryPath: DSH_HOME cases OK");
+
 console.log("[history] ScreenHistoryStore: 9 cases OK");
 
 console.log("ALL HISTORY TESTS PASSED");

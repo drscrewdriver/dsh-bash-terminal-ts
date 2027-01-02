@@ -1,3 +1,9 @@
+## 0.12.1 (2027-01-02)
+
+- **默认历史文件跟随 `DSH_HOME`**：未配置显式 `historyPath` 时改用新增的 `defaultScreenHistoryPath()`（`DSH_HOME` 去空白后非空优先，空白/缺省回退 `~/.dsh`）；显式 `historyPath` 仍优先。`test/history.ts` 新增回归断言覆盖 DSH_HOME / 空白 / 空串 / 缺省四种情形。
+- **`dsh.dataDirs` 升级 v3**：区域改为 `bash-terminal-history`（`root: "dshHome"`、`path: "dsh-bash-terminal-ts"`、`role: "config"`，带凭据/日志类 `exclude`），与 DSH_HOME 解析后的落盘根一致；validator `--strict` 0 error / 0 warning。
+- BDD 镜像随 `src/history.ts`、`src/index.ts` 及既有漂移重新生成。
+
 ## 0.12.0 (2027-01-02)
 
 - **`dsh.dataDirs` 协议 v2 声明**：`package.json` 的 `dsh` 字段新增 `dsh-bash-terminal-ts-data`（`root: "osHome"`、`path: ".dsh/dsh-bash-terminal-ts"`、`role: "config"`），声明终端命令历史 `history.json`（该路径硬编码 `homedir()/.dsh`，不跟随 `DSH_HOME`）。仅静态元数据，不新增运行时依赖。

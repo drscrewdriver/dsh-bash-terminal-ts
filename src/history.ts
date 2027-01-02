@@ -17,6 +17,7 @@
 
 import { open, rename, readFile, mkdir, stat } from "node:fs/promises";
 import { spawn as nodeSpawn } from "node:child_process";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 
@@ -113,6 +114,19 @@ const REDACT_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
  * Replace credential-shaped substrings with `***`. Idempotent — running
  * twice on already-redacted text produces the same output. Never throws.
  */
+/**
+ * Default path of the screen-history JSON. A non-empty, trimmed `DSH_HOME`
+ * wins; otherwise the legacy `~/.dsh` root is used. The explicit
+ * `historyPath` config (handled by the caller) still takes precedence.
+ */
+export function defaultScreenHistoryPath(
+  env: NodeJS.ProcessEnv = process.env,
+  home: string = homedir()
+): string {
+  const root = (env.DSH_HOME ?? "").trim() || join(home, ".dsh");
+  return join(root, "dsh-bash-terminal-ts", "history.json");
+}
+
 export function redactCommand(command: string): string {
   if (!command) return command;
   let out = command;

@@ -25,10 +25,9 @@
 // session before running unconfined — never a silent passthrough.
 
 import { lstatSync } from "node:fs";
-import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { mountBrowserTerminals } from "./webterminals/mount.js";
-import { ScreenHistoryStore } from "./history.js";
+import { ScreenHistoryStore, defaultScreenHistoryPath } from "./history.js";
 import {
   ESCALATION_TARGETS,
   TOOL_ABORTED,
@@ -895,7 +894,7 @@ export function apply(ctx: BashTerminalContext, config: Partial<ConfigValues> = 
   const historyPath = (): string => {
     const explicit = readStr(config.historyPath as string | undefined, "").trim();
     if (explicit.length > 0) return explicit;
-    return join(homedir(), ".dsh", "dsh-bash-terminal-ts", "history.json");
+    return defaultScreenHistoryPath();
   };
   const screenHistory = new ScreenHistoryStore({
     size: 30,

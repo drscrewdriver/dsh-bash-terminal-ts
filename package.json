@@ -1,6 +1,6 @@
 {
   "name": "dsh-bash-terminal-ts",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "tag": "latest"
@@ -91,19 +91,24 @@
     "test:shadow": "node scripts/test-shadow.mjs --check"
   },
   "dsh": {
-      "dataDirsVersion": 2,
-      "dataDirs": [
-        {
-          "id": "dsh-bash-terminal-ts-data",
-          "root": "osHome",
-          "path": ".dsh/dsh-bash-terminal-ts",
-          "role": "config",
-          "label": {
-            "zh": "Bash Terminal 历史",
-            "en": "Bash Terminal history"
-          }
-        }
-      ],
+    "dataDirsVersion": 3,
+    "dataDirs": [
+      {
+        "id": "bash-terminal-history",
+        "root": "dshHome",
+        "path": "dsh-bash-terminal-ts",
+        "role": "config",
+        "exclude": [
+          "*.log",
+          "*.tmp",
+          "*.lock",
+          "*secret*",
+          "*credential*",
+          "*.key",
+          "*.pem"
+        ]
+      }
+    ],
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
